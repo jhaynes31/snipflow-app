@@ -75,7 +75,7 @@ export function LookoutSettings() {
             <option value="weekly">Once a week</option>
           </select>
         </Field>
-        <Field label="Extra title words to look for" hint="Comma separated. Added to the built in list (documentation, operations, order processing, quality, claims, records, and more).">
+        <Field label="Extra title words to look for" hint="Comma separated. Added to the built in list (documentation, operations, order processing, quality, claims, records, and more), and each one is also searched for on Adzuna, Jooble, Himalayas, and Remotive at every search.">
           <input className="sh-input" defaultValue={s.keywords.join(", ")} onBlur={(e) => { const k = e.target.value.split(",").map((x) => x.trim()).filter(Boolean); if (k.join(",") !== s.keywords.join(",")) void run(async () => { await set({ keywords: k }); done(); }); }} />
         </Field>
         <h3 className="sh-h3">Follow a company</h3>

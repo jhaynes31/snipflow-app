@@ -6,7 +6,7 @@ import { vetChange } from "../convex/lookout/adminPure.ts";
 import { AGENCIES, daysUntil, recruiterNote, searchLink } from "../convex/lookout/agencies.ts";
 import { chooseSearch, missingExperience, seniorInText, requiresDegree, rescanFacts, verificationNote, verificationQuestions, dedupeKey, FACT_KEYS, hardChecks, hourlyOf, MANUAL_MOVES, mergeFacts, normalizeUrl, parseHours, parsePay, rank, scanListing, STATUSES, type Facts } from "../convex/lookout/pure.ts";
 import { IMPORT_SYSTEM, importSchema, LETTER_SYSTEM, READABLE, readerSchema, RESUME_ANSWER_KEYS, RESUME_SYSTEM } from "../convex/lookout/prompts.ts";
-import { MANAGES_PEOPLE, workdayPosted, boardFromUrl, DEFAULT_SOURCES, defaultSources, feedItems, mergeNewDefaults, openFromPage, parseSource, sourceUrl, takeInTurns, titleFits, usFriendly, type SourceKind, RETIRED_KINDS, researchLinks, findAtEmployer } from "../convex/lookout/sources.ts";
+import { MANAGES_PEOPLE, workdayPosted, boardFromUrl, DEFAULT_SOURCES, defaultSources, feedItems, mergeNewDefaults, openFromPage, parseSource, sourceUrl, takeInTurns, titleFits, usFriendly, type SourceKind, RETIRED_KINDS, researchLinks, findAtEmployer, keywordSources } from "../convex/lookout/sources.ts";
 import { blocking, fillFromSaved, findDashes, isOpenAnswer, jobSpecific, joinAnswerPairs, parseAnswerPairs, questionKey, renderResume, reviewDocument, scrubDashes } from "../convex/lookout/writing.ts";
 
 // Sample listings for the acceptance tests. Fictional employers; the shapes are what real postings look like.
@@ -417,6 +417,15 @@ describe("more places to look", () => {
     assert.match(f[0].url, /duckduckgo\.com/);
     assert.match(f[1].url, /indeed\.com.*Acme%20Inc%20Support%20Specialist/);
     assert.deepEqual(findAtEmployer("", "x"), []);
+  });
+  it("turns his extra title words into searches, skipping ones already on the list", () => {
+    const srcs = keywordSources(["Receptionist", " patient access ", ""], [{ kind: "adzuna", token: "receptionist", name: "x", enabled: true }]);
+    assert.ok(!srcs.some((x) => x.kind === "adzuna" && x.token === "receptionist"), "already searched");
+    assert.ok(srcs.some((x) => x.kind === "jooble" && x.token === "receptionist"));
+    assert.ok(srcs.some((x) => x.kind === "himalayas" && x.token === "patient access"));
+    assert.ok(srcs.some((x) => x.kind === "remotive" && x.token === "search:patient access"));
+    assert.equal(srcs.filter((x) => x.token.includes("patient access") || x.token.includes("receptionist")).length, 7);
+    assert.deepEqual(keywordSources([], []), []);
   });
   it("finds the employer's board from a careers page or job link", () => {
     assert.deepEqual(boardFromUrl("https://boards.greenhouse.io/acme/jobs/123"), { kind: "greenhouse", token: "acme" });
