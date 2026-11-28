@@ -91,7 +91,7 @@ export const BOARD_HOME: Partial<Record<SourceKind, { name: string; url: string 
  * Example employer boards are off until turned on, because a board name can
  * change; the search note says when one doesn't answer.
  */
-export const SOURCES_VERSION = 8;
+export const SOURCES_VERSION = 9;
 export const DEFAULT_SOURCES: (Source & { since: number })[] = [
   { kind: "remotive", token: "customer-support", name: "Remotive: customer support", enabled: true, since: 1 },
   { kind: "remotive", token: "all-others", name: "Remotive: operations and other", enabled: true, since: 1 },
@@ -155,6 +155,31 @@ export const DEFAULT_SOURCES: (Source & { since: number })[] = [
   { kind: "jooble", token: "order processing", name: "Jooble: remote order processing", enabled: true, since: 7 },
   { kind: "jooble", token: "insurance verification", name: "Jooble: remote insurance verification", enabled: true, since: 7 },
   { kind: "jooble", token: "chat support", name: "Jooble: remote email and chat support", enabled: true, since: 7 },
+  // More of the same kind of work, by other names (Jen, 2026-11-28: more options).
+  { kind: "adzuna", token: "receptionist", name: "Adzuna: remote receptionist", enabled: true, since: 9 },
+  { kind: "adzuna", token: "scheduling coordinator", name: "Adzuna: remote scheduling", enabled: true, since: 9 },
+  { kind: "adzuna", token: "intake coordinator", name: "Adzuna: remote intake", enabled: true, since: 9 },
+  { kind: "adzuna", token: "enrollment specialist", name: "Adzuna: remote enrollment", enabled: true, since: 9 },
+  { kind: "adzuna", token: "member services", name: "Adzuna: remote member services", enabled: true, since: 9 },
+  { kind: "adzuna", token: "patient access", name: "Adzuna: remote patient access", enabled: true, since: 9 },
+  { kind: "adzuna", token: "help desk", name: "Adzuna: remote help desk", enabled: true, since: 9 },
+  { kind: "adzuna", token: "dispatcher", name: "Adzuna: remote dispatcher", enabled: true, since: 9 },
+  { kind: "adzuna", token: "records clerk", name: "Adzuna: remote records", enabled: true, since: 9 },
+  { kind: "adzuna", token: "virtual assistant", name: "Adzuna: remote virtual assistant", enabled: true, since: 9 },
+  { kind: "jooble", token: "receptionist", name: "Jooble: remote receptionist", enabled: true, since: 9 },
+  { kind: "jooble", token: "scheduling coordinator", name: "Jooble: remote scheduling", enabled: true, since: 9 },
+  { kind: "jooble", token: "enrollment specialist", name: "Jooble: remote enrollment", enabled: true, since: 9 },
+  { kind: "jooble", token: "member services", name: "Jooble: remote member services", enabled: true, since: 9 },
+  { kind: "jooble", token: "help desk", name: "Jooble: remote help desk", enabled: true, since: 9 },
+  { kind: "jooble", token: "records", name: "Jooble: remote records", enabled: true, since: 9 },
+  { kind: "himalayas", token: "receptionist", name: "Himalayas: receptionist", enabled: true, since: 9 },
+  { kind: "himalayas", token: "scheduling", name: "Himalayas: scheduling", enabled: true, since: 9 },
+  { kind: "himalayas", token: "enrollment", name: "Himalayas: enrollment", enabled: true, since: 9 },
+  { kind: "himalayas", token: "virtual assistant", name: "Himalayas: virtual assistant", enabled: true, since: 9 },
+  { kind: "remotive", token: "search:receptionist", name: "Remotive: receptionist", enabled: true, since: 9 },
+  { kind: "remotive", token: "search:scheduling", name: "Remotive: scheduling", enabled: true, since: 9 },
+  { kind: "remotive", token: "search:virtual assistant", name: "Remotive: virtual assistant", enabled: true, since: 9 },
+  { kind: "themuse", token: "Project Management", name: "The Muse: coordination, remote", enabled: true, since: 9 },
   { kind: "greenhouse", token: "gitlab", name: "GitLab", enabled: false, since: 1 },
   { kind: "ashby", token: "zapier", name: "Zapier", enabled: false, since: 1 },
   { kind: "greenhouse", token: "automatticcareers", name: "Automattic", enabled: false, since: 1 },
@@ -164,6 +189,33 @@ export const DEFAULT_SOURCES: (Source & { since: number })[] = [
 /** The default sources as a plain list, without their version. */
 export function defaultSources(): Source[] {
   return DEFAULT_SOURCES.map(({ since, ...src }) => (void since, src));
+}
+
+/**
+ * His own extra title words (Settings) become searches on the boards that
+ * take a search, so a word he added finds listings instead of only matching
+ * titles the fixed searches happen to return (2026-11-28). Skips any search
+ * already on his list.
+ */
+export function keywordSources(keywords: string[], current: Source[]): Source[] {
+  const has = new Set(current.map((x) => `${x.kind}:${x.token.toLowerCase()}`));
+  const out: Source[] = [];
+  for (const raw of keywords.slice(0, 12)) {
+    const w = raw.trim().toLowerCase().replace(/["']/g, "");
+    if (!w || w.length > 60) continue;
+    for (const kind of ["adzuna", "jooble", "himalayas"] as const) {
+      const token = w;
+      if (has.has(`${kind}:${token}`)) continue;
+      has.add(`${kind}:${token}`);
+      out.push({ kind, token, name: `${kind === "adzuna" ? "Adzuna" : kind === "jooble" ? "Jooble" : "Himalayas"}: ${w} (your word)`, enabled: true });
+    }
+    const r = `search:${w}`;
+    if (!has.has(`remotive:${r}`)) {
+      has.add(`remotive:${r}`);
+      out.push({ kind: "remotive", token: r, name: `Remotive: ${w} (your word)`, enabled: true });
+    }
+  }
+  return out;
 }
 
 /** Add the defaults that arrived after a search was made, skipping any it already has, and drop retired sites. */

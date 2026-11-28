@@ -7,6 +7,7 @@ import { action, internalAction, type ActionCtx } from "../_generated/server";
 import { fingerprint, missingExperience, parsePay, requiresDegree, seniorInText, stateEligibility } from "./pure";
 import { htmlToText, isFeed, MANAGES_PEOPLE, RETIRED_KINDS, takeInTurns, openFromPage, parseEmployerPosting, parseSource, postingFromUrl, postingUrl, sourceUrl, titleFits, usFriendly, type Posting, type Source } from "./sources";
 import { INSURANCE_PRESET, insuranceSources, insuranceTitleFits, watchSource, type InsuranceConfig } from "./insurance";
+import { keywordSources } from "./sources";
 
 /**
  * Finding and rechecking jobs. Only public posting APIs are called (see
@@ -110,7 +111,8 @@ interface Rules {
 async function readSource(source: Source, keywords: string[], rules: Rules, creds: Creds): Promise<SourceResult> {
   const { usajobs, adzuna, jooble } = creds;
   const { requirePay, allowSenior, allowDegree, profile, homeState } = rules;
-  const recent = Date.now() - 45 * 86400000;
+  // Sixty days (was forty-five; Jen, 2026-11-28: more options). Rechecks close the ones that have gone.
+  const recent = Date.now() - 60 * 86400000;
   try {
     // USAJOBS asks for its key and the email it was sent to on every request.
     if (source.kind === "usajobs" && !usajobs) return { name: source.name, found: 0, kept: [], noPay: 0, problem: "waiting for the USAJOBS key (Settings, USAJOBS)" };
@@ -125,8 +127,8 @@ async function readSource(source: Source, keywords: string[], rules: Rules, cred
         : source.kind === "jooble" && jooble
           ? await getJson(`${url}${encodeURIComponent(jooble.key)}`, false, {}, { keywords: `remote ${source.token}`, location: "United States", page: "1" })
           : await getJson(url, isFeed(source.kind), headers);
-    // A preset source on a site that pages reads a second page too: more options (Jen, 2026-11-23).
-    if (res.ok && source.preset && (source.kind === "adzuna" || source.kind === "jooble" || source.kind === "themuse")) {
+    // Sites that page are read two pages deep: more options (Jen, 2026-11-23 for the preset; 2026-11-28 for every search).
+    if (res.ok && (source.kind === "adzuna" || source.kind === "jooble" || source.kind === "themuse")) {
       try {
         const more =
           source.kind === "jooble" && jooble
@@ -188,14 +190,15 @@ async function search(ctx: ActionCtx, ownerId: Id<"profiles">, manual: boolean):
   // The insurance preset's sources join the search while it's on (built from its words each time).
   const cfg = s.insurance as InsuranceConfig;
   const presetSources = cfg.enabled ? insuranceSources(cfg) : [];
-  const mainSources = s.sources.filter((x) => x.enabled && !RETIRED_KINDS.includes(x.kind as Source["kind"])) as Source[];
+  // His own extra title words are searched for on the boards too, not only matched against titles (2026-11-28).
+  const mainSources = [...(s.sources.filter((x) => x.enabled && !RETIRED_KINDS.includes(x.kind as Source["kind"])) as Source[]), ...keywordSources(s.keywords, s.sources as Source[])];
   const results = await Promise.all([...mainSources, ...presetSources].map((src) => readSource(src, s.keywords, rules, creds)));
   const found = results.reduce((n, r) => n + r.found, 0);
   const notes = results.filter((r) => r.problem).map((r) => `${r.name}: ${r.problem}.`);
   // Newest first from each source, taken in turns so one busy site can't crowd out the rest, with a ceiling per search.
   // The preset has its own ceiling, so insurance finds don't compete with the main search's (Jen, 2026-11-23: more options).
   const newest = (r: SourceResult) => [...r.kept].sort((a, b) => (b.postedAt ?? 0) - (a.postedAt ?? 0));
-  const kept = [...takeInTurns(results.slice(0, mainSources.length).map(newest), 80), ...takeInTurns(results.slice(mainSources.length).map(newest), 80)];
+  const kept = [...takeInTurns(results.slice(0, mainSources.length).map(newest), 150), ...takeInTurns(results.slice(mainSources.length).map(newest), 80)];
   const batch = kept.map((p) => ({ title: p.title, employer: p.employer, url: p.url, applyUrl: p.applyUrl, location: p.location, description: p.description.slice(0, 40000), sourceKind: p.sourceKind, sourceName: p.sourceName, sourceId: p.sourceId || undefined, postedAt: p.postedAt, deadline: p.deadline, preset: p.preset }));
   const answered = results.filter((r) => r.found > 0).length;
   const noPay = results.reduce((n, r) => n + r.noPay, 0);
