@@ -748,10 +748,16 @@ export function verificationNote(facts: Facts, job: { title: string; employer: s
  * to them, otherwise whichever one is. Null means neither, so they're
  * offered a start.
  */
-export function chooseSearch(o: { mine: boolean; partnerOpen: boolean; want?: "self" | "partner" }): "self" | "partner" | null {
+/**
+ * Which search to show. A chosen one wins. Otherwise the partner's, when it's
+ * the only one or when my own has never been used (2026-11-29, Jen: her own
+ * empty search started showing instead of John's), else my own.
+ */
+export function chooseSearch(o: { mine: boolean; partnerOpen: boolean; want?: "self" | "partner"; mineUntouched?: boolean }): "self" | "partner" | null {
   if (o.want === "partner" && o.partnerOpen) return "partner";
   if (o.want === "self" && o.mine) return "self";
   if (o.partnerOpen && !o.mine) return "partner";
+  if (o.partnerOpen && o.mine && o.mineUntouched) return "partner";
   if (o.mine) return "self";
   return null;
 }

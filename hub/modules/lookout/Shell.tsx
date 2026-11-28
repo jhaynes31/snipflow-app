@@ -68,6 +68,7 @@ export function LookoutShell({ children }: { children: ReactNode }) {
           <button type="button" role="tab" aria-selected={status.viewing === "self"} className={`sh-chip ${status.viewing === "self" ? "lo-chip-on" : ""}`} disabled={busy} onClick={() => void run(() => setViewing({ viewing: "self" }))}>My search</button>
         </div>
       )}
+      {both && status.viewing === "self" && <p className="sh-hint">This is your own search. {partner}&apos;s is under &ldquo;{partner}&apos;s search&rdquo; above.</p>}
       {status.viewing === "partner" && <p className="sh-hint">You&apos;re helping with {partner}&apos;s search. Approving applications and confirming work history and answers stay with {partner}.</p>}
       {!status.mine && status.viewing === "partner" && <p className="sh-hint"><button type="button" className="sh-link" disabled={busy} onClick={() => void run(() => start({ forWhom: "self" }))}>Start a search of my own</button> (optional)</p>}
       <ErrorNote error={error} />
