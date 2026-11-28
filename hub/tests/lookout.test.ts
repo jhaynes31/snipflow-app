@@ -281,6 +281,9 @@ describe("both of them can reach a search", () => {
   it("shows the partner's search when you have none, and yours when they have none", () => {
     assert.equal(chooseSearch({ mine: false, partnerOpen: true }), "partner");
     assert.equal(chooseSearch({ mine: true, partnerOpen: false }), "self");
+    assert.equal(chooseSearch({ mine: true, partnerOpen: true, mineUntouched: true }), "partner", "an untouched own search doesn't hide the partner's");
+    assert.equal(chooseSearch({ mine: true, partnerOpen: true, mineUntouched: false }), "self");
+    assert.equal(chooseSearch({ mine: true, partnerOpen: true, mineUntouched: true, want: "self" }), "self", "a choice wins");
     assert.equal(chooseSearch({ mine: false, partnerOpen: false }), null);
   });
   it("remembers the choice when both are open, and never shows one that isn't", () => {

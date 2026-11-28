@@ -66,7 +66,9 @@ export async function lookoutAccess(ctx: Ctx): Promise<Access | null> {
   const me = await requireMe(ctx);
   const mine = await hasSearch(ctx, me.profile._id);
   const theirs = me.partner && (await hasSearch(ctx, me.partner._id)) && partnerMayHelp(await settingsOf(ctx, me.partner._id)) ? me.partner : null;
-  const pick = chooseSearch({ mine, partnerOpen: !!theirs, want: viewingOf(me) });
+  // My own search counts as untouched until it has been searched or had a job added.
+  const mineUntouched = mine && !(await settingsOf(ctx, me.profile._id))?.lastSearchAt && !(await ctx.db.query("loJobs").withIndex("by_owner_status", (q) => q.eq("ownerId", me.profile._id)).first());
+  const pick = chooseSearch({ mine, partnerOpen: !!theirs, want: viewingOf(me), mineUntouched });
   if (pick === "partner" && theirs) return { me, ownerId: theirs._id, role: "helper" };
   if (pick === "self") return { me, ownerId: me.profile._id, role: "owner" };
   return null;
