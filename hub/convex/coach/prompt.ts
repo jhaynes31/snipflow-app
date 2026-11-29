@@ -1,3 +1,4 @@
+import { CONCERN_NOTE } from "./safety.ts";
 /**
  * The shared coach's system prompt. Pure. One base character and one set of
  * guardrails for every module, plus the person's own manual (only the
@@ -24,6 +25,8 @@ export interface PromptInput {
   taskPrompt?: string;
   /** Set when recent messages read as the same reassurance asked for again. */
   loopSuspected: boolean;
+  /** The latest message has words that can mean crisis but often don't; read it whole (safety.ts CONCERN_NOTE). */
+  safetyConcern?: boolean;
   /** The Well only: the path the person chose for themselves, if any. */
   wellPath?: "man" | "woman" | null;
   /** Every tool this person can open, as "key: name (place). when" lines, for Open buttons. */
@@ -174,6 +177,7 @@ export function buildSystemPrompt(input: PromptInput): string {
       );
     }
   }
+  if (input.safetyConcern) parts.push(CONCERN_NOTE);
   if (input.loopSuspected) {
     parts.push(
       "Notice: the last few messages look like the same reassurance being asked for again. Do not supply it again. Say kindly that you have noticed the loop, and offer Sit With It or Ground Me.",
