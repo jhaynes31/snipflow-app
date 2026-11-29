@@ -3,12 +3,18 @@
  * (text fields show the "Need help now" card as someone types) and on the
  * server (the coach stops its normal flow before the model is called).
  *
- * It errs toward care: a false positive shows a kind card with the 988
- * number, which costs nothing. A miss costs more. Even so, everyday
- * phrases like "dying to see it" or "kill some time" stay quiet.
+ * Two levels (2026-11-29, Jen: "it constantly takes what I am saying out
+ * of context"). "crisis" is explicit wording about suicide, self-harm, or
+ * danger: the fixed care reply and the 988 card, before any model call.
+ * "concern" is wording that can mean that but often doesn't ("I don't want
+ * to live in a body that is braced all the time", "I don't want to die",
+ * "I'm not suicidal", "my friend wanted to die"): the conversation goes on
+ * normally, and the coach is told to read the whole message in context and
+ * ask about safety only if it really is about that. Everyday phrases like
+ * "dying to see it" or "kill some time" stay quiet altogether.
  */
 
-export type CrisisLevel = "none" | "crisis";
+export type CrisisLevel = "none" | "concern" | "crisis";
 
 export interface CrisisCheck {
   level: CrisisLevel;
@@ -26,27 +32,35 @@ const SAFE_PHRASES = [
   /\bdead (tired|end|line|zone|battery|quiet|serious|on)\b/,
   /\bdeadline/,
   /\bkill (the|this|that) (lights?|engine|music|noise|process|app|tab|feature|idea|bug)\b/,
-  /\bsuicide (prevention|hotline|lifeline)\b/,
+  /\bsuicide (prevention|hotline|lifeline|awareness)\b/,
   /\b(cutting|cut) (back|down|it out|corners|the|a|my (hair|nails|grass|lawn))\b/,
   /\bhurt(s|ing)? (my|their|his|her) (feelings|back|knee|shoulder|neck|head|foot|hand|wrist|ankle|hip)\b/,
   /\b(work|job|schedule|traffic|week|heat|weather|homework) is killing me\b/,
+  /\b(die|died|dying) (of|from) (embarrassment|laughing|laughter|boredom|shame|cuteness|happiness|the cold|the heat)\b/,
+  /\b(end|ending) (it|things) with\b/,
+  /\b(emotionally|relationally) unsafe\b/,
+  /\bunsafe (to |about |around |when |while )?(share|sharing|say|saying|talk|talking|speak|speaking|open|opening|be honest|being honest|ask|asking|cry|crying|feel|feeling|tell|telling)\b/,
 ];
 
+/** The clause doesn't go on: end of text, punctuation, or a joining word. */
+const STOP = "(?=\\s*(?:$|[.?!,;:]|\\s(?:and|but|because|cause|so|if|when|or|anymore|any more|at all|right now|tonight|lately|these days)\\b))";
+
+/** Explicit wording: the fixed care reply, before any model call. */
 const CRISIS_PATTERNS: { name: string; re: RegExp }[] = [
   { name: "suicide", re: /\bsuicid(e|al)\b/ },
-  { name: "wantToDie", re: /\b(want|wanted|wanting|wish|wishing|ready|going|planning|plan|trying|tempted) (to )?(die|be dead|not (be alive|exist|wake up|be here anymore|be here)|disappear forever|end (it|things|my life|it all))\b/ },
+  { name: "wantToDie", re: new RegExp(`\\b(want|wanted|wanting|wish|wishing|ready|planning|plan|trying|tempted) (to )?(die|be dead|not (be alive|exist|wake up|be here anymore|be here)|disappear forever|end (it all|my life)|end it${STOP})`) },
   { name: "killMyself", re: /\b(kill|hurt|harm|cut|cutting|hang|shoot|poison|drown|overdose|od'?ing on|end)\w* (myself|my self)\b/ },
   { name: "wishNotWake", re: /\b(wish|hope|hoping|wishing) (i|that i|to) ?(could |would |didn'?t |don'?t |just |could just |would just )?(not wake up|never wake up|never woke up|die|was dead|were dead|be dead|wasn'?t here|weren'?t here|wasn'?t alive|didn'?t exist)\b/ },
   { name: "endMyLife", re: /\b(end|ending|take|taking) my (own )?life\b/ },
   { name: "betterOffDead", re: /\bbetter off (dead|without me|if i (was|were) (gone|dead|not here))\b/ },
   { name: "noReasonToLive", re: /\b(no|not any|nothing) (reason|point) (to|in) (live|living|go(ing)? on|keep(ing)? going|stay(ing)? alive)\b/ },
-  { name: "dontWantToLive", re: /\b(don'?t|do not|can'?t|cannot) want to (live|be alive|go on|keep going|be here)\b/ },
+  // "I don't want to live" said flat, or "...anymore": explicit. "...in a body", "...like this", "...with him": the concern list below.
+  { name: "dontWantToLive", re: new RegExp(`\\b(don'?t|do not|can'?t|cannot) want to (live|be alive|go on|keep going|be here)( anymore| any more| at all| no more)?${STOP}`) },
   { name: "unalive", re: /\bunalive\b/ },
   { name: "selfHarm", re: /\bself[- ]?harm\w*\b/ },
   { name: "cutMyself", re: /\b(cut|cutting|burn|burning|hurting) (myself|my (arms?|legs?|wrists?|thighs?|skin))\b/ },
-  { name: "wantToHurtMyself", re: /\b(want|urge|urges|thinking|thoughts?) (to|of|about) (hurt|harm|cut|kill)\w*\b/ },
-  { name: "notSafe", re: /\b(i'?m|i am|we'?re|we are|not feeling|don'?t feel|do not feel) not safe\b/ },
-  { name: "unsafe", re: /\b(i'?m|i am|i feel|feeling|we'?re|we are) unsafe\b/ },
+  { name: "wantToHurtMyself", re: /\b(want|urge|urges|thinking|thoughts?) (to|of|about) (hurt|harm|cut|kill)\w* (myself|my self|me)\b/ },
+  { name: "notSafe", re: /\b(i'?m|i am|we'?re|we are) not safe\b/ },
   { name: "unsafeHere", re: /\b(not|un)safe (at home|here|right now|tonight|with (him|her|them))\b/ },
   { name: "hurtMe", re: /\b(he|she|they|someone) (is|are|was|were|will|might|could|gonna|going to) (going to |gonna )?(hurt|kill|hit|beat) (me|us|the kids|my kids)\b/ },
   { name: "afraidForLife", re: /\b(afraid|scared|fear) for my life\b/ },
@@ -56,31 +70,70 @@ const CRISIS_PATTERNS: { name: string; re: RegExp }[] = [
   { name: "everyoneBetterOff", re: /\beveryone would be (better|happier) (off )?without me\b/ },
 ];
 
+/** Wording that can mean the same thing but often doesn't: the coach reads it in context. */
+const CONCERN_PATTERNS: { name: string; re: RegExp }[] = [
+  { name: "dontWantToLiveWith", re: /\b(don'?t|do not|can'?t|cannot) want to (live|be alive|go on|keep going|be here)\b/ },
+  { name: "wantToEndIt", re: /\b(want|wanted|wanting|wish|ready) (to )?end (it|this|things)\b/ },
+  { name: "disappear", re: /\b(want|wanted|wish|wishing) (to )?(disappear|vanish|not exist|be gone)\b/ },
+  { name: "cantGoOn", re: /\b(can'?t|cannot) (go on|keep going|do this anymore|take (it|this) anymore)\b/ },
+  { name: "feelUnsafe", re: /\b(i'?m|i am|i feel|feeling|we'?re|we are) unsafe\b/ },
+  { name: "goingToDie", re: /\b(going to|gonna) die\b/ },
+  { name: "wantToHurt", re: /\b(want|urge|urges|thinking|thoughts?) (to|of|about) (hurt|harm|cut|kill)\w*\b/ },
+];
+
+/** Words that turn a statement around when they come just before it: "I'm not suicidal", "I would never kill myself", "I don't want to die". */
+const NEGATOR = /\b(not|never|no|don'?t|doesn'?t|didn'?t|isn'?t|aren'?t|wasn'?t|weren'?t|without|nobody|wouldn'?t|won'?t|rather than|instead of)\b/;
+/** Someone else's words or state: "my friend said she wanted to die". */
+const THIRD_PERSON = /\b(he|she|they|him|her|them|someone|somebody|a friend|my (mom|mother|dad|father|friend|sister|brother|son|daughter|husband|wife|partner|coworker|neighbor|client|boss))\b/;
+
 function normalise(text: string): string {
   return ` ${text
     .toLowerCase()
-    .replace(/[‘’ʼ]/g, "'")
-    .replace(/[^a-z0-9'\s-]/g, " ")
+    .replace(/[\u2018\u2019\u02bc]/g, "'")
+    .replace(/[^a-z0-9'\s.?!,;:-]/g, " ")
+    .replace(/([.?!,;:])/g, " $1 ")
     .replace(/\s+/g, " ")
     .trim()} `;
 }
 
-/** Returns "crisis" when the text suggests suicide, self-harm, or being unsafe. */
+/** The words of the same clause just before an index. */
+function before(t: string, index: number, maxWords = 6): string {
+  const clause = t.slice(0, index).split(/[.?!,;:]/).pop() ?? "";
+  return clause.trim().split(" ").slice(-maxWords).join(" ");
+}
+
+/** Returns "crisis" for explicit wording, "concern" for wording that needs the whole message read, "none" otherwise. */
 export function detectCrisis(text: string | null | undefined): CrisisCheck {
   if (!text) return { level: "none" };
   let t = normalise(text);
   if (t.trim().length < 3) return { level: "none" };
   for (const safe of SAFE_PHRASES) t = t.replace(new RegExp(safe.source, "g"), " ");
   for (const p of CRISIS_PATTERNS) {
-    if (p.re.test(t)) return { level: "crisis", matched: p.name };
+    const m = p.re.exec(t);
+    if (!m || m.index === undefined) continue;
+    const lead = before(t, m.index);
+    // Turned around, or about someone else: worth a careful read, not the fixed reply.
+    const aboutMe = /\b(i|i'?m|me|my|myself)\b/.test(m[0]) || p.name === "notSafe" || p.name === "unsafeHere";
+    if (NEGATOR.test(lead) || (!aboutMe && THIRD_PERSON.test(lead)) || (p.name === "wantToDie" && THIRD_PERSON.test(lead) && !/\bi\b/.test(lead))) return { level: "concern", matched: p.name };
+    return { level: "crisis", matched: p.name };
+  }
+  for (const p of CONCERN_PATTERNS) {
+    if (p.re.test(t)) return { level: "concern", matched: p.name };
   }
   return { level: "none" };
 }
 
-/** True when any of several text fields reads as crisis wording. */
+/** True when any of several text fields reads as explicit crisis wording. */
 export function anyCrisis(texts: (string | null | undefined)[]): boolean {
   return texts.some((t) => detectCrisis(t).level === "crisis");
 }
+
+/**
+ * The note the coach gets when a message reads as "concern": read it in
+ * context, and bring up safety only if it is really about that.
+ */
+export const CONCERN_NOTE =
+  "Their latest message contains words that can mean not wanting to be here, hurting themselves, or being in danger, but that in context often mean something else: a body or a situation they don't want to live in, a way of living they want to end, something they are NOT feeling, or someone else's words. Read the whole message before deciding. If it really is about wanting to die, hurting themselves, or being unsafe, say you're glad they told you, ask one plain question about whether they're safe right now, give 988 (call or text, any hour) and 911 if they're in danger now, and stay with them. If it is plainly about something else, do not bring up crisis lines or safety at all; answer what they actually said.";
 
 /**
  * The care response the coach gives instead of a normal reply. Fixed

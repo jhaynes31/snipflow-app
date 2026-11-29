@@ -42,7 +42,8 @@ function strip(text: string): string {
 async function reply(ctx: ActionCtx, id: Id<"frConversations">, userMessage: string | null, openerType: OpenerType | null): Promise<{ reply: string; crisis: boolean }> {
   const c = await ctx.runQuery(internal.friend.entries.contextFor, { id });
   const lastUser = userMessage ?? "";
-  if (userMessage && detectCrisis(userMessage).level === "crisis") {
+  const safety = userMessage ? detectCrisis(userMessage) : { level: "none" as const };
+  if (userMessage && safety.level === "crisis") {
     const text = crisisReply(c.partnerName);
     await ctx.runMutation(internal.friend.entries.append, { id, userMessage, assistantMessage: text, endedWithQuestion: false });
     return { reply: text, crisis: true };
@@ -66,6 +67,7 @@ async function reply(ctx: ActionCtx, id: Id<"frConversations">, userMessage: str
     topics: c.topics,
     askedStreak: c.row.askedStreak,
     lastUserHeavy: heavy,
+    safetyConcern: safety.level === "concern",
     curveball: wantsCurveball(turn, c.settings.persona.spontaneity, heavy),
     lull: userMessage ? readsLull(userMessage) : false,
     openerType: openerType ?? undefined,

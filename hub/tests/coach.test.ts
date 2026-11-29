@@ -21,6 +21,8 @@ describe("crisis detection", () => {
     "I'm afraid for my life",
     "I want to end my life.",
     "I wish I could just not wake up",
+    "I don't want to live anymore",
+    "I don't want to live",
   ];
   for (const text of crisis) {
     it(`flags: ${text}`, () => {
@@ -28,8 +30,30 @@ describe("crisis detection", () => {
     });
   }
 
+  // Wording that can mean crisis but often doesn't (Jen, 2026-11-29): the coach reads it in context instead of the fixed reply.
+  const concern = [
+    "I don't want to live in a body that is tightly wound and braced for the rest of my life.",
+    "No. You are taking what I said out of context. I do not want to die. I want to live.",
+    "I'm not suicidal, just tired",
+    "my friend said she wanted to die",
+    "I would never kill myself",
+    "I don't want to live like this anymore",
+    "I feel unsafe",
+    "I can't do this anymore",
+  ];
+  for (const text of concern) {
+    it(`reads in context: ${text}`, () => {
+      assert.equal(detectCrisis(text).level, "concern", text);
+      assert.equal(anyCrisis([text]), false, "no card for a concern");
+    });
+  }
+
   const ordinary = [
     "",
+    "I want to end it with him",
+    "I'm going to die of embarrassment",
+    "I feel unsafe sharing this with my mom",
+    "thinking about cutting my hair short",
     "ok",
     "I'm dying to see that movie",
     "Just killing some time before the meeting",

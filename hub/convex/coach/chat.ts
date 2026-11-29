@@ -30,8 +30,10 @@ export const send = action({
 
     const context = await ctx.runQuery(internal.coach.conversations.contextFor, { id: args.id });
 
-    // Crisis wording stops the normal flow before any model call.
-    if (detectCrisis(message).level === "crisis") {
+    // Explicit crisis wording stops the normal flow before any model call. Wording that only might mean that
+    // ("I don't want to live in a body that...", "I do not want to die") goes to the coach with a note to read it in context.
+    const safety = detectCrisis(message);
+    if (safety.level === "crisis") {
       const reply = crisisReply(context.partnerName);
       await ctx.runMutation(internal.coach.conversations.append, { id: args.id, userMessage: message, assistantMessage: reply });
       return { reply, crisis: true, loop: false };
@@ -56,6 +58,7 @@ export const send = action({
       lines: context.lines,
       orchardSignals: context.orchardSignals,
       loopSuspected: loop,
+      safetyConcern: safety.level === "concern",
       wellPath: args.task?.startsWith("well.") ? context.wellPath : null,
       mentor: args.task?.startsWith("metamorphosis.") ? { voice: MENTOR_VOICE, sheet: context.mentorSheet, shelf: context.mentorShelf } : null,
       hearth: args.task?.startsWith("hearth.") ? { voice: hearthVoiceFor(args.task), known: context.known, style: context.hearthStyle, little: args.task === "hearth.girl" ? context.littleNotes.girl : args.task === "hearth.teen" ? context.littleNotes.teen : null } : null,
