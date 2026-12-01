@@ -43,3 +43,8 @@
   padding-top: 0.6rem;
   margin-top: 0.6rem;
 }
+
+/* Evidence for the New: where each piece came from, and the deck for a hard day (2026-12-01). */
+.rm-tag { display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.5rem; border-radius: 999px; border: 1px solid var(--border); font-size: 0.78rem; color: var(--text-muted); vertical-align: middle; }
+.rm-deck .rm-new { font-size: 1.6rem; margin: 0.3rem 0 0.8rem; }
+.rm-deck-nav { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.8rem; }

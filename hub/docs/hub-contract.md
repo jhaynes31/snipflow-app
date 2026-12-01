@@ -373,3 +373,7 @@ so every place in The Shire keeps the same toolbar. Each app reports its screen 
 `postMessage({ type: "shire:route", app, path })` (same origin only) and the frame keeps the
 address bar in step with `history.replaceState`. See docs/love-and-release-migration.md and
 docs/heartwood-migration-plan.md.
+
+## Evidence for the New, reshaped (2026-12-01)
+
+Jen's picks from the suggestions. The moment comes first ("What happened"), then "What does this moment say about you?" with her truer lines as tappable chips (several at once; `addEvidenceMany`) and "A line I haven't written yet…" to type one on the spot (`addEvidenceForNewLine` stays for the older form). Each line gathers all its proof in one place (`gathered`): rows written here, Live It steps marked "it proved it" (tagged from their `evidenceId`), Noticed entries filed against the same old line (`noticedMatchesLine`, by words), and Evidence Bank entries about her filed under a line with one tap (`fileFromBank`, `rmEvidence.source`/`sourceId` so nothing files twice; unfiled ones are listed below the lines). "Read them to me" is a deck for a hard day: one line at a time, old line in grey, truer line in bold, the verse if there is one, the proof beneath. The coach, Mom, and Dad get up to six "line plus proof" pairs a day (`evidence` in the coach context) under the mantel's "rarely, at most one" rule.

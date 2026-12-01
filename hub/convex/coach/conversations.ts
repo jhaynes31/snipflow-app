@@ -168,6 +168,10 @@ export const contextFor = internalQuery({
     const orchardSignals = row.module === "orchard" ? signalsFor((me.profile.moduleSettings?.orchard ?? {}) as { off?: unknown; custom?: unknown }).map((s) => `${s.name}: tell, ${s.tell} Test, ${s.test} Response, ${s.response}`) : [];
     const noticedRows = rcOwner?.ownerId === me.profile._id ? await ctx.db.query("rcNoticed").withIndex("by_owner_time", (q) => q.eq("ownerId", me.profile._id)).order("desc").take(40) : [];
     const noticed = shuffleByDay(noticedRows.map((n) => `${n.day}: ${entryLine(n)}`).filter((t) => t.length > 12)).slice(0, 8);
+    // Evidence for the New: a truer line with a moment that proved it, for the days the old line is loud (2026-12-01).
+    const rmBeliefs = await ctx.db.query("rmBeliefs").withIndex("by_owner", (q) => q.eq("ownerId", me.profile._id)).collect();
+    const rmEvidence = await ctx.db.query("rmEvidence").withIndex("by_owner", (q) => q.eq("ownerId", me.profile._id)).collect();
+    const evidence = shuffleByDay(rmEvidence.map((e) => { const b = rmBeliefs.find((x) => x._id === e.beliefId); return b ? `"${b.newLine}" (the old line was "${b.oldLine}"). Proof, in their words: ${e.text}` : ""; }).filter(Boolean)).slice(0, 6);
     const rootedSettings = readRootedSettings(me.profile.moduleSettings);
     const lastCheck = await ctx.db.query("rtChecks").withIndex("by_owner_time", (q) => q.eq("ownerId", me.profile._id)).order("desc").first();
     const rooted = {
@@ -177,6 +181,7 @@ export const contextFor = internalQuery({
     };
     return {
       noticed,
+      evidence,
       rooted,
       felt,
       kept,
