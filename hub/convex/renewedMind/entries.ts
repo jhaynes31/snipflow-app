@@ -205,6 +205,27 @@ export const addEvidence = mutation({
   },
 });
 
+/**
+ * A moment that proved a line she hasn't written down yet (Jen, 2026-12-01):
+ * the truer line is typed right there, the old one it answers is optional,
+ * and both are kept together with the moment.
+ */
+export const addEvidenceForNewLine = mutation({
+  args: { newLine: v.string(), oldLine: v.optional(v.string()), text: v.string() },
+  handler: async (ctx, args) => {
+    const me = await requireMe(ctx);
+    const beliefId = await ctx.db.insert("rmBeliefs", {
+      ownerId: me.profile._id,
+      visibility: "private",
+      oldLine: optionalText(args.oldLine, 200, "The old line") ?? "Not written yet",
+      newLine: cleanText(args.newLine, 300, "The truer line"),
+      createdAt: Date.now(),
+    });
+    await ctx.db.insert("rmEvidence", { ownerId: me.profile._id, visibility: "private", beliefId, text: cleanText(args.text, 400, "The moment"), createdAt: Date.now() });
+    return beliefId;
+  },
+});
+
 export const removeEvidence = mutation({
   args: { id: v.id("rmEvidence") },
   handler: async (ctx, args) => {
