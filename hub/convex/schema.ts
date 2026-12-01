@@ -1055,6 +1055,10 @@ export default defineSchema({
     visibility: visibilityValidator,
     beliefId: v.id("rmBeliefs"),
     text: v.string(),
+    /** Where it came from when not typed here: "tend" (filed from the Evidence Bank), "live" (a Live It step). Absent means typed here. */
+    source: v.optional(v.string()),
+    /** The row it was filed from, so it isn't filed twice. */
+    sourceId: v.optional(v.string()),
     createdAt: v.number(),
   })
     .index("by_owner", ["ownerId"])

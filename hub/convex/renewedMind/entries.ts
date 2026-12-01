@@ -1,9 +1,11 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
+import type { Id } from "../_generated/dataModel";
 import { mutation, query } from "../_generated/server";
 import { cleanText, optionalText, requireMe, requireOwned } from "../lib";
 import { visibilityValidator } from "../privacy";
 import { dayKey } from "../tend/patterns";
-import { pickForToday } from "./pure";
+import { noticedMatchesLine, pickForToday, type EvidenceSource } from "./pure";
+import { entryLine } from "../reCentered/noticedPure";
 
 /**
  * Renewed Mind: beliefs (an old line and a truer one), captures (a thought
@@ -223,6 +225,75 @@ export const addEvidenceForNewLine = mutation({
     });
     await ctx.db.insert("rmEvidence", { ownerId: me.profile._id, visibility: "private", beliefId, text: cleanText(args.text, 400, "The moment"), createdAt: Date.now() });
     return beliefId;
+  },
+});
+
+/**
+ * One moment, several lines (Jen, 2026-12-01: start with the moment, then
+ * tap every line it proves). A line typed on the spot is created first.
+ */
+export const addEvidenceMany = mutation({
+  args: { beliefIds: v.array(v.id("rmBeliefs")), text: v.string(), newLine: v.optional(v.string()), oldLine: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    const me = await requireMe(ctx);
+    const text = cleanText(args.text, 400, "The moment");
+    const ids: Id<"rmBeliefs">[] = [];
+    for (const id of args.beliefIds) {
+      await requireOwned(ctx, me, "rmBeliefs", id);
+      if (!ids.includes(id)) ids.push(id);
+    }
+    const newLine = optionalText(args.newLine, 300, "The truer line");
+    if (newLine) {
+      ids.push(await ctx.db.insert("rmBeliefs", { ownerId: me.profile._id, visibility: "private", oldLine: optionalText(args.oldLine, 200, "The old line") ?? "Not written yet", newLine, createdAt: Date.now() }));
+    }
+    if (ids.length === 0) throw new ConvexError("Tap a line this proved, or write one.");
+    for (const beliefId of ids) await ctx.db.insert("rmEvidence", { ownerId: me.profile._id, visibility: "private", beliefId, text, createdAt: Date.now() });
+    return ids;
+  },
+});
+
+/**
+ * Every line with all its proof in one place: what was written here, what a
+ * Live It step proved, what Noticed filed against the old line, and the
+ * Evidence Bank entries about this person that aren't tied to a line yet.
+ */
+export const gathered = query({
+  args: {},
+  handler: async (ctx) => {
+    const me = await requireMe(ctx);
+    const owner = me.profile._id;
+    const beliefs = (await ctx.db.query("rmBeliefs").withIndex("by_owner", (q) => q.eq("ownerId", owner)).collect()).sort((a, b) => b.createdAt - a.createdAt);
+    const evidence = await ctx.db.query("rmEvidence").withIndex("by_owner", (q) => q.eq("ownerId", owner)).collect();
+    const steps = await ctx.db.query("rmSteps").withIndex("by_owner", (q) => q.eq("ownerId", owner)).collect();
+    const fromStep = new Set(steps.map((s) => s.evidenceId).filter(Boolean) as string[]);
+    const noticed = await ctx.db.query("rcNoticed").withIndex("by_owner_time", (q) => q.eq("ownerId", owner)).order("desc").take(400);
+    const filed = new Set(evidence.map((e) => e.sourceId).filter(Boolean) as string[]);
+    const bankRows = await ctx.db.query("tendEvidence").withIndex("by_about_time", (q) => q.eq("aboutProfileId", owner)).order("desc").take(60);
+    const lines = beliefs.map((b) => {
+      const items: { key: string; text: string; source: EvidenceSource; createdAt: number; id?: Id<"rmEvidence"> }[] = [];
+      for (const e of evidence.filter((x) => x.beliefId === b._id)) items.push({ key: e._id, text: e.text, source: (e.source as EvidenceSource | undefined) ?? (fromStep.has(e._id) ? "live" : "here"), createdAt: e.createdAt, id: e._id });
+      for (const n of noticed) {
+        const m = noticedMatchesLine(b.oldLine, n);
+        if (m) items.push({ key: `${n._id}`, text: m.note ? m.note : entryLine(n), source: "noticed", createdAt: n.createdAt });
+      }
+      return { belief: b, items: items.sort((x, y) => y.createdAt - x.createdAt) };
+    });
+    const bank = bankRows.filter((r) => !filed.has(r._id)).map((r) => ({ id: r._id, text: r.text, showed: r.showed, createdAt: r.createdAt }));
+    return { lines, bank };
+  },
+});
+
+/** File an Evidence Bank entry under a line, once. */
+export const fileFromBank = mutation({
+  args: { tendId: v.id("tendEvidence"), beliefId: v.id("rmBeliefs") },
+  handler: async (ctx, args) => {
+    const me = await requireMe(ctx);
+    await requireOwned(ctx, me, "rmBeliefs", args.beliefId);
+    const row = await ctx.db.get(args.tendId);
+    if (!row || row.aboutProfileId !== me.profile._id) throw new ConvexError("That entry isn't about you.");
+    const already = (await ctx.db.query("rmEvidence").withIndex("by_owner", (q) => q.eq("ownerId", me.profile._id)).collect()).find((e) => e.sourceId === args.tendId && e.beliefId === args.beliefId);
+    if (already) return already._id;
+    return await ctx.db.insert("rmEvidence", { ownerId: me.profile._id, visibility: "private", beliefId: args.beliefId, text: `${row.text}${row.showed ? ` → ${row.showed}` : ""}`.slice(0, 400), source: "tend", sourceId: args.tendId, createdAt: Date.now() });
   },
 });
 

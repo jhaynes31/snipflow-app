@@ -87,3 +87,22 @@ export const FOUNDATIONS = [
   { ref: "Philippians 4:8", line: "Whatever is true, whatever is noble, whatever is right: think on these." },
   { ref: "Ephesians 4:22-24", line: "Put off the old self; be made new in the attitude of your mind; put on the new." },
 ];
+
+
+// ---------- Evidence gathered from other rooms (2026-12-01) ----------
+
+function plain(t: string): string {
+  return t.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+/** A Noticed entry filed as evidence against this old line (the words match, give or take punctuation and case). */
+export function noticedMatchesLine(oldLine: string, entry: { evidenceAgainst?: string; evidence?: { line: string; note?: string }[] }): { note?: string } | null {
+  const target = plain(oldLine);
+  if (!target || target === "not written yet") return null;
+  for (const x of entry.evidence ?? []) if (plain(x.line) === target) return { note: x.note };
+  if (entry.evidenceAgainst && plain(entry.evidenceAgainst) === target) return {};
+  return null;
+}
+
+export type EvidenceSource = "here" | "live" | "noticed" | "tend";
+export const SOURCE_LABEL: Record<EvidenceSource, string> = { here: "written here", live: "from Live It", noticed: "from Noticed", tend: "from the Evidence Bank" };

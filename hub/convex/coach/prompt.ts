@@ -47,6 +47,8 @@ export interface PromptInput {
   kept?: string[];
   /** Noticed: what she wrote about her husband doing well, for a hard day. */
   noticed?: string[];
+  /** Evidence for the New: a truer line and a lived moment that proved it. */
+  evidence?: string[];
   /** Rooted: her fail safes in her words, and her latest read, when the conversation is about people or attachment. */
   rooted?: { failSafes: string[]; latest: string | null; us?: string[] } | null;
   /** The last few Felt entries: feelings from the wheel and where they sat in the body. */
@@ -147,6 +149,9 @@ export function buildSystemPrompt(input: PromptInput): string {
   }
   if (input.noticed && input.noticed.length > 0) {
     parts.push(`Things she noticed about her husband and their marriage, in her own words, written on ordinary days (from Noticed, in her Re-Centered room). When the old story about him is loud, you may hand one back, word for word, as something she herself wrote; rarely, at most one per conversation, and never to argue her out of a real grievance:\n${input.noticed.map((n) => `- ${n}`).join("\n")}`);
+  }
+  if (input.evidence && input.evidence.length > 0) {
+    parts.push(`Proof this person gathered for their own truer lines (Evidence for the New, in Renewed Mind): real moments, in their words. When the old line is loud, you may hand one back, word for word, as something they themselves lived and wrote down; rarely, at most one per conversation, never as an argument, and never the same one twice:\n${input.evidence.map((e) => `- ${e}`).join("\n")}`);
   }
   if (input.kept && input.kept.length > 0) {
     parts.push(
