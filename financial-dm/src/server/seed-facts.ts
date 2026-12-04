@@ -1,7 +1,10 @@
+import type { PillarId } from "~/lib/scriptFormats";
+
 // The topic bank behind every content generator (scripts, carousels, social
 // cards, memes, b roll, campaigns).
 //
 // One block per topic, four layers each:
+//   pillar      which of the eight content pillars it belongs to.
 //   facts       what is true about this topic in 2026, in plain English.
 //               The roll picks one and the AI builds the content around it.
 //   painPoints  the viewer's own situation, in the words they would use.
@@ -19,6 +22,8 @@
 // income) in favor of the economy the viewer actually lives in.
 
 export interface TopicEntry {
+  /** The content pillar this topic belongs to (see lib/scriptFormats.ts). */
+  pillar: PillarId;
   facts: string[];
   painPoints: string[];
   stats: string[];
@@ -28,6 +33,7 @@ export interface TopicEntry {
 export const TOPIC_BANK: Record<string, TopicEntry> = {
   // ── Money right now ───────────────────────────────────────────────
   "Paycheck to Paycheck": {
+    pillar: "paychecks",
     facts: [
       "Living paycheck to paycheck is now the majority experience in America, not a sign that someone did something wrong.",
       "Surveys in 2026 put roughly two thirds of US adults in the paycheck to paycheck group, and about a quarter of those are struggling to pay basic bills.",
@@ -59,6 +65,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Credit Card Interest": {
+    pillar: "debt",
     facts: [
       "Credit card interest rates in 2026 are near the highest levels since the Federal Reserve started tracking them.",
       "The average rate on cards that carry a balance has been running around 21% to 22% in 2026, compared with about 17% in 2019.",
@@ -92,6 +99,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "The Minimum Payment Trap": {
+    pillar: "debt",
     facts: [
       "The minimum payment on most cards is about 1% of the balance plus that month's interest, which is designed to keep the account open for years, not to pay it off.",
       "Paying only the minimum on a typical balance can take close to two decades to clear and cost more in interest than the original purchases.",
@@ -121,6 +129,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Buy Now Pay Later": {
+    pillar: "debt",
     facts: [
       "Buy now pay later splits a purchase into installments, usually four payments over six weeks, often with no interest if every payment lands on time.",
       "About one in six US adults used buy now pay later in 2025, up from one in ten in 2021, per the Federal Reserve.",
@@ -152,6 +161,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Medical Bills": {
+    pillar: "debt",
     facts: [
       "Medical debt is the most common kind of debt in collections in the United States, and most people who have it also have health insurance.",
       "About one in four adults reported medical debt in their family in late 2025, including about one in four people with insurance.",
@@ -183,6 +193,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Student Loans": {
+    pillar: "debt",
     facts: [
       "About 42 million Americans hold federal student loans, and the total federal balance is above $1.7 trillion as of mid 2026.",
       "The pause on collections that began in 2020 ended in May 2025, when the government resumed collecting on defaulted federal loans, and millions of borrowers have fallen into default since.",
@@ -215,6 +226,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Car Payments": {
+    pillar: "everyday",
     facts: [
       "The average new car payment in 2026 is over $750 a month, and the average used car payment is over $500, both records.",
       "About one in five new car buyers in early 2026 signed up for a payment of $1,000 a month or more.",
@@ -246,6 +258,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Rent and Housing Costs": {
+    pillar: "everyday",
     facts: [
       "Housing is the biggest expense for almost every household, and for renters it has grown faster than paychecks for most of the last six years.",
       "About half of renter households now spend more than 30% of their income on rent and utilities, and about one in four spend more than half.",
@@ -278,6 +291,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Childcare Costs": {
+    pillar: "everyday",
     facts: [
       "The average price of childcare in America is more than $13,000 a year per child, and infant care in a center costs more in most states.",
       "For a single parent at the median income, childcare for one child takes about a third of pay; for a two parent household it takes about a tenth.",
@@ -309,6 +323,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Prices vs Paychecks": {
+    pillar: "paychecks",
     facts: [
       "Prices overall are up roughly 30% since the start of 2020, so a dollar buys about three quarters of what it did then.",
       "After inflation, the typical household earns only a little more than it did in 2019 even though the dollar figure on the pay stub looks much bigger.",
@@ -340,6 +355,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Starting From Zero": {
+    pillar: "saving",
     facts: [
       "A small cushion changes outcomes: research finds families with even a few hundred dollars set aside are less likely to miss a rent payment, lose utilities, or face eviction after a setback.",
       "Only about half of adults say they have three months of expenses saved, and the share has not improved in years, so starting at zero is the normal starting line.",
@@ -371,6 +387,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Where the Money Goes": {
+    pillar: "paychecks",
     facts: [
       "The 50/30/20 budget assumes needs fit in half of take home pay, but for roughly a quarter of renters, rent alone takes more than half before food or transportation.",
       "Housing, transportation, and food together take about 63% of the average household's spending, so the room for cutting small pleasures is narrower than the advice suggests.",
@@ -401,6 +418,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Bank Fees and Where You Keep Cash": {
+    pillar: "banking",
     facts: [
       "The national average savings account pays well under half a percent, while many online high yield savings accounts pay around 4%, roughly ten times more, as of 2026.",
       "Online savings accounts carry the same federal insurance as big bank accounts: $250,000 per depositor, per bank, per ownership category.",
@@ -432,6 +450,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Getting Out of Debt": {
+    pillar: "debt",
     facts: [
       "Credit card balances passed $1.26 trillion in mid 2026, and about one in five people with card debt do not believe they will ever pay it off.",
       "Nonprofit credit counseling agencies offer free budget sessions and debt management plans that combine card payments into one and usually get interest rates cut, without a new loan.",
@@ -464,6 +483,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Side Income": {
+    pillar: "paychecks",
     facts: [
       "About one in eighteen employed Americans works more than one job, and more than nine million people did so in late 2026.",
       "Roughly a quarter to a third of adults report some kind of side income, and the typical side hustle brings in about $200 a month, not a second salary.",
@@ -494,6 +514,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Raises and Job Changes": {
+    pillar: "paychecks",
     facts: [
       "People who change jobs have seen pay rise about 1.4 points faster than people who stay, per the Atlanta Fed's wage tracker.",
       "A raise that does not match inflation is a cut in what the paycheck buys, and that is a fair thing to say out loud in a review.",
@@ -524,6 +545,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Benefits You Already Pay For": {
+    pillar: "paychecks",
     facts: [
       "Most workers leave money on the table at work: a majority contribute less than the amount needed to collect their full 401(k) match.",
       "The most common match is 50 cents on the dollar up to 6% of pay, which is an instant 50% return on that slice of savings.",
@@ -555,6 +577,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Money Stress and Shame": {
+    pillar: "everyday",
     facts: [
       "Money is the most common source of stress for American adults, and the share saying so has risen to about seven in ten in 2026.",
       "Shame makes money problems worse because it keeps people from opening the mail, making the call, or asking for help.",
@@ -585,6 +608,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Scams That Target Stressed People": {
+    pillar: "everyday",
     facts: [
       "Reported fraud losses hit a record of nearly $16 billion in 2025, and younger adults report losing money to scams more often than older adults.",
       "Scams aimed at people in debt include fake debt relief, fake student loan forgiveness, and fake government grant offers that charge a fee up front.",
@@ -616,6 +640,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Building Credit": {
+    pillar: "credit",
     facts: [
       "A credit score is a lending risk score, but it also affects rent applications, car insurance prices in most states, and some job and utility checks.",
       "Having no credit score can cost more than having a fair one, because drivers with no credit history pay about half again as much for car insurance as drivers with excellent credit.",
@@ -648,6 +673,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
 
   // ── Protection (John's lane) ──────────────────────────────────────
   "Term Life Insurance": {
+    pillar: "protection",
     facts: [
       "Term life insurance covers you for a set number of years, usually 10, 20, or 30, and pays a tax free lump sum to your people if you die during that time.",
       "It is the most affordable kind of life insurance because it has no savings component; it is pure protection.",
@@ -680,6 +706,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Life Insurance When Money Is Tight": {
+    pillar: "protection",
     facts: [
       "Cost is the number one reason people give for not buying life insurance, yet most of them have never priced it.",
       "A smaller policy that fits the budget protects a family; a perfect policy that never gets bought protects nobody.",
@@ -710,6 +737,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Life Insurance Amounts": {
+    pillar: "protection",
     facts: [
       "The old rule of 10 to 12 times income is easy to remember and wrong for most households, because it ignores what the family actually owes and needs.",
       "A needs based number adds up debts, income to replace for a set number of years, the mortgage or years of rent, and education or childcare costs, then subtracts savings and existing coverage.",
@@ -740,6 +768,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Life Insurance Riders": {
+    pillar: "protection",
     facts: [
       "Riders are optional add ons that change what a policy does, and some of the most useful ones cost little or nothing.",
       "A waiver of premium rider keeps the policy in force without payments if you become disabled, usually after a waiting period.",
@@ -769,6 +798,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   Beneficiaries: {
+    pillar: "protection",
     facts: [
       "The beneficiary form on a life insurance policy or retirement account overrides a will, so an outdated form sends money to the wrong person no matter what the will says.",
       "Naming a minor child directly usually means a court has to appoint someone to manage the money until the child is an adult.",
@@ -798,6 +828,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Wills and Trusts": {
+    pillar: "protection",
     facts: [
       "A will names who gets your belongings and, most importantly for parents, who raises your kids, and most adults do not have one.",
       "Without a will, state law decides who inherits and a judge decides who cares for minor children.",
@@ -827,6 +858,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Healthcare Directives": {
+    pillar: "protection",
     facts: [
       "A healthcare directive names someone to make medical decisions for you if you cannot speak, and spells out what you would want.",
       "Any adult can sign one, every state recognizes them, and the forms are free from most hospitals and state health departments.",
@@ -855,6 +887,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Estate Planning": {
+    pillar: "protection",
     facts: [
       "Estate planning is not about being rich; it is about who gets your stuff, who raises your kids, and who handles things if you cannot.",
       "For most families, an estate plan is a will, beneficiary forms, a healthcare directive, and a financial power of attorney.",
@@ -884,6 +917,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Disability Protection": {
+    pillar: "protection",
     facts: [
       "A long illness or injury that stops your paycheck is far more likely in your working years than dying is, and most people have little or nothing in place for it.",
       "About one in four people in their 20s today will be disabled for at least a year before reaching retirement age, per the Social Security Administration.",
@@ -915,6 +949,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Health Coverage": {
+    pillar: "protection",
     facts: [
       "Medical bills are a leading cause of debt even for people with insurance, because deductibles and out of pocket maximums have grown faster than pay.",
       "Every marketplace plan and most employer plans have an out of pocket maximum, which is the real worst case number to know, not the premium.",
@@ -946,6 +981,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Family and Kids": {
+    pillar: "everyday",
     facts: [
       "A new baby changes the budget by thousands a year in childcare, medical costs, and lost income, and most families get no formal help planning for it.",
       "Childcare averages more than $13,000 a year per child, and infant care in a center is higher in most states.",
@@ -977,6 +1013,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Life Changes": {
+    pillar: "protection",
     facts: [
       "Marriage, a new baby, a home, a new job, and a divorce are the five events that most often leave coverage, beneficiaries, and plans out of date.",
       "Changing jobs usually ends group life and disability coverage on the last day of work, before the new job's coverage starts.",
@@ -1006,6 +1043,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Talking to Family About Money": {
+    pillar: "everyday",
     facts: [
       "Money is the most common source of stress for adults and one of the least discussed topics in most families.",
       "Couples who talk about money regularly report less conflict about it, even when the numbers are hard.",
@@ -1036,6 +1074,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
 
   // ── The longer game ───────────────────────────────────────────────
   "Retirement Planning": {
+    pillar: "investing",
     facts: [
       "The first retirement move for most workers is collecting the full employer match, because it is the only guaranteed return there is.",
       "The typical match is 50 cents on the dollar up to 6% of pay, and a majority of workers contribute less than enough to collect all of it.",
@@ -1067,6 +1106,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Renting vs Buying": {
+    pillar: "everyday",
     facts: [
       "Renting was cheaper than buying on a monthly basis in all 50 of the largest US metros as of 2025, which is the opposite of what most people were told growing up.",
       "Buying and later selling a home costs roughly 8% to 10% of the price in commissions and closing costs, so short stays usually lose money.",
@@ -1097,6 +1137,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   "Home Buying": {
+    pillar: "everyday",
     facts: [
       "The median home costs close to five times the median household income in 2026, the widest gap in decades.",
       "A household needs about $110,000 in income to afford the median home at 2026 rates, well above what the median household earns.",
@@ -1128,6 +1169,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
   },
 
   Taxes: {
+    pillar: "paychecks",
     facts: [
       "A tax refund is your own money returned without interest, and a large one means too much was withheld all year.",
       "The earned income tax credit and child tax credit put thousands of dollars back in working families' pockets, and many eligible people never claim them because they do not file.",
@@ -1156,6 +1198,304 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
       "Side income: move 25% of every payment into a separate account the day it arrives. April becomes boring.",
     ],
   },
+  // ── Beginner basics (added with the rebrand) ──────────────────────
+  "Your First Pay Stub": {
+    pillar: "paychecks",
+    facts: [
+      "Gross pay is what you earned; net pay is what lands in your account after taxes and deductions come out.",
+      "Every paycheck loses 6.2% to Social Security and 1.45% to Medicare before income tax, and your employer pays the same amounts on top.",
+      "Federal income tax withholding is set by the W4 form you filled out on day one, and you can change it any time.",
+      "A big tax refund means too much was taken out of every check all year; a bill in April means too little.",
+      "Pre tax deductions like health insurance and a 401(k) come out before income tax is figured, so they cost less than their face value.",
+      "Many states and some cities take their own income tax, which is why two people on the same wage in different states take home different amounts.",
+      "Overtime is usually paid at one and a half times the hourly rate for hours past 40 in a week, and it is taxed like regular pay, not at a higher rate.",
+      "Your pay stub is the record that proves your income for a lease, a loan, or a dispute with an employer, so keep them.",
+    ],
+    painPoints: [
+      "My first check was way smaller than I expected",
+      "I have no idea what all the lines on my pay stub mean",
+      "I got a bonus and it felt like half of it disappeared",
+      "I do not know if my taxes are set up right",
+    ],
+    stats: [
+      "Social Security takes 6.2% of each paycheck and Medicare takes 1.45%, a combined 7.65% before any income tax, per the Social Security Administration.",
+      "A $15 an hour job at 40 hours is $600 a week before deductions and, for most single workers with no extra withholding, roughly $480 to $520 after federal taxes, depending on the state.",
+    ],
+    moves: [
+      "Read one pay stub line by line once. Gross, each tax, each deduction, net. Ten minutes and the mystery is gone for good.",
+      "If your refund is always large, use the IRS withholding estimator and update your W4 with HR. Your pay goes up every check instead of once a year.",
+      "Look for a 401(k) line. If there is none and your job offers one, that is the match you are missing.",
+      "Keep every pay stub in one folder or one email label. You will need them for an apartment, a car loan, or a tax question.",
+      "When you get a raise, check the next stub to make sure it actually showed up. Payroll mistakes happen, and nobody catches them for you.",
+    ],
+  },
+
+  "Index Funds Explained": {
+    pillar: "investing",
+    facts: [
+      "An index fund buys a tiny slice of every company on a list, like the 500 biggest US companies, instead of trying to pick winners.",
+      "Because nobody is paid to pick, index funds charge very low fees, often less than a tenth of a percent a year.",
+      "Over long stretches most professional fund managers have failed to beat the plain index they compete against, after fees.",
+      "An index fund still goes up and down with the market; it is not a savings account, and money needed within a few years does not belong in one.",
+      "Most retirement plans at work offer at least one index fund, usually with the words index, 500, or total market in the name.",
+      "Dollar cost averaging means putting in the same amount every month whatever the market is doing, which is what a payroll deduction does automatically.",
+      "John explains how index funds work and never tells anyone which fund to buy; that is a personal decision.",
+    ],
+    painPoints: [
+      "Everyone says invest in index funds and I nod like I know what that means",
+      "I am scared of losing money in the stock market",
+      "I do not know what to pick in my 401(k) menu",
+      "I feel like investing is for people with more money than me",
+    ],
+    stats: [
+      "Over the long run the S&P 500 index has returned about 10% a year on average before inflation, with big swings in any single year, per S&P Dow Jones Indices data.",
+      "Many index funds charge well under 0.1% a year in fees, while many actively managed funds charge 0.5% to 1%, per Investment Company Institute fee data.",
+    ],
+    moves: [
+      "Open your 401(k) menu and look for the words index, 500, or total market. That is what people mean when they say index fund.",
+      "Compare the expense ratio line on two funds. It is the yearly fee. A lower number is money that stays yours.",
+      "Decide the amount, not the timing. A fixed amount every payday beats waiting for the perfect moment, which nobody can see.",
+      "Keep money you will need within three years out of the market. The cushion goes in savings; the long money can ride the swings.",
+      "Ignore anyone online telling you which fund to buy. The way it works is public knowledge. What you buy is your call.",
+    ],
+  },
+
+  "Compound Growth": {
+    pillar: "investing",
+    facts: [
+      "Compound growth means you earn returns on your returns, so money grows faster the longer it sits.",
+      "Time matters more than amount at the start: a small monthly amount for thirty years can beat a large amount for ten.",
+      "The Rule of 72 is a shortcut: divide 72 by the yearly return to see roughly how many years money takes to double.",
+      "Compounding also works against you with debt: card interest charged on interest is the same math running the other way.",
+      "Growth is never a straight line; the average hides years that go down, and the average only shows up over long stretches.",
+      "Starting with any amount matters more than starting with the right amount, because the clock is the part you cannot buy back.",
+    ],
+    painPoints: [
+      "I keep hearing compound interest and still do not get why it is a big deal",
+      "I feel like I started too late for it to matter",
+      "Small amounts feel too small to bother with",
+      "I understand it on paper but it never feels real",
+    ],
+    stats: [
+      "Rule of 72: at a 7% average yearly return money doubles about every 10 years, so $10,000 left alone for 30 years becomes roughly $80,000.",
+      "$100 a month at a 7% average yearly return grows to about $122,000 in 30 years, and only $36,000 of that was money put in.",
+    ],
+    moves: [
+      "Run your own number once: put $100 a month and 30 years into any compound growth calculator. Seeing your figure makes it real.",
+      "Set the amount you will not miss, even $25, and automate it. Compounding needs time more than it needs size.",
+      "Do the same math on your highest rate card. The number that scares you is the same force working against you.",
+      "Raise the amount by 1% of pay each year or on every raise. You never feel it and the curve bends up.",
+      "Stop checking it daily. Compounding is boring for years and then it is not.",
+    ],
+  },
+
+  "Retirement Accounts Explained": {
+    pillar: "investing",
+    facts: [
+      "A 401(k) is a retirement account through your job; an IRA is one you open yourself at a bank or brokerage.",
+      "Traditional means you skip the tax now and pay it when you take the money out in retirement; Roth means you pay the tax now and take it out tax free later.",
+      "The employer match in a 401(k) is extra pay that only shows up if you contribute, which is why collecting the full match comes first.",
+      "Money taken out before age 59 and a half usually costs income tax plus a 10% penalty, with a few exceptions, so retirement money is not the emergency fund.",
+      "When you leave a job the 401(k) is still yours; you can leave it, move it to the new job, or roll it into an IRA, and cashing it out is the expensive choice.",
+      "Vesting means some of the employer match is only fully yours after a set number of years, which is worth knowing before you quit.",
+      "Both account types have yearly contribution limits that the IRS raises over time.",
+    ],
+    painPoints: [
+      "401(k), IRA, Roth, I cannot keep any of it straight",
+      "I left a job and have no idea what happened to that money",
+      "I do not know whether to pick traditional or Roth",
+      "I am scared to lock money away where I cannot reach it",
+    ],
+    stats: [
+      "For 2026 the IRS lets you put up to $24,500 of your own pay into a 401(k) and up to $7,500 into an IRA, with higher limits past age 50.",
+      "Taking retirement money out before age 59 and a half usually means income tax plus a 10% penalty on the amount withdrawn.",
+    ],
+    moves: [
+      "Find out your match formula and contribute to that line first. It is the only guaranteed return in investing.",
+      "Starting out and in a low tax bracket? Many people lean Roth so the tax is paid while the rate is low. Ask a tax professional if you are unsure; the point is to pick one and start.",
+      "Left a job? Log in to the old plan and write down the balance. Then decide: leave it, move it, or roll it. Never cash it out for spending money.",
+      "Check your vesting schedule before you quit. Leaving a month early can forfeit match money.",
+      "Keep a separate cash cushion so a car repair never comes out of the retirement account with a penalty attached.",
+    ],
+  },
+
+  "Buying a First Car": {
+    pillar: "everyday",
+    facts: [
+      "The sticker price is only part of a car's cost; insurance, fuel, repairs, and interest often add as much again over the loan.",
+      "Longer loans mean smaller payments and far more interest, and they keep you owing more than the car is worth for years.",
+      "Getting approved by your own bank or credit union before you walk into a dealership gives you a rate to compare and leverage to beat.",
+      "Dealer add ons like extended warranties, paint protection, and gap insurance are negotiable and often cheaper elsewhere or not needed.",
+      "A used car a few years old has usually already lost its biggest chunk of value, which the first owner paid for.",
+      "Insurance for young drivers is expensive, and the car you choose changes the quote a lot, so get the insurance quote before you buy.",
+      "A monthly payment you can afford in a good month is the wrong test; the right test is the payment in a bad month.",
+    ],
+    painPoints: [
+      "I need a car to get to work and I do not know what I can actually afford",
+      "The dealer keeps asking what monthly payment I want",
+      "I am scared of getting ripped off because I have never done this",
+      "Insurance quotes for me are insane",
+    ],
+    stats: [
+      "A $20,000 used car financed over 72 months at 10% is about $370 a month and about $6,700 in interest over the loan, versus about $420 a month and about $4,200 in interest over 54 months.",
+      "Experian put the average used car payment at a record $542 a month in mid 2026, and nearly one in four new car buyers took loans of 84 months or longer, per Edmunds.",
+    ],
+    moves: [
+      "Get a preapproval from a credit union before you shop. Walk in with a rate; let the dealer try to beat it.",
+      "Negotiate the price of the car, not the monthly payment. When they ask about payments, say you are only talking about the total price today.",
+      "Get an insurance quote on the exact car before you sign. For a young driver the difference between two cars can be more than the loan payment.",
+      "Say no to every add on at the signing table. If you want gap coverage or a warranty, you can buy it later and cheaper.",
+      "Keep the loan at 60 months or less. If the payment only works at 72 or 84 months, the car costs too much.",
+    ],
+  },
+
+  "Paying for College": {
+    pillar: "everyday",
+    facts: [
+      "The FAFSA is the free form that unlocks federal grants, work study, and federal loans, and some schools and states use it for their own money too.",
+      "Grants and scholarships are money you do not pay back; loans are money you do, with interest, for years after graduation.",
+      "Federal student loans have fixed rates, income based repayment, and forgiveness options that private loans do not, so federal comes before private.",
+      "Community college for the first two years and a transfer can cut the total cost of a degree by a large amount for the same diploma.",
+      "The sticker price of a college is rarely what most students pay; the net price after aid is the number that matters, and every school must publish a calculator for it.",
+      "Borrowing more than your expected first year salary is a common warning sign that the loan will be hard to carry.",
+      "Interest on unsubsidized federal loans starts building while you are still in school, so even small payments during school save money.",
+    ],
+    painPoints: [
+      "I want to go to college but I have no idea how anyone pays for it",
+      "I got an aid letter and I cannot tell what is a gift and what is a loan",
+      "My parents cannot help and I do not know what that means for me",
+      "I am afraid of ending up with loans I can never pay off",
+    ],
+    stats: [
+      "The maximum federal Pell Grant was $7,395 for the 2025 to 2026 school year, and it never has to be paid back, per Federal Student Aid.",
+      "New federal undergraduate loans for the 2025 to 2026 year carry a fixed 6.39% interest rate, per the Department of Education; check studentaid.gov for each year's rate.",
+    ],
+    moves: [
+      "File the FAFSA the week it opens, every year, even if you think you earn too much. It is free and it is the gate to every other kind of aid.",
+      "Read the aid letter with a highlighter: grants and scholarships in one color, loans in another. Only the first color is free money.",
+      "Run the net price calculator on every school's website before you fall in love with one. Compare the net price, not the sticker.",
+      "Ask the financial aid office one question: is there any aid I have not been offered? Appeals and extra scholarships exist and go unclaimed.",
+      "Keep total borrowing under what you expect to earn in your first year of work. If the plan needs more, change the plan, not the limit.",
+    ],
+  },
+
+  "Sinking Funds": {
+    pillar: "saving",
+    facts: [
+      "A sinking fund is money set aside a little at a time for a cost you know is coming: car insurance, holidays, a tire set, a security deposit.",
+      "Known costs are not emergencies; the emergency fund is for the surprises, and the sinking fund keeps the surprises from eating it.",
+      "Most expensive months are predictable a year ahead, which means a twelfth of the cost every month turns a shock into a bill.",
+      "Many banks let you create several named savings buckets in one account for free, which makes this a five minute setup.",
+      "Paying insurance yearly instead of monthly often saves a fee, and a sinking fund is what makes paying yearly possible.",
+      "A sinking fund is also how people buy a $1,200 thing without a $1,200 credit card balance.",
+    ],
+    painPoints: [
+      "The same bills surprise me every single year",
+      "December wrecks my January every time",
+      "I keep raiding my emergency savings for things I knew were coming",
+      "I cannot save a big amount but I could do a little each month",
+    ],
+    stats: [
+      "$1,200 a year of car insurance is $100 a month set aside, and most insurers charge an installment fee for paying monthly that a once a year payment skips.",
+      "$50 a month from January is $600 by the holidays, with no card balance in January.",
+    ],
+    moves: [
+      "List the five bills you know are coming in the next year and divide each by the months until it is due. That is your monthly sinking fund amount.",
+      "Open named savings buckets at your bank, one per cost, and set an automatic transfer the day after payday.",
+      "Start with the one bill that hurt most last year. One fund that works beats five that do not.",
+      "Ask your insurer what paying yearly saves you. Then build the fund to make yearly possible.",
+      "When the bill comes, pay it from the fund and feel nothing. That is the whole point.",
+    ],
+  },
+
+  "Picking a Bank": {
+    pillar: "banking",
+    facts: [
+      "Checking is for money that moves: paychecks in, bills out. Savings is for money that sits, and it should earn something while it does.",
+      "A monthly maintenance fee on checking is avoidable: many banks waive it with direct deposit, and many accounts never charge one.",
+      "Online banks tend to pay far more on savings and charge fewer fees because they have no branches to run; the money is just as insured.",
+      "Credit unions are member owned, often charge less, and usually offer cheaper car loans, and anyone who qualifies by area or job can join.",
+      "The important questions are the fees, the overdraft rules, the savings rate, and whether you can get cash easily when you need it.",
+      "Bank On certified accounts are built with no overdraft fees and low minimums, for people who have been burned by fees before.",
+      "Switching banks is a two week job: open the new one, move direct deposit and autopays, then close the old one once everything has cleared.",
+    ],
+    painPoints: [
+      "I picked my bank because it was near my high school and never thought about it again",
+      "My bank charges me $12 a month for nothing",
+      "I do not trust an online bank with my money",
+      "Switching banks feels like too much hassle",
+    ],
+    stats: [
+      "Big banks commonly charge about $15 a month to keep a basic checking account unless you meet a direct deposit or balance rule, about $180 a year, per Bankrate's checking fee studies.",
+      "The FDIC national average savings rate was 0.38% in mid 2026 while many online savings accounts paid around 4%, and both carry the same $250,000 federal insurance.",
+    ],
+    moves: [
+      "Pull up your last three statements and add up every fee. That number is what switching is worth to you.",
+      "Check for the FDIC or NCUA logo on any bank you consider. If it is there, the money is insured the same as at the biggest bank in town.",
+      "Pick the pair: a no fee checking account for the paycheck and a high yield savings account for the cushion. They do not need to be at the same bank.",
+      "Before you close the old account, move direct deposit first, then every autopay, then wait two weeks for stragglers.",
+      "If you have been hit with overdraft fees before, search Bank On certified accounts. No overdraft fees is the design, not a favor.",
+    ],
+  },
+
+  "Your Credit Report": {
+    pillar: "credit",
+    facts: [
+      "Your credit report is the record; your credit score is a number calculated from it. Three companies keep reports: Equifax, Experian, and TransUnion.",
+      "You can see all three reports free every week at annualcreditreport.com, the site set up by federal law, and looking never hurts your score.",
+      "Errors are common: accounts that are not yours, paid debts shown as open, wrong late marks. Disputing is free and the bureau has about 30 days to answer.",
+      "A credit freeze stops anyone from opening a new account in your name, is free at all three bureaus, and can be lifted in minutes when you apply for something.",
+      "Most negative items fall off after seven years; a bankruptcy can stay up to ten.",
+      "Checking your own report is a soft inquiry and does nothing to your score; applying for credit is a hard inquiry and can nick it slightly.",
+      "Landlords, insurers in most states, and some employers look at reports, so an error can cost you more than a loan.",
+    ],
+    painPoints: [
+      "I have never looked at my credit report and I am scared of what is on it",
+      "I got denied for something and nobody told me why",
+      "I think someone opened an account in my name",
+      "I do not know the difference between my report and my score",
+    ],
+    stats: [
+      "A Federal Trade Commission study found about 1 in 5 consumers had an error on at least one of their three credit reports, and about 1 in 20 had an error serious enough to change the price they paid for credit (2012 study, still the reference).",
+      "Every US adult can pull all three credit reports free every week at annualcreditreport.com, a right that became permanent in 2023.",
+    ],
+    moves: [
+      "Go to annualcreditreport.com, the real one, and pull all three reports today. Read every account. Circle anything you do not recognize.",
+      "Dispute errors online with the bureau showing them, and attach proof if you have it. It is free and most fixes land within 30 days.",
+      "Freeze your credit at all three bureaus. It takes ten minutes, costs nothing, and stops identity theft cold. Lift it when you apply for something.",
+      "If you were denied credit, the letter must say why and which bureau was used. Pull that report first.",
+      "Set a reminder to check all three reports every few months. Errors and fraud are caught by the person who looks.",
+    ],
+  },
+
+  "Subscriptions and Auto Renewals": {
+    pillar: "everyday",
+    facts: [
+      "Subscriptions are designed to be forgotten: the charge is small, automatic, and buried among other transactions.",
+      "People consistently guess about half of what they actually spend on subscriptions when asked to estimate.",
+      "Free trials that turn into paid plans are the most common way a subscription starts without a decision.",
+      "A federal rule that would have required cancelling to be as easy as signing up was struck down in court in 2025, so cancelling can still be deliberately hard.",
+      "Your bank or card app can usually list recurring charges in one view, and some cards let you block a merchant.",
+      "A subscription audit is about charges you forgot you agreed to, not about giving up what you enjoy; keeping the ones you love is the point.",
+    ],
+    painPoints: [
+      "I found three subscriptions I forgot I had",
+      "I signed up for a free trial and got charged",
+      "Cancelling is so hard I just keep paying",
+      "I do not even know what is charging my card every month",
+    ],
+    stats: [
+      "A C+R Research survey found people guessed their subscriptions cost about $86 a month when their statements showed about $219, roughly 2 and a half times the guess (2022 survey).",
+      "The FTC's click to cancel rule, which would have required cancelling to be as easy as signing up, was vacated by a federal appeals court in July 2025, so a hard cancel path is still legal.",
+    ],
+    moves: [
+      "Pull 90 days of statements and highlight every charge that repeats. Add them up. That is your real subscription number.",
+      "Cancel anything you did not use last month. You can always resubscribe; the trial price is often offered again.",
+      "Put a calendar reminder the day before any free trial ends. The reminder is the decision you skipped at signup.",
+      "If a company makes cancelling hard, call the card issuer and ask to block the merchant, or dispute the charge if you already cancelled.",
+      "Keep the ones you love. The point is choosing, not cutting.",
+    ],
+  },
 };
 
 // ── Derived views used by topics.ts ──────────────────────────────────
@@ -1182,3 +1522,8 @@ export const MOVES: Record<string, string[]> = Object.fromEntries(
 
 /** Every topic name, in the order written above. */
 export const TOPIC_NAMES: string[] = Object.keys(TOPIC_BANK);
+
+/** Topic name → pillar id. */
+export const TOPIC_PILLARS: Record<string, PillarId> = Object.fromEntries(
+  Object.entries(TOPIC_BANK).map(([topic, entry]) => [topic, entry.pillar]),
+);

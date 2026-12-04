@@ -27,7 +27,7 @@ export async function callClaudeChat(opts: { system: string; messages: ChatMessa
   }
   if (!messages.length || messages[0].role !== "user") messages.unshift({ role: "user", content: "[Continue.]" });
   try {
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
+    const response = await fetch(`${process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com"}/v1/messages`, {
       method: "POST",
       headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({

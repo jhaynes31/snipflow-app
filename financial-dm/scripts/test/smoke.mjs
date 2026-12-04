@@ -1,0 +1,119 @@
+/**
+ * Browser smoke test for the local rig (scripts/test/rig.sh up). Opens every
+ * page, signs in, makes a script in each format with the stand-in AI, saves
+ * it, and checks the saved list. Fails loudly on crashes, old brand words,
+ * or missing text. Screenshots land in .run/shots.
+ *
+ *   node scripts/test/smoke.mjs
+ */
+import { createRequire } from "node:module";
+import { mkdirSync } from "node:fs";
+const require = createRequire(import.meta.url);
+function loadPlaywright() {
+  for (const spec of ["playwright", "/opt/node-tools/node_modules/playwright", "playwright-core"]) {
+    try {
+      return { pw: require(spec), core: spec === "playwright-core" };
+    } catch {
+      /* next */
+    }
+  }
+  throw new Error("Playwright is not installed");
+}
+const { pw, core } = loadPlaywright();
+const base = process.env.BASE || "http://127.0.0.1:3000";
+const password = process.env.ADMIN_PASSWORD || "smoke-pass-123";
+const shots = process.env.SHOTS || new URL("../../.run/shots", import.meta.url).pathname;
+mkdirSync(shots, { recursive: true });
+const browser = await pw.chromium.launch(core ? { executablePath: process.env.PW_CHROMIUM || "/opt/pw-browsers/chromium" } : {});
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+const problems = [];
+page.on("pageerror", (e) => problems.push(`page error on ${page.url()}: ${e.message.slice(0, 160)}`));
+page.on("response", (r) => {
+  if (r.status() >= 400 && !r.url().endsWith("/nope-404")) problems.push(`${r.status()} ${r.url()}`);
+});
+const OLD_WORDS = ["Something went wrong", "Financial DM", "tavern", "Tavern", "Quest Board", "Guild", "Roll for", "bartender"];
+let failures = 0;
+const report = (name, ok, note = "") => {
+  if (!ok) failures += 1;
+  console.log(`${ok ? "ok  " : "FAIL"} ${name}${note ? " · " + note : ""}`);
+};
+async function check(path, name, mustHave = []) {
+  await page.goto(base + path, { waitUntil: "networkidle" });
+  await page.waitForTimeout(300);
+  const text = await page.innerText("body");
+  const bad = OLD_WORDS.filter((w) => text.includes(w));
+  const missing = mustHave.filter((w) => !text.includes(w));
+  await page.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
+  report(path, bad.length === 0 && missing.length === 0, [bad.length ? `old words ${JSON.stringify(bad)}` : "", missing.length ? `missing ${JSON.stringify(missing)}` : ""].filter(Boolean).join(" "));
+}
+
+// Public pages and sign in.
+await check("/", "landing", ["John Haynes", "Money, Broken Down", "TikTok", "YouTube", "LinkedIn", "Money Check-Up"]);
+await check("/login", "login", ["Sign in"]);
+await page.fill('input[type="password"]', password);
+await page.click('button[type="submit"]');
+await page.waitForURL(/\/admin/, { timeout: 20000 }).catch(() => report("login", false, "no redirect to /admin"));
+await check("/admin", "home", ["John", "Quick actions"]);
+
+// The script tool: pillar pick, topic, pain point, each format.
+await check("/admin/forge?tab=script&view=forge", "forge-script", ["Pick a topic", "Set the tone", "Format, series, and length"]);
+await page.click('[data-pillar="paychecks"]');
+await page.click("text=Pick 3 topics");
+await page.waitForSelector('[data-pillar-picker] ~ div button, section button:has-text("🏷️")', { timeout: 10000 });
+await page.waitForTimeout(500);
+const topicButtons = page.locator('button:has-text("🏷️")');
+report("topics from one pillar", (await topicButtons.count()) === 3, `${await topicButtons.count()} topics`);
+await topicButtons.first().click();
+await page.waitForTimeout(300);
+const painChip = page.locator('button:has-text("“")').first();
+await painChip.click();
+async function makeScript(format, expectText, name) {
+  await page.click(`[data-format="${format}"]`);
+  await page.click("[data-make-script]");
+  await page.waitForSelector("[data-script-result]", { timeout: 30000 });
+  await page.waitForTimeout(300);
+  const text = await page.innerText("[data-script-result]");
+  const has = ["I'm John, let's break this down.", "That's money, broken down. See you tomorrow.", "⏱", ...expectText].filter((w) => !text.includes(w));
+  await page.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
+  report(`script · ${format}`, has.length === 0, has.length ? `missing ${JSON.stringify(has)}` : "");
+}
+await makeScript("talking", ["Gross", "Money Stuff Nobody Told You", "Talking to camera"], "script-talking");
+await page.click("[data-regen-hooks]");
+await page.waitForTimeout(800);
+report("regenerate hooks", (await page.locator("[data-hook-option]").count()) === 3);
+await page.click("[data-save-script]");
+await page.waitForTimeout(800);
+report("save script", (await page.innerText("[data-save-script]")).includes("Saved"));
+await makeScript("overlay", ["On screen", "Social Security: 6.2%", "On screen with voiceover"], "script-overlay");
+await page.click('[data-series="ask_john"]');
+await page.fill("[data-viewer-question]", "Why is my first check so small?");
+await makeScript("freeflow", ["Free flowing", "Ask John", "(target)"], "script-freeflow");
+await page.click("[data-save-script]");
+await page.waitForTimeout(800);
+
+// Saved list shows the formats and the run time.
+await check("/admin/forge?tab=script&view=saved", "saved-scripts", ["Talking to camera", "Free flowing", "⏱"]);
+
+// The rest of the admin.
+await check("/admin/forge?tab=carousel&view=forge", "forge-carousel", ["Carousels"]);
+await check("/admin/forge?tab=card&view=forge", "forge-card", ["Social cards"]);
+await check("/admin/forge?tab=broll&view=forge", "forge-broll", ["B roll"]);
+await check("/admin/studio", "studio", ["Studio"]);
+await check("/admin/leads", "leads", ["lead"]);
+await check("/admin/quizzes", "quizzes", ["Money Check-Up"]);
+await check("/admin/how-to", "howto", ["How To"]);
+await check("/admin/how-to?topic=content-scripts", "howto-topic", ["I'm John"]);
+await check("/admin/settings", "settings", ["Brand"]);
+await check("/admin/settings?view=brand", "settings-brand", ["johnhaynesmoney"]);
+await check("/admin/settings?view=email", "settings-email");
+await check("/wealth-check", "wealth");
+await check("/quiz", "quiz");
+await check("/nope-404", "notfound");
+
+await browser.close();
+if (problems.length) {
+  failures += 1;
+  console.log("browser problems:\n  " + problems.slice(0, 15).join("\n  "));
+}
+console.log(failures ? `\n${failures} problem(s)` : "\nall clear");
+process.exit(failures ? 1 : 0);

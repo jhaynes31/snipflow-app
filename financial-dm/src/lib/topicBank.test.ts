@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { TOPIC_BANK, TOPIC_NAMES } from "../server/seed-facts";
+import { PILLARS, isPillarId } from "./scriptFormats";
 
 /**
  * Guards for the content bank behind every generator. These keep the four
@@ -33,6 +34,11 @@ describe("topic bank", () => {
       expect(t.stats.length, `${name} stats`).toBeGreaterThanOrEqual(2);
       expect(t.moves.length, `${name} moves`).toBeGreaterThanOrEqual(4);
     }
+  });
+
+  test("every topic belongs to a known pillar and every pillar has topics", () => {
+    for (const name of TOPIC_NAMES) expect(isPillarId(TOPIC_BANK[name].pillar), name).toBe(true);
+    for (const p of PILLARS) expect(TOPIC_NAMES.filter((n) => TOPIC_BANK[n].pillar === p.id).length, p.label).toBeGreaterThanOrEqual(2);
   });
 
   test("every stat carries a real number so a Stat Card can lead with it", () => {

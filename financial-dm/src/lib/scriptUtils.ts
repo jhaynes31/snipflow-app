@@ -48,7 +48,13 @@ export interface ScriptTextParts {
   hookType?: string;
   targetViewer?: string;
   painPoint?: string;
+  /** Video format and series labels, already in words. */
+  format?: string;
+  series?: string;
+  /** "about 1 min 40 sec" */
+  runTime?: string;
   hook: string;
+  /** The full spoken script: hook, opener, body, call to action, sign off. */
   script: string;
   callToAction: string;
   caption: string;
@@ -74,6 +80,9 @@ export function buildScriptText({
   hookType,
   targetViewer,
   painPoint,
+  format,
+  series,
+  runTime,
   hook,
   script,
   callToAction,
@@ -81,6 +90,9 @@ export function buildScriptText({
   hashtags,
 }: ScriptTextParts): string {
   const metaLines = [`Topic: ${topic}`, `Tone: ${tone}`];
+  if (format) metaLines.push(`Format: ${format}`);
+  if (series) metaLines.push(`Series: ${series}`);
+  if (runTime) metaLines.push(`Run time: ${runTime}`);
   if (painPoint) metaLines.push(`Pain point: ${painPoint}`);
   if (hookType) metaLines.push(`Hook type: ${HOOK_TYPE_LABELS[hookType] ?? hookType}`);
   if (targetViewer) metaLines.push(`Target viewer: ${targetViewer}`);

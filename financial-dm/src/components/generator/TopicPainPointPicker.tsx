@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { TopicPick, TopicSelection } from "~/server/topics";
+import { PILLARS, pillarLabel, type PillarId } from "~/lib/scriptFormats";
 
 /**
  * The shared "Step 1" of every generator: pick from three topics (or up to
@@ -19,6 +20,8 @@ export default function TopicPainPointPicker({
   onRoll,
   onChange,
   heading = "Step 1: Pick a topic",
+  pillar,
+  onPillar,
 }: {
   mode: "single" | "multi";
   picks: TopicPick[];
@@ -27,6 +30,9 @@ export default function TopicPainPointPicker({
   onRoll: () => void;
   onChange: (next: TopicSelection[]) => void;
   heading?: string;
+  /** The pillar the next pick draws from; undefined means any pillar. */
+  pillar?: PillarId;
+  onPillar?: (next: PillarId | undefined) => void;
 }) {
   const [editingFactKey, setEditingFactKey] = useState<string | null>(null);
 
@@ -72,6 +78,22 @@ export default function TopicPainPointPicker({
         )}
       </div>
 
+
+      {onPillar && (
+        <div className="space-y-1.5" data-pillar-picker>
+          <p className="text-[#9aa3b2] text-xs">Pillar: which part of money this piece is about. Every pick draws from it.</p>
+          <div className="flex flex-wrap gap-1.5">
+            <button type="button" onClick={() => onPillar(undefined)} aria-pressed={!pillar} className={`px-2.5 py-1 rounded-full border text-xs transition-all ${!pillar ? "bg-[#2f8f5b] text-white border-[#2f8f5b]" : "bg-[#162235] text-[#9aa3b2] border-[#24364f] hover:border-[#2f8f5b]"}`} data-pillar="any">
+              Any pillar
+            </button>
+            {PILLARS.map((p) => (
+              <button key={p.id} type="button" onClick={() => onPillar(p.id)} aria-pressed={pillar === p.id} title={p.blurb} className={`px-2.5 py-1 rounded-full border text-xs transition-all ${pillar === p.id ? "bg-[#2f8f5b] text-white border-[#2f8f5b]" : "bg-[#162235] text-[#9aa3b2] border-[#24364f] hover:border-[#2f8f5b]"}`} data-pillar={p.id}>
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {picks.length === 0 && (
         <div className="flex flex-col items-center gap-2">
@@ -122,6 +144,7 @@ export default function TopicPainPointPicker({
                     {selected && <span aria-hidden="true">✅</span>}
                   </p>
                   <p className="leading-relaxed">{sel?.fact ?? pick.fact}</p>
+                  <p className="text-[10px] uppercase tracking-wider text-[#7fd08a] pt-1">{pillarLabel(pick.pillar)}</p>
                 </button>
               );
             })}

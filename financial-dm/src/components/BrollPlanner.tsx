@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import RecordThisButton from "~/components/studio/RecordThisButton";
 import type { StudioHandoff } from "~/lib/studio";
-import { stripLeadingHook } from "~/server/scriptGenerator";
+import { splitFullScript } from "~/lib/scriptFormats";
 import { generateBroll, saveBroll, type BrollPlan } from "~/server/brollGenerator";
 import {
   BROLL_STYLES,
@@ -119,7 +119,7 @@ export default function BrollPlanner({
     if (!plan) return null;
     const id = await ensureSavedPlan();
     if (!id) return null;
-    return { source: "broll", recruiting: false, title: plan.title, topic: plan.topic, painPoint: plan.painPoint, tone: plan.tone, script: { hook: plan.hook, body: stripLeadingHook(plan.script, plan.hook), cta: plan.callToAction }, scriptId: plan.scriptId ?? null, brollId: id, shots: plan.shots };
+    return { source: "broll", recruiting: false, title: plan.title, topic: plan.topic, painPoint: plan.painPoint, tone: plan.tone, script: splitFullScript(plan.script, plan.hook, plan.callToAction), scriptId: plan.scriptId ?? null, brollId: id, shots: plan.shots };
   }, [plan, ensureSavedPlan]);
 
   // One click flow: the parent hands us a fresh script and we plan it at once.

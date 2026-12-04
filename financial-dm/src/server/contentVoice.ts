@@ -214,7 +214,9 @@ export async function callClaude(opts: {
     return null;
   }
   try {
-    const response = await fetch("https://api.anthropic.com/v1/messages", {
+    // ANTHROPIC_BASE_URL is only set by the local test rig (scripts/test), which
+    // runs a canned stand-in so the site can be clicked through without a key.
+    const response = await fetch(`${process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com"}/v1/messages`, {
       method: "POST",
       headers: {
         "x-api-key": apiKey,

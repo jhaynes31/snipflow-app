@@ -74,10 +74,10 @@ export const findBroll = createServerFn({ method: "POST" })
     }
     const user = `${topicPromptLines(data)}
 
-FULL SCRIPT (voice over, in order; the first line is the hook):
+FULL SCRIPT (voice over, in order; the first line is the hook, the last line is John's sign off):
 ${script}
 
-CALL TO ACTION (spoken last): ${cleanText(data.callToAction)}${exclude.length ? `\n\nFootage already shown, pick different searches this time (same beats are fine): ${exclude.join("; ")}` : ""}`;
+CALL TO ACTION (spoken just before the sign off; may be empty): ${cleanText(data.callToAction) || "none"}${exclude.length ? `\n\nFootage already shown, pick different searches this time (same beats are fine): ${exclude.join("; ")}` : ""}`;
 
     const text = await callClaude({
       tag: "brollFinder",

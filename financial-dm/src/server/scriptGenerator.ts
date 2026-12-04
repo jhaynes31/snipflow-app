@@ -18,7 +18,9 @@ import {
 } from "./contentVoice";
 import { topicPromptLines } from "./topics";
 
-import { composeScript, normalizeHookType } from "~/lib/scriptUtils";
+import { normalizeHookType } from "~/lib/scriptUtils";
+import { SERIES_RULES, composeFullScript, estimateSeconds, lengthFor, normalizeFormat, normalizeLength, normalizeSeries, outlineText, voiceoverText, type LengthId, type SeriesId, type VideoFormatId, type VoiceoverLine } from "~/lib/scriptFormats";
+import { SCRIPT_OPENER, SCRIPT_SIGNOFF } from "~/lib/brand";
 import { friendlyError } from "~/server/publicError";
 
 // Topic rolling now lives in ./topics (one pool for every generator). These
@@ -36,6 +38,14 @@ export interface ScriptInput {
   hookType: string;
   targetViewer: string;
   payoff: string;
+  /** Talking to camera, voiceover with on screen text, or a free flowing outline. */
+  format: VideoFormatId;
+  /** Which series this video belongs to; sets the body's structure. */
+  series: SeriesId;
+  /** About 1, 2, or 3 minutes. */
+  length: LengthId;
+  /** Ask John only: the viewer's question, in their words. */
+  viewerQuestion?: string;
 }
 
 export interface HookOption {
@@ -49,6 +59,10 @@ export interface ScriptResult {
   fact: string;
   painPoint: string;
   tone: string;
+  format: VideoFormatId;
+  series: SeriesId;
+  length: LengthId;
+  viewerQuestion: string;
   /** Mechanism of the currently selected hook. */
   hookType: string;
   targetViewer: string;
@@ -58,10 +72,16 @@ export interface ScriptResult {
   hook: string;
   /** 2 to 3 hook options, each a different mechanism. */
   hooks: HookOption[];
-  /** The script minus its opening hook line. The full script is hook + scriptBody. */
+  /** The body only: what John says between the opener and the sign off. */
   scriptBody: string;
-  /** Full script: the selected hook followed by scriptBody. */
+  /** Full spoken script: hook, opener, body, sign off (the call to action is added by the client when John keeps it). */
   script: string;
+  /** Voiceover format: what to say, what the screen shows, what plays behind it. Empty for other formats. */
+  voiceover: VoiceoverLine[];
+  /** Free flowing format: 3 to 4 talking points. Empty for other formats. */
+  outline: string[];
+  /** Seconds to speak the full script at John's pace (the length target for a free flowing video). */
+  runTimeSeconds: number;
   /** The chosen call to action, or "" when John leaves it out. */
   callToAction: string;
   /** 2 to 3 call to action options with different asks. */
@@ -77,6 +97,7 @@ export interface SavedScript {
   id: number;
   title: string;
   hook: string;
+  /** The body only (older rows: the script minus its hook line). */
   script: string;
   callToAction: string;
   caption: string;
@@ -89,6 +110,13 @@ export interface SavedScript {
   hookType: string;
   targetViewer: string;
   payoff: string;
+  format: VideoFormatId;
+  series: SeriesId;
+  length: LengthId;
+  viewerQuestion: string;
+  voiceover: VoiceoverLine[];
+  outline: string[];
+  runTimeSeconds: number;
   createdAt: string;
 }
 
@@ -139,24 +167,64 @@ const HOOK_OPTIONS_BLOCK = `HOOK OPTIONS (required): Produce THREE hook options 
 - Every one of the three must independently pass the HOOK GENERATION RULE and the SELF CHECK above, aim at the same target viewer, and work as the first spoken line of the same script.
 - Write the script so that it opens with hooks[0] verbatim. Any of the three hooks must be able to replace that first line without changing the rest of the script.`;
 
-const SCRIPT_REQUIREMENTS = `REQUIREMENTS:
-- TITLE: a short, catchy title for the post (a few words).
-- SCRIPT: the full roughly 150 to 180 word script, about one minute read aloud, spoken by John directly to the viewer. OPEN with hooks[0] verbatim as the first spoken line. Speak to the pain point early so the viewer feels seen, teach the key point clearly using the supporting fact, and keep it engaging and honest. Also return "scriptBody": the exact same script with that first hook line removed, so any hook option can be placed in front of it.
-- The script must NOT contain the call to action; that is chosen separately from the options below and John may leave it out, so the script has to land on its own.
+/** Added on top of the hook rule: the rebrand asks for hooks that are punchier and more specific. */
+const HOOK_PUNCH_BLOCK = `PUNCH (applies to all three hooks, on top of the rule above): Prefer 6 to 9 words. Every hook names something concrete: a dollar figure, a line on a pay stub, a specific situation ("your first car loan"), a specific belief ("renting is throwing money away"). No abstract nouns like "financial freedom", "wealth", or "your future". Say it the way a friend would blurt it out, not the way a headline reads.`;
+
+/**
+ * Every video has the same spine: hook, then John's opener, then the body,
+ * then the sign off. The AI writes only the hooks and the body; the opener
+ * and sign off are fixed lines added in code, so they never drift.
+ */
+const STRUCTURE_BLOCK = `STRUCTURE (fixed, every video): the spoken video runs hook → "${SCRIPT_OPENER}" → body → "${SCRIPT_SIGNOFF}". You write the hooks and the BODY only. Do not write the opener or the sign off anywhere in the body, do not greet the viewer or introduce John in the body (the opener already did), and do not say goodbye at the end (the sign off does). The body must read naturally right after the opener and right before the sign off.
+- The body must NOT contain the call to action; that is chosen separately from the options below and John may leave it out, so the body has to land on its own.
+- ONE idea per video. If a second idea shows up, cut it.
 - All pieces must read as ONE cohesive posting set for the same video: same voice, same tone, same single topic, fact, and pain point.`;
 
-function buildScriptSystemPrompt(tone: string): string {
+function formatRequirements(format: VideoFormatId, length: LengthId): string {
+  const len = lengthFor(length);
+  const bodyWords = { min: Math.max(100, len.words.min - 30), max: Math.max(140, len.words.max - 30) };
+  switch (format) {
+    case "overlay":
+      return `FORMAT: JOHN ON SCREEN WITH VOICEOVER AND ON SCREEN TEXT (about ${len.minutes} minute${len.minutes > 1 ? "s" : ""}). The body is delivered as voiceover lines, each paired with an on screen text card and a b roll idea. Return "lines": an array of 6 to 10 objects, in order, each with:
+- "say": one or two spoken sentences of voiceover (the lines together are the body, ${bodyWords.min} to ${bodyWords.max} spoken words in total, in John's voice, speaking to the pain point early and teaching the key point with the supporting fact).
+- "onScreen": the text card shown while that line plays, 8 words or fewer, plain words, no hashtags, no emoji. It reinforces the line without repeating it word for word.
+- "broll": what to show behind it, one short phrase a stock site would understand (for example "hand opening a pay stub at a kitchen table"), or "John to camera" when his face should be on screen for that line.
+TITLE: a short, catchy title for the post (a few words).`;
+    case "freeflow":
+      return `FORMAT: FREE FLOWING (about ${len.minutes} minute${len.minutes > 1 ? "s" : ""} on camera, no word for word script). John will talk from an outline. Return "points": an array of exactly 3 or 4 talking points, in order. Each point is one or two plain sentences John can glance at and riff from: the idea, the number or example to mention (only from the supporting fact), and what to say about it. Together the points are the body, speaking to the pain point first and teaching the key point with the supporting fact. Do not write a script.
+TITLE: a short, catchy title for the post (a few words).`;
+    default:
+      return `FORMAT: TALKING TO CAMERA (about ${len.minutes} minute${len.minutes > 1 ? "s" : ""}). Return "body": the full word for word body, ${bodyWords.min} to ${bodyWords.max} words, spoken by John directly to the viewer, in short spoken sentences. Speak to the pain point early so the viewer feels seen, teach the key point clearly using the supporting fact, and keep it engaging and honest.
+TITLE: a short, catchy title for the post (a few words).`;
+  }
+}
+
+function jsonShape(format: VideoFormatId): string {
+  const hooks = `"hooks": [ { "hook": "First hook, under 12 words, using the chosen hook_type", "hookType": "mechanism used" }, { "hook": "Second hook, a different mechanism", "hookType": "mechanism used" }, { "hook": "Third hook, a third mechanism", "hookType": "mechanism used" } ]`;
+  const tail = `"callToActions": ["Call to action option one", "Call to action option two", "Call to action option three"], "captions": ["Caption option one", "Caption option two", "Caption option three"], "hashtags": ["#HashtagOne", "#HashtagTwo", "#HashtagThree"]`;
+  if (format === "overlay") return `{ "title": "Catchy title here", ${hooks}, "lines": [ { "say": "voiceover sentence", "onScreen": "eight words or fewer", "broll": "what plays behind it" } ], ${tail} }`;
+  if (format === "freeflow") return `{ "title": "Catchy title here", ${hooks}, "points": ["Talking point one", "Talking point two", "Talking point three"], ${tail} }`;
+  return `{ "title": "Catchy title here", ${hooks}, "body": "The full body here, no hook, no opener, no sign off", ${tail} }`;
+}
+
+function buildScriptSystemPrompt(tone: string, format: VideoFormatId, series: SeriesId, length: LengthId): string {
   return `You are writing a complete posting package for ${BRAND_NAME}, the creator of "${BRAND_TAGLINE}". John records short videos (1 to 3 minutes) that break money down for beginners. Everything you write is spoken or posted by the character described below.
 
 ${buildVoiceBlock({ tone, medium: "script" })}
 
-Write a complete, cohesive posting package for the given topic, using the supporting fact as the talking point and the pain point as the viewer's situation to speak to. The package includes the video script plus three hook options, the call to action, caption options, and hashtags, all derived from the same topic, fact, pain point, and tone so they read as one coherent set for the same video.
+Write a complete, cohesive posting package for the given topic, using the supporting fact as the talking point and the pain point as the viewer's situation to speak to. The package includes the video's body plus three hook options, the call to action, caption options, and hashtags, all derived from the same topic, fact, pain point, and tone so they read as one coherent set for the same video.
 
-${SCRIPT_REQUIREMENTS}
+${STRUCTURE_BLOCK}
+
+${SERIES_RULES[series]}
+
+${formatRequirements(format, length)}
 
 ${HOOK_RULE_BLOCK}
 
-${HOOK_OPTIONS_BLOCK}
+${HOOK_OPTIONS_BLOCK.replace("- Write the script so that it opens with hooks[0] verbatim. Any of the three hooks must be able to replace that first line without changing the rest of the script.", "- The body must read naturally after any of the three hooks and after the fixed opener.")}
+
+${HOOK_PUNCH_BLOCK}
 
 ${CTA_OPTIONS_RULES}
 
@@ -170,11 +238,11 @@ ${VARIETY_RULES} Keep each package distinct in structure and wording.
 ${FORMATTING_RULES}
 
 Respond with valid JSON only, with no other text and no markdown fences. Use exactly this shape:
-{ "title": "Catchy title here", "hooks": [ { "hook": "First hook, under 12 words, using the chosen hook_type", "hookType": "mechanism used" }, { "hook": "Second hook, a different mechanism", "hookType": "mechanism used" }, { "hook": "Third hook, a third mechanism", "hookType": "mechanism used" } ], "script": "The full 150 to 180 word script here, opening with hooks[0] as the first line", "scriptBody": "The same script with the opening hook line removed", "callToActions": ["Call to action option one", "Call to action option two", "Call to action option three"], "captions": ["Caption option one", "Caption option two", "Caption option three"], "hashtags": ["#HashtagOne", "#HashtagTwo", "#HashtagThree"] }`;
+${jsonShape(format)}`;
 }
 
 function buildHooksOnlySystemPrompt(tone: string): string {
-  return `You are writing replacement hooks for an existing one minute video script by ${BRAND_NAME}, the creator of "${BRAND_TAGLINE}". The script, call to action, caption, and hashtags are FIXED and must not be rewritten. Your only job is three new opening hooks that could each replace the first spoken line of that script.
+  return `You are writing replacement hooks for an existing short video by ${BRAND_NAME}, the creator of "${BRAND_TAGLINE}". The body, call to action, caption, and hashtags are FIXED and must not be rewritten. Your only job is three new opening hooks. Each is the very first spoken line; right after it John says "${SCRIPT_OPENER}" and then the fixed body.
 
 ${buildVoiceBlock({ tone, medium: "script" })}
 
@@ -182,8 +250,10 @@ ${HOOK_RULE_BLOCK}
 
 ${HOOK_OPTIONS_BLOCK.replace(
     "- Write the script so that it opens with hooks[0] verbatim. Any of the three hooks must be able to replace that first line without changing the rest of the script.",
-    "- Each hook must flow naturally into the fixed script body that follows it. Do not repeat the hooks the user says they already have; find new angles.",
+    "- Each hook must lead naturally into the opener and the fixed body. Do not repeat the hooks the user says they already have; find new angles.",
   )}
+
+${HOOK_PUNCH_BLOCK}
 
 ${FORMATTING_RULES}
 
@@ -198,12 +268,49 @@ function scriptUserContent(data: {
   hookType: string;
   targetViewer: string;
   payoff: string;
+  series?: SeriesId;
+  viewerQuestion?: string;
 }): string {
+  const question = data.series === "ask_john" ? `\nViewer question (Ask John; read it back in your own words, then answer it): ${cleanText(data.viewerQuestion) || "the viewer asked, in short, about the pain point above"}` : "";
   return `${topicPromptLines(data)}
 
 Hook type: ${normalizeHookType(data.hookType) || "mix"}
 Target viewer: ${(data.targetViewer || "").trim() || "no target written, infer the most likely viewer from the pain point"}
-What this video delivers (payoff, internal only, do not reveal in the hook): ${data.payoff}`;
+What this video delivers (payoff, internal only, do not reveal in the hook): ${data.payoff}${question}`;
+}
+
+/** Pull the body out of a reply, whatever the format, plus the per format extras. */
+function parseBody(parsed: { body?: unknown; script?: unknown; scriptBody?: unknown; lines?: unknown; points?: unknown }, format: VideoFormatId, hook: string): { body: string; voiceover: VoiceoverLine[]; outline: string[] } {
+  if (format === "overlay") {
+    const voiceover = (Array.isArray(parsed.lines) ? parsed.lines : [])
+      .map((l) => {
+        const o = (l ?? {}) as { say?: unknown; onScreen?: unknown; broll?: unknown };
+        return { say: cleanText(o.say), onScreen: cleanText(o.onScreen), broll: cleanText(o.broll) };
+      })
+      .filter((l) => l.say)
+      .slice(0, 12);
+    if (voiceover.length) return { body: voiceoverText(voiceover), voiceover, outline: [] };
+  }
+  if (format === "freeflow") {
+    const outline = (Array.isArray(parsed.points) ? parsed.points : []).map(cleanText).filter(Boolean).slice(0, 4);
+    if (outline.length) return { body: outlineText(outline), voiceover: [], outline };
+  }
+  const raw = cleanText(parsed.body) || cleanText(parsed.scriptBody) || stripLeadingHook(cleanText(parsed.script), hook);
+  return { body: stripFixedLines(raw), voiceover: [], outline: [] };
+}
+
+/** The model sometimes writes the opener or the sign off into the body anyway; they are added in code, so strip them. */
+export function stripFixedLines(body: string): string {
+  const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "['’]");
+  return body
+    .replace(new RegExp(`^\\s*${esc(SCRIPT_OPENER)}\\s*`, "i"), "")
+    .replace(new RegExp(`\\s*${esc(SCRIPT_SIGNOFF)}\\s*$`, "i"), "")
+    .trim();
+}
+
+/** Run time: the spoken words at John's pace, or the length target for a free flowing outline. */
+function runTime(format: VideoFormatId, length: LengthId, fullScript: string): number {
+  return format === "freeflow" ? lengthFor(length).minutes * 60 : estimateSeconds(fullScript);
 }
 
 // ── Parsing helpers ────────────────────────────────────────────────
@@ -270,6 +377,10 @@ export const generateScript = createServerFn({ method: "POST" })
   .validator((d: ScriptInput) => d)
   .handler(async ({ data }): Promise<ScriptResult | null> => {
     const tone = normalizeTone(data.tone);
+    const format = normalizeFormat(data.format);
+    const series = normalizeSeries(data.series);
+    const length = normalizeLength(data.length);
+    const viewerQuestion = cleanText(data.viewerQuestion).slice(0, 600);
     // The payoff is internal only: if John did not type one, fall back to the
     // supporting fact so the model still knows what the video delivers.
     const payoff = (data.payoff || "").trim() || data.fact;
@@ -277,17 +388,20 @@ export const generateScript = createServerFn({ method: "POST" })
 
     const text = await callClaude({
       tag: "scriptGenerator",
-      system: buildScriptSystemPrompt(tone),
-      user: [scriptUserContent({ ...data, painPoint, payoff })].join("\n\n"),
-      maxTokens: 1800,
+      system: buildScriptSystemPrompt(tone, format, series, length),
+      user: scriptUserContent({ ...data, painPoint, payoff, series, viewerQuestion }),
+      maxTokens: 2600,
     });
     const parsed = parseJsonReply<{
       title?: unknown;
       hooks?: unknown;
       hook?: unknown;
       used_hook_type?: unknown;
+      body?: unknown;
       script?: unknown;
       scriptBody?: unknown;
+      lines?: unknown;
+      points?: unknown;
       callToActions?: unknown;
       callToAction?: unknown;
       captions?: unknown;
@@ -299,15 +413,20 @@ export const generateScript = createServerFn({ method: "POST" })
 
     const hooks = parseHooks(parsed.hooks, data.hookType, parsed.hook, parsed.used_hook_type);
     const hook = hooks[0]?.text ?? "";
-    const rawScript = cleanText(parsed.script);
-    const scriptBody = cleanText(parsed.scriptBody) || stripLeadingHook(rawScript, hook);
+    const { body: scriptBody, voiceover, outline } = parseBody(parsed, format, hook);
+    if (!scriptBody) return null;
     const captions = normalizeCaptions(parsed.captions, parsed.caption);
+    const script = composeFullScript({ hook, body: scriptBody });
 
     return {
       topic: data.topic,
       fact: data.fact,
       painPoint,
       tone,
+      format,
+      series,
+      length,
+      viewerQuestion,
       hookType: hooks[0]?.hookType || normalizeHookType(data.hookType) || "mix",
       targetViewer: data.targetViewer,
       payoff,
@@ -315,7 +434,10 @@ export const generateScript = createServerFn({ method: "POST" })
       hook,
       hooks,
       scriptBody,
-      script: composeScript(hook, scriptBody),
+      script,
+      voiceover,
+      outline,
+      runTimeSeconds: runTime(format, length, script),
       callToAction: callToActions[0] ?? "",
       callToActions,
       caption: captions[0] ?? "",
@@ -332,6 +454,8 @@ export interface RegenerateHooksInput {
   hookType: string;
   targetViewer: string;
   payoff: string;
+  series?: SeriesId;
+  viewerQuestion?: string;
   title: string;
   scriptBody: string;
   /** Hooks John already has, so the new set finds different angles. */
@@ -353,7 +477,7 @@ export const regenerateHooks = createServerFn({ method: "POST" })
 
 Title of the video: ${cleanText(data.title) || "untitled"}
 
-FIXED SCRIPT BODY (each new hook must be able to lead straight into this):
+FIXED BODY (after the hook John says "${SCRIPT_OPENER}", then this):
 ${cleanText(data.scriptBody)}
 
 Hooks the user already has (do not repeat these or lightly reword them):
@@ -390,9 +514,9 @@ function partRequirement(part: ScriptPart): string {
       return `- TITLE: a short, catchy title for the post (a few words). It must be clearly different from the current title, not a light rewording.
 Respond with valid JSON only, with no other text and no markdown fences: { "title": "..." }`;
     case "script":
-      return `- SCRIPT: a fresh full roughly 150 to 180 word script, about one minute read aloud, spoken by John directly to the viewer. OPEN with the FIXED HOOK verbatim as the first spoken line. Speak to the pain point early so the viewer feels seen, teach the key point clearly using the supporting fact, and keep it engaging and honest. Take a different structure or angle from the current script, not a paraphrase of it. Also return "scriptBody": the exact same script with that first hook line removed.
-- The call to action, captions, and hashtags are fixed and must still fit; do not restate the call to action inside the script.
-Respond with valid JSON only, with no other text and no markdown fences: { "script": "full script opening with the fixed hook", "scriptBody": "the same script without the hook line" }`;
+      return `- BODY: a fresh body for the same video, following the STRUCTURE, SERIES, and FORMAT rules above. Take a different structure or angle from the current body, not a paraphrase of it. The hook is fixed and comes before the opener; do not write the hook, the opener, or the sign off.
+- The call to action, captions, and hashtags are fixed and must still fit; do not restate the call to action inside the body.
+Respond with valid JSON only, with no other text and no markdown fences, with the same body shape as before ("body" for talking to camera, "lines" for voiceover, "points" for free flowing).`;
     case "callToAction":
       return `${CTA_OPTIONS_RULES}
 Each new option must be worded differently from the current options, not a light rewording.
@@ -408,11 +532,12 @@ Respond with valid JSON only, with no other text and no markdown fences: { "hash
   }
 }
 
-function buildSectionSystemPrompt(part: ScriptPart, tone: string): string {
-  return `SCRIPT FORGE · section: ${part}
+function buildSectionSystemPrompt(part: ScriptPart, tone: string, format: VideoFormatId, series: SeriesId, length: LengthId): string {
+  const shape = part === "script" ? `\n\n${STRUCTURE_BLOCK}\n\n${SERIES_RULES[series]}\n\n${formatRequirements(format, length)}` : "";
+  return `SCRIPT TOOL · section: ${part}
 You are rewriting ONE part of an existing posting package for ${BRAND_NAME}, the creator of "${BRAND_TAGLINE}". John records short videos (1 to 3 minutes) that break money down for beginners. Every other part of the package is FIXED and shown to you so the new ${PART_LABEL[part]} still reads as one cohesive set with the same voice, tone, topic, fact, and pain point. Do not rewrite anything except the ${PART_LABEL[part]}.
 
-${buildVoiceBlock({ tone, medium: "script" })}
+${buildVoiceBlock({ tone, medium: "script" })}${shape}
 
 ${partRequirement(part)}
 
@@ -430,10 +555,13 @@ export const regenerateSection = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Partial<ScriptResult> | null> => {
     const r = data.result;
     const tone = normalizeTone(r.tone);
+    const format = normalizeFormat(r.format);
+    const series = normalizeSeries(r.series);
+    const length = normalizeLength(r.length);
     const payoff = (r.payoff || "").trim() || r.fact;
     const current: Record<ScriptPart, string> = {
       title: cleanText(r.title) || "untitled",
-      script: cleanText(r.script),
+      script: cleanText(r.scriptBody) || cleanText(r.script),
       callToAction: (r.callToActions?.length ? r.callToActions : [r.callToAction]).map(cleanText).filter(Boolean).map((c) => `- ${c}`).join("\n") || "- none",
       captions: (r.captions || []).map(cleanText).filter(Boolean).map((c) => `- ${c}`).join("\n") || "- none",
       hashtags: (r.hashtags || []).join(" ") || "none",
@@ -444,18 +572,18 @@ export const regenerateSection = createServerFn({ method: "POST" })
       .join("\n\n");
     const user = [
       scriptUserContent({ ...r, payoff }),
-      `FIXED HOOK (the script's first spoken line):\n${cleanText(r.hook)}`,
+      `FIXED HOOK (the first spoken line, followed by the opener "${SCRIPT_OPENER}"):\n${cleanText(r.hook)}`,
       fixed,
       `CURRENT ${PART_LABEL[data.part].toUpperCase()} (replace this with something different):\n${current[data.part]}`,
     ].filter(Boolean).join("\n\n");
 
     const text = await callClaude({
       tag: `scriptGenerator.${data.part}`,
-      system: buildSectionSystemPrompt(data.part, tone),
+      system: buildSectionSystemPrompt(data.part, tone, format, series, length),
       user,
-      maxTokens: data.part === "script" ? 1200 : 500,
+      maxTokens: data.part === "script" ? 2000 : 500,
     });
-    const parsed = parseJsonReply<{ title?: unknown; script?: unknown; scriptBody?: unknown; callToActions?: unknown; callToAction?: unknown; captions?: unknown; caption?: unknown; hashtags?: unknown }>(text, `scriptGenerator.${data.part}`);
+    const parsed = parseJsonReply<{ title?: unknown; body?: unknown; script?: unknown; scriptBody?: unknown; lines?: unknown; points?: unknown; callToActions?: unknown; callToAction?: unknown; captions?: unknown; caption?: unknown; hashtags?: unknown }>(text, `scriptGenerator.${data.part}`);
     if (!parsed) return null;
 
     switch (data.part) {
@@ -465,9 +593,10 @@ export const regenerateSection = createServerFn({ method: "POST" })
       }
       case "script": {
         const hook = cleanText(r.hook);
-        const rawScript = cleanText(parsed.script);
-        const scriptBody = cleanText(parsed.scriptBody) || stripLeadingHook(rawScript, hook);
-        return scriptBody ? { scriptBody, script: composeScript(hook, scriptBody) } : null;
+        const { body: scriptBody, voiceover, outline } = parseBody(parsed, format, hook);
+        if (!scriptBody) return null;
+        const script = composeFullScript({ hook, body: scriptBody });
+        return { scriptBody, script, voiceover, outline, runTimeSeconds: runTime(format, length, script) };
       }
       case "callToAction": {
         const callToActions = normalizeCaptions(parsed.callToActions, parsed.callToAction);
@@ -511,6 +640,27 @@ async function ensureScriptsTable(): Promise<void> {
   await sql()`ALTER TABLE saved_scripts ADD COLUMN IF NOT EXISTS target_viewer TEXT`;
   await sql()`ALTER TABLE saved_scripts ADD COLUMN IF NOT EXISTS payoff TEXT`;
   await sql()`ALTER TABLE saved_scripts ADD COLUMN IF NOT EXISTS pain_point TEXT`;
+  // Rebrand: video format, series, and the per format extras (voiceover lines or the outline).
+  await sql()`ALTER TABLE saved_scripts ADD COLUMN IF NOT EXISTS format TEXT`;
+  await sql()`ALTER TABLE saved_scripts ADD COLUMN IF NOT EXISTS series TEXT`;
+  await sql()`ALTER TABLE saved_scripts ADD COLUMN IF NOT EXISTS extra TEXT`;
+}
+
+/** Everything about a saved script that does not deserve its own column. */
+interface ScriptExtra {
+  length?: LengthId;
+  viewerQuestion?: string;
+  voiceover?: VoiceoverLine[];
+  outline?: string[];
+}
+
+function parseExtra(raw: unknown): ScriptExtra {
+  try {
+    const o = JSON.parse(String(raw ?? "")) as ScriptExtra;
+    return o && typeof o === "object" ? o : {};
+  } catch {
+    return {};
+  }
 }
 
 /** Create the saved_scripts table if it does not exist. Idempotent. */
@@ -528,9 +678,11 @@ export const saveScript = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<{ ok: boolean; id?: number; error?: string }> => {
     try {
       await ensureScriptsTable();
+      // The body alone is stored; the full script is recomposed from the hook, the fixed lines, and the body on read.
+      const extra: ScriptExtra = { length: normalizeLength(data.length), viewerQuestion: data.viewerQuestion || "", voiceover: data.voiceover || [], outline: data.outline || [] };
       const result = await sql()`
-        INSERT INTO saved_scripts (title, hook, script, call_to_action, caption, hashtags, topic, tone, dnd_themed, fact, kind, hook_type, target_viewer, payoff, pain_point)
-        VALUES (${data.title}, ${data.hook}, ${data.script}, ${data.callToAction}, ${data.caption}, ${(data.hashtags || []).join(" ")}, ${data.topic}, ${data.tone}, ${false}, ${data.fact}, 'script', ${data.hookType}, ${data.targetViewer}, ${data.payoff}, ${data.painPoint || ""})
+        INSERT INTO saved_scripts (title, hook, script, call_to_action, caption, hashtags, topic, tone, dnd_themed, fact, kind, hook_type, target_viewer, payoff, pain_point, format, series, extra)
+        VALUES (${data.title}, ${data.hook}, ${data.scriptBody || data.script}, ${data.callToAction}, ${data.caption}, ${(data.hashtags || []).join(" ")}, ${data.topic}, ${data.tone}, ${false}, ${data.fact}, 'script', ${data.hookType}, ${data.targetViewer}, ${data.payoff}, ${data.painPoint || ""}, ${normalizeFormat(data.format)}, ${normalizeSeries(data.series)}, ${JSON.stringify(extra)})
         RETURNING id
       `;
       return { ok: true, id: Number(result[0]?.id) };
@@ -547,24 +699,39 @@ export const getSavedScripts = createServerFn()
     const rows = await sql()`
       SELECT * FROM saved_scripts ORDER BY created_at DESC
     `;
-    return rows.map((r: Record<string, unknown>) => ({
-      id: Number(r.id),
-      title: String(r.title ?? ""),
-      hook: String(r.hook ?? ""),
-      script: String(r.script ?? ""),
-      callToAction: String(r.call_to_action ?? ""),
-      caption: String(r.caption ?? ""),
-      hashtags: (String(r.hashtags ?? "") || "").split(/\s+/).filter(Boolean),
-      topic: String(r.topic ?? ""),
-      tone: String(r.tone ?? ""),
-      fact: String(r.fact ?? ""),
-      painPoint: String(r.pain_point ?? ""),
-      kind: "script" as const,
-      hookType: String(r.hook_type ?? ""),
-      targetViewer: String(r.target_viewer ?? ""),
-      payoff: String(r.payoff ?? ""),
-      createdAt: String(r.created_at),
-    }));
+    return rows.map((r: Record<string, unknown>) => {
+      const extra = parseExtra(r.extra);
+      const hook = String(r.hook ?? "");
+      const format = normalizeFormat(r.format);
+      const length = normalizeLength(extra.length);
+      // Rows saved before the rebrand hold the hook inside the script; strip it so the body is just the body.
+      const body = stripFixedLines(r.format ? String(r.script ?? "") : stripLeadingHook(String(r.script ?? ""), hook));
+      return {
+        id: Number(r.id),
+        title: String(r.title ?? ""),
+        hook,
+        script: body,
+        callToAction: String(r.call_to_action ?? ""),
+        caption: String(r.caption ?? ""),
+        hashtags: (String(r.hashtags ?? "") || "").split(/\s+/).filter(Boolean),
+        topic: String(r.topic ?? ""),
+        tone: String(r.tone ?? ""),
+        fact: String(r.fact ?? ""),
+        painPoint: String(r.pain_point ?? ""),
+        kind: "script" as const,
+        hookType: String(r.hook_type ?? ""),
+        targetViewer: String(r.target_viewer ?? ""),
+        payoff: String(r.payoff ?? ""),
+        format,
+        series: normalizeSeries(r.series),
+        length,
+        viewerQuestion: String(extra.viewerQuestion ?? ""),
+        voiceover: Array.isArray(extra.voiceover) ? extra.voiceover : [],
+        outline: Array.isArray(extra.outline) ? extra.outline : [],
+        runTimeSeconds: runTime(format, length, composeFullScript({ hook, body })),
+        createdAt: String(r.created_at),
+      };
+    });
   });
 
 /** Delete a saved script by id. */

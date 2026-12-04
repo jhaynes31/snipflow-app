@@ -130,10 +130,10 @@ export const generateBroll = createServerFn({ method: "POST" })
 Title: ${cleanText(data.title) || "untitled"}
 Tone: ${tone}
 
-FULL SCRIPT (voice over, in order; the first line is the hook):
+FULL SCRIPT (voice over, in order; the first line is the hook, the last line is John's sign off):
 ${script}
 
-CALL TO ACTION (spoken last): ${cleanText(data.callToAction)}
+CALL TO ACTION (spoken just before the sign off; may be empty): ${cleanText(data.callToAction) || "none"}
 
 ${libraryBlock}`;
 

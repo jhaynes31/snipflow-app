@@ -121,3 +121,26 @@ not state them. If John wants to use one, check the primary page first.
 2. Change the sentence in `src/server/seed-facts.ts` under that topic's `stats` (or `facts`).
 3. Update the row here with the new period.
 4. Run `bun test src/lib` from the `financial-dm` folder. The topic bank test checks that every stat still carries a number and that the house style holds.
+
+## Added with the rebrand (beginner basics)
+
+| Topic | Figure in the bank | Source | Period | Label | Link |
+|---|---|---|---|---|---|
+| Your First Pay Stub | 6.2% Social Security and 1.45% Medicare per paycheck | Social Security Administration, contribution rates | Long standing | Primary (long standing) | https://www.ssa.gov/oact/cola/cbb.html |
+| Your First Pay Stub | $600 gross on $15 an hour; roughly $480 to $520 net | Arithmetic plus typical federal withholding for a single filer with no extra withholding; state tax varies | n/a | Computed, illustrative | n/a |
+| Index Funds Explained | About 10% a year long run average for the S&P 500 before inflation | S&P Dow Jones Indices historical returns, widely cited | Long standing | Secondary (long standing) | https://www.spglobal.com/spdji/ |
+| Index Funds Explained | Index fund fees well under 0.1% versus 0.5% to 1% for many active funds | Investment Company Institute, Trends in the Expenses and Fees of Funds | Annual | Secondary (long standing) | https://www.ici.org/research/stats/fees |
+| Compound Growth | Rule of 72; $10,000 to about $80,000 in 30 years at 7%; $100 a month to about $122,000 in 30 years at 7% | Arithmetic (monthly compounding) | n/a | Computed | n/a |
+| Retirement Accounts Explained | 2026 limits: $24,500 for a 401(k), $7,500 for an IRA | IRS, 2026 cost of living adjustments for retirement plans (Notice 2025-67) | Nov 2025 | Primary (long standing; confirm each November) | https://www.irs.gov/retirement-plans |
+| Retirement Accounts Explained | 10% penalty plus income tax before age 59 and a half | IRS, retirement topics: exceptions to tax on early distributions | Long standing | Primary (long standing) | https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-exceptions-to-tax-on-early-distributions |
+| Buying a First Car | $20,000 at 10% over 72 months: about $370 a month and about $6,700 interest; over 54 months about $420 and about $4,200 | Loan arithmetic | n/a | Computed | n/a |
+| Buying a First Car | $542 average used car payment; nearly 1 in 4 new car loans at 84 months or longer | Experian Q2 2026; Edmunds 2026 (rows above) | 2026 | Primary excerpt / Secondary | see Car Payments rows |
+| Paying for College | Maximum Pell Grant $7,395 for 2025 to 2026 | Federal Student Aid, Pell Grant amounts | 2025 to 2026 award year | Primary (long standing; changes yearly) | https://studentaid.gov/understand-aid/types/grants/pell |
+| Paying for College | 6.39% fixed rate on new undergraduate federal loans for 2025 to 2026 | US Department of Education, interest rate announcement | May 2025 | Primary (changes every July) | https://studentaid.gov/understand-aid/types/loans/interest-rates |
+| Sinking Funds | $1,200 a year is $100 a month; $50 a month is $600 by December | Arithmetic | n/a | Computed | n/a |
+| Picking a Bank | About $15 a month maintenance fee at big banks, about $180 a year | Bankrate, Checking Account and ATM Fee Study (average monthly fee on interest checking) | 2024 to 2025 editions | Primary excerpt | https://www.bankrate.com/banking/checking/checking-account-survey/ |
+| Picking a Bank | 0.38% average savings rate versus about 4% online; $250,000 insurance | FDIC national rates; Bankrate (rows above) | 2026 | Primary excerpt | see Bank Fees rows |
+| Your Credit Report | About 1 in 5 had an error on at least one report; about 1 in 20 a material one | Federal Trade Commission, Report to Congress under the FACT Act (2012 study) | 2012 | Pre 2024, primary | https://www.ftc.gov/reports/section-319-fair-accurate-credit-transactions-act-2003-fifth-interim-federal-trade-commission |
+| Your Credit Report | Free weekly reports at annualcreditreport.com, permanent since 2023 | Equifax, Experian, TransUnion joint announcement | Sept 2023 | Secondary | https://www.annualcreditreport.com/ |
+| Subscriptions and Auto Renewals | People estimate about half of their real subscription spending | C+R Research subscription survey (estimate $86 versus actual $219 in 2022); hedged to "about half" | 2022 | Pre 2024, secondary | https://www.crresearch.com/ |
+| Subscriptions and Auto Renewals | FTC click to cancel rule vacated July 2025 | US Court of Appeals for the Eighth Circuit, as reported by AP and Reuters | July 8, 2025 | Secondary | https://www.ftc.gov/ |

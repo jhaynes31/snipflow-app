@@ -1,8 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
-import { FACTS, MOVES, STAT_FACTS, TOPIC_PAIN_POINTS } from "./seed-facts";
+import { FACTS, MOVES, STAT_FACTS, TOPIC_PAIN_POINTS, TOPIC_PILLARS } from "./seed-facts";
+import { isPillarId, type PillarId } from "~/lib/scriptFormats";
 import { requireAdmin } from "~/server/auth";
 
-export { FACTS, MOVES, STAT_FACTS, TOPIC_PAIN_POINTS, TOPIC_BANK, TOPIC_NAMES } from "./seed-facts";
+export { FACTS, MOVES, STAT_FACTS, TOPIC_PAIN_POINTS, TOPIC_PILLARS, TOPIC_BANK, TOPIC_NAMES } from "./seed-facts";
 
 /**
  * One topic pool and one roll for every generator.
@@ -20,6 +21,8 @@ export { FACTS, MOVES, STAT_FACTS, TOPIC_PAIN_POINTS, TOPIC_BANK, TOPIC_NAMES } 
 
 export interface TopicPick {
   topic: string;
+  /** The content pillar the topic belongs to. */
+  pillar: PillarId;
   fact: string;
   painPoints: string[];
 }
@@ -75,6 +78,12 @@ const GENERIC_PAIN_POINTS = [
   "I am not sure this applies to someone like me",
 ];
 
+/** The pillar a topic belongs to; "everyday" for a topic outside the bank. */
+export function pillarFor(topic: string): PillarId {
+  const key = keyFor(TOPIC_PILLARS, topic);
+  return key ? TOPIC_PILLARS[key] : "everyday";
+}
+
 export function painPointsFor(topic: string): string[] {
   const key = keyFor(TOPIC_PAIN_POINTS, topic);
   return key ? TOPIC_PAIN_POINTS[key] : GENERIC_PAIN_POINTS;
@@ -92,15 +101,17 @@ export function buildTopicPool(): TopicPick[] {
   const pool: TopicPick[] = [];
   for (const [category, facts] of Object.entries(FACTS)) {
     for (const f of facts) {
-      pool.push({ topic: category, fact: f, painPoints: painPointsFor(category) });
+      pool.push({ topic: category, pillar: pillarFor(category), fact: f, painPoints: painPointsFor(category) });
     }
   }
   return pool;
 }
 
-/** Every distinct topic name with the facts that back it. */
-export function buildTopicGroups(): Array<{ topic: string; facts: string[] }> {
-  return Object.entries(FACTS).map(([topic, facts]) => ({ topic, facts }));
+/** Every distinct topic name with the facts that back it, optionally only one pillar's. */
+export function buildTopicGroups(pillar?: PillarId): Array<{ topic: string; pillar: PillarId; facts: string[] }> {
+  return Object.entries(FACTS)
+    .map(([topic, facts]) => ({ topic, pillar: pillarFor(topic), facts }))
+    .filter((g) => !pillar || g.pillar === pillar);
 }
 
 function shuffle<T>(list: T[]): T[] {
@@ -118,12 +129,13 @@ function shuffle<T>(list: T[]): T[] {
  * roll) are skipped while enough other topics remain, so "Roll again" always
  * shows John something new.
  */
-export function pickRandomTopics(count = 3, exclude: string[] = []): TopicPick[] {
-  const groups = buildTopicGroups();
+export function pickRandomTopics(count = 3, exclude: string[] = [], pillar?: PillarId): TopicPick[] {
+  const groups = buildTopicGroups(pillar);
   if (groups.length === 0) {
     return [
       {
         topic: DEFAULT_TOPIC,
+        pillar: pillarFor(DEFAULT_TOPIC),
         fact: "Living paycheck to paycheck is now the majority experience in America, not a sign that someone did something wrong.",
         painPoints: painPointsFor(DEFAULT_TOPIC),
       },
@@ -137,21 +149,24 @@ export function pickRandomTopics(count = 3, exclude: string[] = []): TopicPick[]
     .slice(0, want)
     .map((g) => ({
       topic: g.topic,
+      pillar: g.pillar,
       fact: g.facts[Math.floor(Math.random() * g.facts.length)],
       painPoints: painPointsFor(g.topic),
     }));
 }
 
 /**
- * Roll three topics (with their pain points) for any generator. Pass the
- * topics currently on screen as `exclude` to guarantee a different set.
+ * Pick three topics (with their pain points) for any generator, from one
+ * pillar when asked. Pass the topics currently on screen as `exclude` to
+ * guarantee a different set.
  */
 export const getRandomTopics = createServerFn()
   .middleware([requireAdmin])
-  .validator((d?: { exclude?: string[] }) => ({
+  .validator((d?: { exclude?: string[]; pillar?: string }) => ({
     exclude: Array.isArray(d?.exclude) ? d.exclude.map(String).slice(0, 12) : [],
+    pillar: isPillarId(d?.pillar) ? d.pillar : undefined,
   }))
-  .handler(async ({ data }): Promise<TopicPick[]> => pickRandomTopics(3, data.exclude));
+  .handler(async ({ data }): Promise<TopicPick[]> => pickRandomTopics(3, data.exclude, data.pillar));
 
 /** Two practical moves for the prompt, different each time so pieces on the same topic do not repeat. */
 export function pickMoves(topic: string, count = 2): string[] {

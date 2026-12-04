@@ -6,11 +6,31 @@ import {
   type SavedScript,
 } from "~/server/scriptGenerator";
 import { HOOK_TYPE_LABELS, buildScriptText, downloadScript, slugify } from "~/lib/scriptUtils";
+import { composeFullScript, formatLabel, formatRunTime, prompterParts, seriesLabel } from "~/lib/scriptFormats";
 
 import Prompter from "~/components/prompter/Prompter";
 import RecordThisButton from "~/components/studio/RecordThisButton";
-import { stripLeadingHook } from "~/server/scriptGenerator";
 import { fmtDay } from "~/lib/dates";
+
+/** The plain text export of a saved script: the full spoken script with the fixed lines in place. */
+function textOf(s: SavedScript) {
+  return {
+    title: s.title,
+    topic: s.topic,
+    tone: s.tone,
+    hookType: s.hookType,
+    targetViewer: s.targetViewer,
+    painPoint: s.painPoint,
+    format: formatLabel(s.format),
+    series: seriesLabel(s.series),
+    runTime: formatRunTime(s.runTimeSeconds),
+    hook: s.hook,
+    script: composeFullScript({ hook: s.hook, body: s.script, callToAction: s.callToAction }),
+    callToAction: s.callToAction,
+    caption: s.caption,
+    hashtags: s.hashtags || [],
+  };
+}
 
 export default function SavedScripts() {
   const [performing, setPerforming] = useState<number | null>(null);
@@ -42,19 +62,7 @@ export default function SavedScripts() {
   }, [fetchScripts]);
 
   const handleCopy = (s: SavedScript) => {
-    const text = buildScriptText({
-      title: s.title,
-      topic: s.topic,
-      tone: s.tone,
-      hookType: s.hookType,
-      targetViewer: s.targetViewer,
-      painPoint: s.painPoint,
-      hook: s.hook,
-      script: s.script,
-      callToAction: s.callToAction,
-      caption: s.caption,
-      hashtags: s.hashtags || [],
-    });
+    const text = buildScriptText(textOf(s));
     navigator.clipboard.writeText(text).then(() => {
       setCopiedId(s.id);
       setTimeout(() => setCopiedId(null), 2000);
@@ -62,26 +70,14 @@ export default function SavedScripts() {
   };
 
   const handleDownload = (s: SavedScript) => {
-    const text = buildScriptText({
-      title: s.title,
-      topic: s.topic,
-      tone: s.tone,
-      hookType: s.hookType,
-      targetViewer: s.targetViewer,
-      painPoint: s.painPoint,
-      hook: s.hook,
-      script: s.script,
-      callToAction: s.callToAction,
-      caption: s.caption,
-      hashtags: s.hashtags || [],
-    });
+    const text = buildScriptText(textOf(s));
     downloadScript(`script-${slugify(s.title)}.txt`, text);
     setDownloadedId(s.id);
     setTimeout(() => setDownloadedId(null), 2000);
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Banish this script from the archives?")) return;
+    if (!confirm("Delete this script for good?")) return;
     setDeletingId(id);
     try {
       const res = await deleteScript({ data: { id } });
@@ -128,8 +124,7 @@ export default function SavedScripts() {
       </div>
 
       <p className="text-center text-[#606080] text-xs font-display">
-        {filtered.length} script{filtered.length !== 1 ? "s" : ""} in the
-        archive
+        {filtered.length} saved script{filtered.length !== 1 ? "s" : ""}
       </p>
 
       {error && (
@@ -142,7 +137,7 @@ export default function SavedScripts() {
         <div className="flex flex-col items-center gap-3 py-12">
           <div className="w-10 h-10 border-3 border-[#c08020] border-t-transparent rounded-full animate-spin" />
           <p className="text-[#a0a0a0] font-display text-sm">
-            Consulting the archives...
+            Opening the saved scripts...
           </p>
         </div>
       )}
@@ -180,6 +175,21 @@ export default function SavedScripts() {
                             🎯 {s.painPoint}
                           </span>
                         )}
+                        {s.format && (
+                          <span className="ml-2 px-1.5 py-0.5 rounded bg-[#2f8f5b]/20 text-[#7fd08a] text-xs" data-saved-format>
+                            {formatLabel(s.format)}
+                          </span>
+                        )}
+                        {s.series && (
+                          <span className="ml-2 px-1.5 py-0.5 rounded bg-[#c8a24b]/15 text-[#c8a24b] text-xs" data-saved-series>
+                            {seriesLabel(s.series)}
+                          </span>
+                        )}
+                        {s.runTimeSeconds > 0 && (
+                          <span className="ml-2 px-1.5 py-0.5 rounded bg-[#406080]/20 text-[#a0a0a0] text-xs" data-saved-runtime>
+                            ⏱ {formatRunTime(s.runTimeSeconds)}
+                          </span>
+                        )}
                         {s.hookType && (
                           <span className="ml-2 px-1.5 py-0.5 rounded bg-[#406080]/20 text-[#a0a0a0] text-xs">
                             🪝 {HOOK_TYPE_LABELS[s.hookType] ?? s.hookType}
@@ -204,7 +214,7 @@ export default function SavedScripts() {
                     <div className="flex flex-wrap justify-end gap-2">
                       <button type="button" onClick={() => setPerforming(s.id)} className="px-4 py-2 rounded-lg bg-[#E0B45C] hover:bg-[#f0c46c] text-[#0d1520] font-bold transition-all text-sm font-display" data-perform>🎥 Prompter</button>
                       <RecordThisButton
-                        handoff={() => ({ source: "script", recruiting: false, title: s.title, topic: s.topic, painPoint: s.painPoint, tone: s.tone, script: { hook: s.hook, body: stripLeadingHook(s.script, s.hook), cta: s.callToAction }, scriptId: s.id })}
+                        handoff={() => ({ source: "script", recruiting: false, title: s.title, topic: s.topic, painPoint: s.painPoint, tone: s.tone, script: prompterParts({ hook: s.hook, body: s.script, callToAction: s.callToAction }), scriptId: s.id })}
                         onError={setError}
                       />
                     </div>
@@ -223,9 +233,16 @@ export default function SavedScripts() {
                         <p className="text-[#c08020] font-bold font-display text-sm mb-1">
                           🎬 Script
                         </p>
-                        <p className="text-[#e0e0e0] leading-relaxed text-sm font-display whitespace-pre-wrap">
-                          {s.script}
+                        <p className="text-[#e0e0e0] leading-relaxed text-sm whitespace-pre-wrap" data-saved-script-text>
+                          {composeFullScript({ hook: s.hook, body: s.script, callToAction: s.callToAction })}
                         </p>
+                        {s.format === "overlay" && s.voiceover.length > 0 && (
+                          <ul className="mt-3 space-y-1 text-xs text-[#a0a0a0]">
+                            {s.voiceover.map((l, i) => (
+                              <li key={i}><span className="text-[#c08020]">On screen:</span> {l.onScreen} <span className="text-[#606080]">· show: {l.broll}</span></li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
                     )}
                     {s.callToAction && (
@@ -300,7 +317,7 @@ export default function SavedScripts() {
       )}
       {performing !== null && (() => {
         const sc = scripts.find((x) => x.id === performing);
-        return sc ? <Prompter parts={{ hook: sc.hook, body: stripLeadingHook(sc.script, sc.hook), cta: sc.callToAction }} scriptId={sc.id} title={sc.title} onClose={() => setPerforming(null)} /> : null;
+        return sc ? <Prompter parts={prompterParts({ hook: sc.hook, body: sc.script, callToAction: sc.callToAction })} scriptId={sc.id} title={sc.title} onClose={() => setPerforming(null)} /> : null;
       })()}
     </div>
   );

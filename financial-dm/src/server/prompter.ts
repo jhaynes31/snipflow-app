@@ -31,7 +31,7 @@ function ensureColumn(): Promise<void> {
 }
 
 const SYSTEM = `PROMPTER BEATS
-You split a short spoken video script into prompter beats for John, a friendly bartender in a medieval tavern who happens to be a licensed life insurance agent. He reads one beat at a time from a screen behind his phone, so each beat must be short enough to take in at a glance.
+You split a short spoken video script into prompter beats for John Haynes, who breaks money down for beginners in plain, friendly videos. He reads one beat at a time from a screen behind his phone, so each beat must be short enough to take in at a glance.
 
 You are a chunker, not a rewriter. Keep the script's exact wording. Do not fix grammar, do not shorten, do not change tone, do not add or drop a single word. Read in order, your beats must reproduce the script word for word.
 
@@ -47,7 +47,7 @@ EMPHASIS
 CUES
 - Insert cues sparingly, roughly one every 4 to 6 beats, from: "pause", "look_away", "lean_in", "gesture". A cue fires after the beat is spoken.
 - "look_away" belongs at natural thinking moments (after a rhetorical question, before a reveal). "lean_in" belongs before a key point. "pause" belongs after a punchline or a number. Never put a cue on the first or last beat.
-- Cues should feel like a bartender leaning on the bar, not a news anchor.
+- Cues should feel like a friend explaining something at a kitchen table, not a news anchor.
 
 SECTIONS
 - Beats from the HOOK are "hook", from the BODY "body", from the CALL TO ACTION "cta".

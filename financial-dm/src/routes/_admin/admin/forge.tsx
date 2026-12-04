@@ -16,6 +16,7 @@ import type { ClipSummary } from "~/lib/brollUtils";
 import SavedBroll from "~/components/SavedBroll";
 import { DEFAULT_TONE } from "~/lib/contentOptions";
 import { BRAND_NAME, BRAND_TAGLINE } from "~/lib/brand";
+import type { PillarId } from "~/lib/scriptFormats";
 
 /**
  * The content hub. One shell, one topic and pain point pick, one tone
@@ -83,6 +84,7 @@ function GeneratorHub() {
   const [rolling, setRolling] = useState(false);
   const [rollError, setRollError] = useState("");
   const [tone, setTone] = useState<string>(DEFAULT_TONE);
+  const [pillar, setPillar] = useState<PillarId | undefined>(undefined);
 
   const pickerMode = tab === "card" ? "multi" : "single";
 
@@ -102,7 +104,7 @@ function GeneratorHub() {
     setRollError("");
     try {
       // Send the topics already on screen so "Pick 3 more" never repeats them.
-      const next = await getRandomTopics({ data: { exclude: picks.map((p) => p.topic) } });
+      const next = await getRandomTopics({ data: { exclude: picks.map((p) => p.topic), pillar } });
       setPicks(next);
       setSelections([]);
     } catch {
@@ -110,7 +112,7 @@ function GeneratorHub() {
     } finally {
       setRolling(false);
     }
-  }, [picks]);
+  }, [picks, pillar]);
 
   const meta = TAB_META[tab];
   const single = selections[0] ?? null;
@@ -173,6 +175,12 @@ function GeneratorHub() {
               onRoll={handleRoll}
               onChange={setSelections}
               heading={pickerMode === "multi" ? "Step 1: Pick topics (up to 3 cards)" : "Step 1: Pick a topic"}
+              pillar={pillar}
+              onPillar={(next) => {
+                setPillar(next);
+                setPicks([]);
+                setSelections([]);
+              }}
             />
             {rollError && <div className="text-center p-3 rounded-lg bg-red-900/20 border border-red-700/30 text-red-300 text-sm">{rollError}</div>}
 

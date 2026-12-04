@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import RecordThisButton from "~/components/studio/RecordThisButton";
-import { stripLeadingHook } from "~/server/scriptGenerator";
+import { splitFullScript } from "~/lib/scriptFormats";
 import {
   deleteBroll,
   getSavedBroll,
@@ -214,7 +214,7 @@ export default function SavedBroll() {
                           {downloadedId === p.id ? "✅ Downloaded!" : "⬇️ Download"}
                         </button>
                         <RecordThisButton
-                          handoff={() => ({ source: "broll", recruiting: false, title: p.title, topic: p.topic, painPoint: p.painPoint, tone: p.tone, script: { hook: p.hook, body: stripLeadingHook(p.script, p.hook), cta: p.callToAction }, scriptId: p.scriptId ?? null, brollId: p.id, shots: shotsFor(p) })}
+                          handoff={() => ({ source: "broll", recruiting: false, title: p.title, topic: p.topic, painPoint: p.painPoint, tone: p.tone, script: splitFullScript(p.script, p.hook, p.callToAction), scriptId: p.scriptId ?? null, brollId: p.id, shots: shotsFor(p) })}
                           onError={setError}
                         />
                         <button
