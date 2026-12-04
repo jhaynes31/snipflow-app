@@ -7,7 +7,8 @@
  *   node scripts/test/smoke.mjs
  */
 import { createRequire } from "node:module";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, rmSync, readdirSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
   for (const spec of ["playwright", "/opt/node-tools/node_modules/playwright", "playwright-core"]) {
@@ -25,7 +26,7 @@ const password = process.env.ADMIN_PASSWORD || "smoke-pass-123";
 const shots = process.env.SHOTS || new URL("../../.run/shots", import.meta.url).pathname;
 mkdirSync(shots, { recursive: true });
 const browser = await pw.chromium.launch(core ? { executablePath: process.env.PW_CHROMIUM || "/opt/pw-browsers/chromium" } : {});
-const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
 const problems = [];
 page.on("pageerror", (e) => problems.push(`page error on ${page.url()}: ${e.message.slice(0, 160)}`));
 page.on("response", (r) => {
@@ -94,8 +95,48 @@ await page.waitForTimeout(800);
 // Saved list shows the formats and the run time.
 await check("/admin/forge?tab=script&view=saved", "saved-scripts", ["Talking to camera", "Free flowing", "⏱"]);
 
-// The rest of the admin.
-await check("/admin/forge?tab=carousel&view=forge", "forge-carousel", ["Carousels"]);
+// The carousel tool: series, make, follow slide, export every slide as a crisp 1080 PNG.
+await check("/admin/forge?tab=carousel&view=forge", "forge-carousel", ["Carousels", "Series"]);
+await page.click('[data-pillar="paychecks"]');
+await page.click("text=Pick 3 topics");
+await page.waitForTimeout(600);
+await page.locator('button:has-text("🏷️")').first().click();
+await page.waitForTimeout(300);
+await page.locator('button:has-text("“")').first().click();
+await page.click('[data-series="myth_or_math"]');
+await page.click("[data-make-carousel]");
+await page.waitForSelector("[data-carousel-result]", { timeout: 30000 });
+await page.waitForTimeout(500);
+{
+  const text = await page.innerText("[data-carousel-result]");
+  const slides = await page.locator("[data-slide-index]").count();
+  const marks = await page.locator("[data-carousel-result] [data-name-mark]").count();
+  const lower = text.toLowerCase();
+  const need = ["Myth or Math", "Follow for more", "@johnhaynesmoney", "1080 × 1080", "TikTok caption", "YouTube title"].filter((w) => !lower.includes(w.toLowerCase()));
+  await page.screenshot({ path: `${shots}/carousel-result.png`, fullPage: true });
+  // Every slide shows the name mark twice: once on screen and once on the export stage.
+  report("carousel made", need.length === 0 && slides >= 5 && marks === slides * 2, `${slides} slides, ${marks} name marks${need.length ? ", missing " + JSON.stringify(need) : ""}`);
+  const zipDir = `${shots}/zip`;
+  rmSync(zipDir, { recursive: true, force: true });
+  mkdirSync(zipDir, { recursive: true });
+  const [download] = await Promise.all([page.waitForEvent("download", { timeout: 60000 }), page.click("[data-export-zip]")]);
+  const zipPath = `${zipDir}/${download.suggestedFilename()}`;
+  await download.saveAs(zipPath);
+  let sizes = [];
+  try {
+    execFileSync("unzip", ["-o", "-q", zipPath, "-d", zipDir]);
+    const pngs = readdirSync(zipDir).filter((f) => f.endsWith(".png")).sort();
+    sizes = pngs.map((f) => execFileSync("identify", ["-format", "%wx%h", `${zipDir}/${f}`]).toString().trim());
+    const bytes = pngs.map((f) => statSync(`${zipDir}/${f}`).size);
+    report("zip of 1080 PNGs", pngs.length === slides && sizes.every((z) => z === "1080x1080") && bytes.every((b) => b > 20000), `${pngs.length} files ${[...new Set(sizes)].join(",")} · smallest ${Math.min(...bytes)} bytes`);
+  } catch (e) {
+    report("zip of 1080 PNGs", false, String(e.message).slice(0, 120));
+  }
+  await page.click("[data-save-carousel]");
+  await page.waitForTimeout(800);
+  report("save carousel", (await page.innerText("[data-save-carousel]")).includes("Saved"));
+}
+await check("/admin/forge?tab=carousel&view=saved", "saved-carousels", ["Myth or Math", "saved carousel"]);
 await check("/admin/forge?tab=card&view=forge", "forge-card", ["Social cards"]);
 await check("/admin/forge?tab=broll&view=forge", "forge-broll", ["B roll"]);
 await check("/admin/studio", "studio", ["Studio"]);

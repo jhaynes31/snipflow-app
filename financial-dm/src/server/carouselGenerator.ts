@@ -17,6 +17,8 @@ import {
   parseJsonReply,
 } from "./contentVoice";
 import { topicPromptLines } from "./topics";
+import { SERIES_RULES, normalizeSeries, type SeriesId } from "~/lib/scriptFormats";
+import { BRAND_HANDLE } from "~/lib/brand";
 
 import { parseSavedDeck, serializeDeck, type EditableSlide } from "~/lib/slideEditor";
 import { friendlyError } from "~/server/publicError";
@@ -32,6 +34,8 @@ export interface CarouselInput {
   fact: string;
   painPoint: string;
   tone: string;
+  /** Which series this carousel belongs to; sets the order of the slides. */
+  series?: SeriesId;
 }
 
 export interface CarouselSlide {
@@ -44,6 +48,7 @@ export interface CarouselResult {
   fact: string;
   painPoint: string;
   tone: string;
+  series: SeriesId;
   title: string;
   /** Selected caption (defaults to captions[0]). */
   caption: string;
@@ -67,6 +72,7 @@ export interface SavedCarousel {
   hashtags: string[];
   topic: string;
   tone: string;
+  series: SeriesId;
   fact: string;
   painPoint: string;
   slides: EditableSlide[];
@@ -80,18 +86,20 @@ export interface SaveCarouselInput extends CarouselResult {
 
 // ── Prompt ─────────────────────────────────────────────────────────
 
-function buildCarouselSystemPrompt(tone: string): string {
-  return `You are writing a scrollable social media slideshow post (a carousel) for ${BRAND_NAME}, the creator of "${BRAND_TAGLINE}". Every slide, the caption, and the hashtags are written by the character described below, and slide text is what a viewer actually reads on a phone screen.
+function buildCarouselSystemPrompt(tone: string, series: SeriesId): string {
+  return `You are writing a square slideshow post (a carousel) for ${BRAND_NAME}, the creator of "${BRAND_TAGLINE}". Every slide, the caption, and the hashtags are written by the character described below, and slide text is what a viewer actually reads on a phone screen. The slides carry John's name and the handle ${BRAND_HANDLE} in the corner, and the deck always ends with a Follow for more slide, so you never write those.
 
 ${buildVoiceBlock({ tone, medium: "carousel" })}
 
-Create a financial carousel for the given topic, using the supporting fact as the talking point and the pain point as the viewer's situation to speak to.
+Create a money carousel for the given topic, using the supporting fact as the talking point and the pain point as the viewer's situation to speak to. One idea per carousel.
+
+${SERIES_RULES[series].replace("Body order:", "Slide order:")}
 
 REQUIREMENTS:
 - Provide a short, catchy cover title for the carousel (a few words).
-- Provide 4 to 6 content slides. Each slide has a heading of at most 8 words and a short, scannable body line of roughly 10 to 25 words. Slide text must read cleanly on a phone at a glance: one idea per slide, plain words, no jargon left unexplained.
-- The first content slide should name the pain point so the viewer feels seen, the middle slides teach the key point, and the last content slide gives the viewer one concrete thing to do.
-- The content slides must NOT contain the call to action. It gets its own slide, and John chooses where that slide goes (the middle, the end, both, or nowhere), so the content has to stand on its own.
+- Provide 4 to 6 content slides. Each slide has a heading of at most 8 words and a short, scannable body line of roughly 10 to 25 words. Slide text must read cleanly on a phone at a glance: one idea per slide, plain words, every money term explained the first time it appears.
+- The first content slide names the pain point so the viewer feels seen, the middle slides teach the one idea in the series order above, and the last content slide gives the viewer one concrete thing to do this week.
+- The content slides must NOT contain the call to action or any follow me line; the deck's final slide carries those, so the content has to stand on its own.
 
 ${CTA_OPTIONS_RULES}
 For the carousel, deliver those three options as CALL TO ACTION SLIDES in a "ctaSlides" array, in the same order: each has a heading of at most 6 words that invites the viewer (a warm question or nudge, not a command) and the option's line as the body. Each slide must read cleanly on a phone.
@@ -116,10 +124,11 @@ export const generateCarousel = createServerFn({ method: "POST" })
   .validator((d: CarouselInput) => d)
   .handler(async ({ data }): Promise<CarouselResult | null> => {
     const tone = normalizeTone(data.tone);
+    const series = normalizeSeries(data.series);
     const painPoint = cleanText(data.painPoint);
     const text = await callClaude({
       tag: "carouselGenerator",
-      system: buildCarouselSystemPrompt(tone),
+      system: buildCarouselSystemPrompt(tone, series),
       user: [topicPromptLines({ ...data, painPoint })].join("\n\n"),
       maxTokens: 2048,
     });
@@ -163,6 +172,7 @@ export const generateCarousel = createServerFn({ method: "POST" })
       fact: data.fact,
       painPoint,
       tone,
+      series,
       title: cleanText(parsed.title),
       caption: captions[0] ?? "",
       captions,
@@ -193,6 +203,7 @@ async function ensureCarouselsTable(): Promise<void> {
     )
   `;
   await sql()`ALTER TABLE saved_carousels ADD COLUMN IF NOT EXISTS pain_point TEXT`;
+  await sql()`ALTER TABLE saved_carousels ADD COLUMN IF NOT EXISTS series TEXT`;
 }
 
 /** Create the saved_carousels table if it does not exist. Idempotent. */
@@ -211,8 +222,8 @@ export const saveCarousel = createServerFn({ method: "POST" })
     try {
       await ensureCarouselsTable();
       const result = await sql()`
-        INSERT INTO saved_carousels (title, caption, call_to_action, hashtags, topic, tone, dnd_themed, fact, slides, pain_point)
-        VALUES (${data.title}, ${data.caption}, ${data.callToAction}, ${(data.hashtags || []).join(" ")}, ${data.topic}, ${data.tone}, ${false}, ${data.fact}, ${serializeDeck(data.deck)}, ${data.painPoint || ""})
+        INSERT INTO saved_carousels (title, caption, call_to_action, hashtags, topic, tone, dnd_themed, fact, slides, pain_point, series)
+        VALUES (${data.title}, ${data.caption}, ${data.callToAction}, ${(data.hashtags || []).join(" ")}, ${data.topic}, ${data.tone}, ${false}, ${data.fact}, ${serializeDeck(data.deck)}, ${data.painPoint || ""}, ${normalizeSeries(data.series)})
         RETURNING id
       `;
       return { ok: true, id: Number(result[0]?.id) };
@@ -237,6 +248,7 @@ export const getSavedCarousels = createServerFn()
       hashtags: (String(r.hashtags ?? "") || "").split(/\s+/).filter(Boolean),
       topic: String(r.topic ?? ""),
       tone: String(r.tone ?? ""),
+      series: normalizeSeries(r.series),
       fact: String(r.fact ?? ""),
       painPoint: String(r.pain_point ?? ""),
       slides: parseSavedDeck(r.slides, {

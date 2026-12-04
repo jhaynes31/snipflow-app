@@ -29,8 +29,8 @@ export type SocialCardFormat = "trap" | "stat";
 /**
  * A single share ready social card. Both formats share the same four
  * editable text fields; the renderer arranges them differently based on
- * `format`. `headline` is the myth (trap) or the bold stat (stat); `body`
- * is the truth (trap) or the supporting sentence (stat); `punchline` is a
+ * `format`. `headline` is the myth (trap, shown as Myth or Math) or the bold stat (stat); `body`
+ * is the math (trap) or the supporting sentence (stat); `punchline` is a
  * short closing kicker.
  */
 export interface SocialCard {
@@ -109,15 +109,15 @@ function buildSocialCardSystemPrompt(
 ): string {
   const formatGuidance =
     format === "trap"
-      ? `FORMAT (Trap or Treasure): Each card boldly presents a common financial myth or false belief and then busts it with the truth. Write:
-- headline: the MYTH, a common false belief people hold, stated as the trap. Tie it to the card's pain point so the viewer recognizes their own thinking. Make it bold and attention grabbing.
-- body: the TRUTH, the clear fact that busts the myth, drawn directly from the supporting fact. State it plainly and confidently, in words anyone can follow.
+      ? `FORMAT (Myth or Math): Each card states a common money belief the way people say it, then settles it with the numbers. Write:
+- headline: the MYTH, a common belief people hold, stated the way they say it. Tie it to the card's pain point so the viewer recognizes their own thinking. Make it bold and attention grabbing.
+- body: the MATH, the numbers or the plain fact that confirm or bust the belief, drawn directly from the supporting fact (no new figures). State it plainly and confidently, in words anyone can follow.
 - punchline: a short, satisfying closing line that lands the point, the way John would send you off.
-Keep the myth and the truth each short enough to fit a square social card.
+Keep the myth and the math each short enough to fit a square social card.
 
 LENGTH CAPS (strict, the card is a fixed square and MUST never overflow):
 - headline: at most 90 characters.
-- body (the truth/fact): at most 200 characters. This is the single most important cap, keep the truth under 200 characters.
+- body (the math): at most 200 characters. This is the single most important cap.
 - punchline: at most 60 characters.`
       : `FORMAT (Stat Card): Each card features ONE striking, verified financial statistic, big and bold. Every card comes with a "Statistic to feature" line; that line is the ONLY source of numbers. Write:
 - headline: that statistic as one bold line that LEADS with the number (for example "1 in 3 adults could not cover a $400 surprise" or "$100 a paycheck is $2,400 a year"). Keep every figure exactly as written in the statistic line. Never invent, round, convert, or add a number, a year, or a source that is not in that line.

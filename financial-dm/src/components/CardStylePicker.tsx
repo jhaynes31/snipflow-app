@@ -1,16 +1,16 @@
-import { THEME_BACKGROUNDS, THEME_BORDERS } from "~/lib/slideEditor";
+import { BACKGROUNDS, SLIDE_BORDERS } from "~/lib/slideEditor";
 
 /**
- * Backdrop and border frame for a batch of social cards. Used by the tool
- * and by the saved library, always placed directly above the cards it
- * changes so John sees the result as he clicks.
+ * Background color and border rule for a batch of social cards. Used by the
+ * card tool and by the saved library, always placed directly above the
+ * cards it changes so John sees the result as he clicks.
  */
 export default function CardStylePicker({
   themeBackground,
   themeBorder,
   onBackground,
   onBorder,
-  note = "Backdrop and border apply to every card below and show up in the PNG export.",
+  note = "Background and border apply to every card below and show up in the PNG export.",
   status,
 }: {
   themeBackground?: string;
@@ -21,37 +21,35 @@ export default function CardStylePicker({
   /** A short line such as "Saved" or "Saving..." shown beside the note. */
   status?: string;
 }) {
-  const chip = (on: boolean) =>
-    `px-3 py-1.5 rounded-lg text-xs font-display border ${on ? "bg-[#c08020] text-[#0d1520] border-[#c08020]" : "bg-[#204060]/30 border-[#406080]/30 text-[#a0a0a0] hover:border-[#c08020]/50"}`;
+  const chip = (on: boolean) => `px-3 py-1.5 rounded-lg text-xs border transition-all ${on ? "bg-[#c8a24b] text-[#0d1520] border-[#c8a24b]" : "bg-[#162235] border-[#24364f] text-[#9aa3b2] hover:border-[#c8a24b]/60"}`;
   return (
-    <div className="space-y-3 p-4 rounded-lg border border-[#406080]/30 bg-[#111a28]" data-card-style>
+    <div className="space-y-3 p-4 rounded-lg border border-[#24364f] bg-[#111a28]" data-card-style>
       <div>
-        <p className="text-[#c08020] font-bold font-display text-sm mb-2">🖼️ Card Backdrop</p>
+        <p className="text-[#c8a24b] font-bold text-sm mb-2">🎨 Background</p>
         <div className="flex flex-wrap gap-2 justify-center">
-          <button type="button" onClick={() => onBackground(undefined)} className={chip(!themeBackground)} aria-pressed={!themeBackground} data-card-backdrop="classic">
-            Classic
-          </button>
-          {THEME_BACKGROUNDS.map((b) => (
-            <button key={b.id} type="button" onClick={() => onBackground(b.id)} className={chip(themeBackground === b.id)} aria-pressed={themeBackground === b.id} data-card-backdrop={b.id}>
+          {BACKGROUNDS.map((b) => (
+            <button key={b.id} type="button" onClick={() => onBackground(b.id === "navy" ? undefined : b.id)} className={chip((themeBackground ?? "navy") === b.id)} aria-pressed={(themeBackground ?? "navy") === b.id} data-card-backdrop={b.id}>
+              <span className="inline-block w-3 h-3 rounded-full mr-1.5 align-middle border border-black/20" style={b.style} aria-hidden="true" />
               {b.label}
             </button>
           ))}
         </div>
       </div>
       <div>
-        <p className="text-[#c08020] font-bold font-display text-sm mb-2">🪞 Border Frame</p>
+        <p className="text-[#c8a24b] font-bold text-sm mb-2">▭ Border</p>
         <div className="flex flex-wrap gap-2 justify-center">
           <button type="button" onClick={() => onBorder(undefined)} className={chip(!themeBorder)} aria-pressed={!themeBorder} data-card-border="none">
             None
           </button>
-          {THEME_BORDERS.map((b) => (
+          {SLIDE_BORDERS.map((b) => (
             <button key={b.id} type="button" onClick={() => onBorder(b.id)} className={chip(themeBorder === b.id)} aria-pressed={themeBorder === b.id} data-card-border={b.id}>
+              <span className="inline-block w-3 h-3 rounded-full mr-1.5 align-middle border border-black/20" style={{ background: b.color }} aria-hidden="true" />
               {b.label}
             </button>
           ))}
         </div>
       </div>
-      <p className="text-center text-[#606080] text-xs font-display">
+      <p className="text-center text-[#6b7686] text-xs">
         {note}
         {status ? <span className="ml-2 text-[#7fd08a]" data-card-style-status>{status}</span> : null}
       </p>

@@ -1,13 +1,19 @@
 import type { CSSProperties } from "react";
+import { BRAND_HANDLE, BRAND_TAGLINE, PALETTE } from "./brand";
+import type { CtaPlacement } from "./cta";
 
 /**
- * Shared editable slide model for the Carousel Generator.
+ * Shared editable slide model for the carousel tool.
  *
  * Every slide is described by an ordered list of text elements, each with
  * its own horizontal alignment and vertical placement zone. A background id
- * picks the slide art. This same model is used to render the on-screen cards,
- * the PNG downloads (which capture the live DOM via html-to-image), and the
- * saved representation in the database.
+ * picks a flat brand color and a border id picks a simple solid rule. This
+ * same model renders the on screen cards, the 1080 by 1080 PNG export, and
+ * the saved representation in the database.
+ *
+ * Brand rules: navy, gold, and green only. Never pink, lavender, light
+ * blue, yellow, or orange. The name mark is drawn by the card itself on
+ * every slide, so no slide needs a brand text element.
  */
 
 export type SlideKind = "cover" | "content" | "closing";
@@ -21,43 +27,20 @@ export interface SlideElement {
   text: string;
   align: HAlign;
   vpos: VPos;
-  /**
-   * Optional drag repositioning, stored as a percentage of the slide's
-   * width (offsetX) and height (offsetY). These are the horizontal and
-   * vertical translation applied on top of the element's default flex
-   * layout spot (design A: offset on top of a good default). Absent or 0
-   * means the element stays in its default anchored layout, so unedited
-   * decks keep the balanced centered composition. Values may be negative
-   * to move up or left and are clamped to keep text on the card.
-   */
+  /** Optional drag offset as a percentage of the slide's width and height. */
   offsetX?: number;
   offsetY?: number;
-  /**
-   * Optional text color chosen by the owner (a hex value). When absent the
-   * element uses the automatic palette for its background, which is what
-   * every generated deck starts with.
-   */
+  /** Optional text color chosen by the owner (a hex value); otherwise the palette decides. */
   color?: string;
 }
 
 export interface EditableSlide {
   kind: SlideKind;
   background: string;
-  /** Data URL of a user-uploaded custom background image (used alongside a "custom-" background id). */
+  /** Data URL of an uploaded picture (used alongside a "custom-" background id). */
   backgroundImage?: string;
-  /**
-   * Optional D&D theme texture id (one of THEME_BACKGROUNDS). When set it
-   * overrides the flat gradient and any custom background image, rendering
-   * the matching full-bleed texture from /themes/backgrounds. Undefined means
-   * no theme, so the slide uses its regular flat/custom background.
-   */
-  themeBackground?: string;
-  /**
-   * Optional D&D decorative border frame id (one of THEME_BORDERS). When set
-   * the matching transparent frame from /themes/borders is rendered as an
-   * overlay hugging the slide edges. Undefined means no border.
-   */
-  themeBorder?: string;
+  /** A solid color rule inset from the edge, or none. */
+  border?: SlideBorderId;
   elements: SlideElement[];
 }
 
@@ -68,103 +51,38 @@ export interface BackgroundOption {
   style: CSSProperties;
 }
 
-// ── Background art ──────────────────────────────────────────────────
+// ── Backgrounds: flat brand colors ──────────────────────────────────
 
 export const BACKGROUNDS: BackgroundOption[] = [
-  {
-    id: "steel-gold",
-    label: "Steel & Gold",
-    light: false,
-    style: { background: "linear-gradient(135deg, #1a2740 0%, #0d1520 100%)" },
-  },
-  {
-    id: "gold-glow",
-    label: "Gold Glow",
-    light: false,
-    style: {
-      background:
-        "radial-gradient(circle at 50% 32%, rgba(192,128,32,0.5) 0%, #1a2740 58%, #0d1520 100%)",
-    },
-  },
-  {
-    id: "dark-slate",
-    label: "Dark Slate",
-    light: false,
-    style: { background: "linear-gradient(160deg, #232f42 0%, #101624 100%)" },
-  },
-  {
-    id: "deep-blue",
-    label: "Deep Blue",
-    light: false,
-    style: { background: "linear-gradient(150deg, #0d1b3a 0%, #050914 100%)" },
-  },
-  {
-    id: "gold-fade",
-    label: "Hearth Glow",
-    light: false,
-    style: {
-      background:
-        "linear-gradient(180deg, #1a2740 0%, #3a2f17 52%, #0d1520 100%)",
-    },
-  },
-  {
-    id: "parchment",
-    label: "Parchment",
-    light: true,
-    style: {
-      background: "linear-gradient(180deg, #f6eed9 0%, #e7dab9 100%)",
-    },
-  },
-  {
-    id: "brass-vein",
-    label: "Brass Vein",
-    light: false,
-    style: {
-      background:
-        "linear-gradient(135deg, #4a3a1d 0%, #2b2418 45%, #14100a 100%)",
-    },
-  },
-  {
-    id: "titanium",
-    label: "Titanium",
-    light: false,
-    style: {
-      background: "linear-gradient(150deg, #3c4652 0%, #1c232c 100%)",
-    },
-  },
-  {
-    id: "emerald-vale",
-    label: "Emerald Vale",
-    light: false,
-    style: {
-      background: "linear-gradient(150deg, #0f3d2e 0%, #062019 100%)",
-    },
-  },
-  {
-    id: "wine-cellar",
-    label: "Wine Cellar",
-    light: false,
-    style: {
-      background: "linear-gradient(145deg, #4a1520 0%, #1e0a10 100%)",
-    },
-  },
-  {
-    id: "obsidian-grotto",
-    label: "Obsidian Grotto",
-    light: false,
-    style: {
-      background: "linear-gradient(160deg, #20242b 0%, #06070a 100%)",
-    },
-  },
-  {
-    id: "marble-hall",
-    label: "Marble Hall",
-    light: true,
-    style: {
-      background: "linear-gradient(180deg, #f1ece2 0%, #d8cfc0 100%)",
-    },
-  },
+  { id: "navy", label: "Navy", light: false, style: { background: PALETTE.navy } },
+  { id: "navy-deep", label: "Deep navy", light: false, style: { background: PALETTE.navyDeep } },
+  { id: "navy-panel", label: "Slate navy", light: false, style: { background: PALETTE.navyPanel } },
+  { id: "navy-fade", label: "Navy fade", light: false, style: { background: `linear-gradient(170deg, ${PALETTE.navyPanel} 0%, ${PALETTE.navy} 60%, ${PALETTE.navyDeep} 100%)` } },
+  { id: "green", label: "Green", light: false, style: { background: PALETTE.greenDeep } },
+  { id: "green-fade", label: "Green fade", light: false, style: { background: `linear-gradient(170deg, ${PALETTE.green} 0%, ${PALETTE.greenDeep} 70%)` } },
+  { id: "gold", label: "Gold", light: true, style: { background: PALETTE.gold } },
+  { id: "cream", label: "Cream", light: true, style: { background: PALETTE.cream } },
 ];
+
+export const DEFAULT_BACKGROUND = "navy";
+/** New decks start with the thin gold rule; John can switch or remove it per slide. */
+export const DEFAULT_BORDER: SlideBorderId = "gold";
+
+/** Older saved decks point at the retired names; each maps to the nearest brand color. */
+const LEGACY_BACKGROUNDS: Record<string, string> = {
+  "steel-gold": "navy-fade",
+  "gold-glow": "navy-fade",
+  "dark-slate": "navy-panel",
+  "deep-blue": "navy-deep",
+  "gold-fade": "navy-fade",
+  parchment: "cream",
+  "brass-vein": "navy-deep",
+  titanium: "navy-panel",
+  "emerald-vale": "green",
+  "wine-cellar": "navy-deep",
+  "obsidian-grotto": "navy-deep",
+  "marble-hall": "cream",
+};
 
 /** Prefix for user-uploaded custom background ids. */
 export const CUSTOM_BG_PREFIX = "custom-";
@@ -180,193 +98,76 @@ export interface CustomBackground {
   image: string; // data URL
 }
 
-/**
- * Collect distinct custom backgrounds referenced by a deck, so the picker can
- * offer them as reusable options in the same grid as the built-ins.
- */
-export function collectCustomBackgrounds(
-  deck: EditableSlide[],
-): CustomBackground[] {
+/** Collect distinct custom backgrounds referenced by a deck, so the picker can offer them again. */
+export function collectCustomBackgrounds(deck: EditableSlide[]): CustomBackground[] {
   const map = new Map<string, string>();
   (deck || []).forEach((s) => {
-    if (isCustomBackground(s.background) && s.backgroundImage) {
-      map.set(s.background, s.backgroundImage);
-    }
+    if (isCustomBackground(s.background) && s.backgroundImage) map.set(s.background, s.backgroundImage);
   });
-  return Array.from(map.entries()).map(([id, image]) => ({
-    id,
-    label: "Your image",
-    image,
-  }));
+  return Array.from(map.entries()).map(([id, image]) => ({ id, label: "Your image", image }));
 }
 
 export function backgroundStyle(id?: string): CSSProperties {
-  return (
-    BACKGROUNDS.find((b) => b.id === id) ?? BACKGROUNDS[0]
-  ).style;
+  return (BACKGROUNDS.find((b) => b.id === id) ?? BACKGROUNDS[0]).style;
 }
 
 export function isLightBackground(id?: string): boolean {
-  // Unknown/custom backgrounds default to dark so light text stays legible.
+  // Unknown or custom backgrounds default to dark so light text stays legible.
   if (!id || isCustomBackground(id)) return false;
   return BACKGROUNDS.find((b) => b.id === id)?.light ?? false;
 }
 
-/**
- * Resolve the CSS for a slide background. Custom backgrounds render the
- * uploaded image (cover), built-ins render their gradient/color style.
- */
-export function backgroundStyleFor(
-  background: string,
-  image?: string,
-): CSSProperties {
+/** Resolve the CSS for a slide background: an uploaded picture (cover) or a flat brand color. */
+export function backgroundStyleFor(background: string, image?: string): CSSProperties {
   if (isCustomBackground(background) && image) {
-    return {
-      backgroundImage: `url(${image})`,
-      backgroundSize: "cover",
-      backgroundPosition: "center",
-      backgroundRepeat: "no-repeat",
-      backgroundColor: "#0d1520",
-    };
+    return { backgroundImage: `url(${image})`, backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat", backgroundColor: PALETTE.navy };
   }
   return backgroundStyle(background);
 }
 
-// ── D&D visual themes ──────────────────────────────────────────────
-// Texture backgrounds and picture frame borders were retired with the
-// rebrand. The types and lookups stay so saved slides keep reading.
-
-export interface ThemeBackgroundOption {
-  id: string;
-  label: string;
-  /** Static asset served from /public/themes/backgrounds. */
-  image: string;
-  /** True when the texture is bright enough that dark text reads best. */
-  light: boolean;
-  /**
-   * Bright in places but dark at the edges (Golden Sky). Slides keep their
-   * light palette; the social card, whose text is smaller, stays on cream
-   * text with a dark shadow instead.
-   */
-  midtone?: boolean;
-}
-
-/** Retired with the rebrand: slides use flat brand colors. Kept empty so saved slides that point at an old id fall back to their flat background. */
-export const THEME_BACKGROUNDS: ThemeBackgroundOption[] = [];
-
-export interface ThemeBorderOption {
-  id: string;
-  label: string;
-  /** Static asset served from /public/themes/borders. */
-  image: string;
-}
-
-/** Retired with the rebrand: borders are simple solid color rules drawn by the slide itself. */
-export const THEME_BORDERS: ThemeBorderOption[] = [];
-
-export function isThemeBackground(id?: string): boolean {
-  return !!id && THEME_BACKGROUNDS.some((t) => t.id === id);
-}
-
-export function isThemeBorder(id?: string): boolean {
-  return !!id && THEME_BORDERS.some((t) => t.id === id);
-}
-
-/** Resolve the static image for a theme background id. */
-export function themeBackgroundImage(id?: string): string | undefined {
-  return THEME_BACKGROUNDS.find((t) => t.id === id)?.image;
-}
-
-/** Resolve the static image for a theme border id. */
-export function themeBorderImage(id?: string): string | undefined {
-  return THEME_BORDERS.find((t) => t.id === id)?.image;
-}
-
-/**
- * Tailwind content-padding class per theme border, tuned so the slide's inner
- * text clears the opaque border ornament. The chains frame has a long inward
- * tail (clear only past ~12% of the slide edge), so it needs more headroom;
- * the compact frames (vines, pillars, gold, moss) are clear at 7.5%. Returns
- * undefined when there is no theme border, so the caller falls back to its
- * default slide padding.
- */
-// Thicker frames push the text further in so nothing sits under the frame.
-const BORDER_PADDING: Record<string, string> = {
-  chains: "p-[13%]",
-  flame: "p-[11%]",
-  frost: "p-[11%]",
-  "weathered-stone": "p-[10.5%]",
-  "rune-stone": "p-[10.5%]",
-  "wrought-iron": "p-[9%]",
-  "aged-gold": "p-[9%]",
-  "oak-wood": "p-[9%]",
-};
-
-export function borderContentPaddingClass(id?: string): string | undefined {
-  if (!id || !isThemeBorder(id)) return undefined;
-  // The painted "-frame" set is about 11% thick on every side.
-  if (id.endsWith("-frame")) return "p-[13.5%]";
-  return BORDER_PADDING[id] ?? "p-[7.5%]";
-}
-
-/** CSS for a themed slide background (full-bleed texture, cover). */
-export function themeBackgroundStyle(id: string): CSSProperties {
-  return {
-    backgroundImage: `url(${themeBackgroundImage(id)})`,
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-    backgroundRepeat: "no-repeat",
-    backgroundColor: "#0d1520",
-  };
-}
-
-/** Resolve the effective CSS background for a slide, honoring themes first. */
 export function slideBackgroundStyle(slide: EditableSlide): CSSProperties {
-  if (isThemeBackground(slide.themeBackground)) {
-    return themeBackgroundStyle(slide.themeBackground as string);
-  }
   return backgroundStyleFor(slide.background, slide.backgroundImage);
 }
 
-/** True when a theme background is bright enough that dark text reads best. */
-export function isLightThemeBackground(id?: string): boolean {
-  return THEME_BACKGROUNDS.find((t) => t.id === id)?.light ?? false;
+// ── Borders: simple solid rules ─────────────────────────────────────
+
+export const SLIDE_BORDERS = [
+  { id: "gold", label: "Gold", color: PALETTE.gold },
+  { id: "green", label: "Green", color: PALETTE.green },
+  { id: "cream", label: "Cream", color: PALETTE.cream },
+  { id: "navy", label: "Navy", color: PALETTE.navy },
+] as const;
+export type SlideBorderId = (typeof SLIDE_BORDERS)[number]["id"];
+
+export function isSlideBorder(v: unknown): v is SlideBorderId {
+  return SLIDE_BORDERS.some((b) => b.id === v);
 }
 
-/** Pale all over (parchment, paper): the only case small text goes dark. */
-export function isPaleThemeBackground(id?: string): boolean {
-  const t = THEME_BACKGROUNDS.find((t) => t.id === id);
-  return Boolean(t?.light && !t.midtone);
+export function borderColor(id?: string): string | undefined {
+  return SLIDE_BORDERS.find((b) => b.id === id)?.color;
 }
 
-// ── Default text colors, chosen per background so text stays legible ─
+// ── Text colors ─────────────────────────────────────────────────────
 
 const DARK_PALETTE: Record<ElementRole, string> = {
-  brand: "#c08020",
-  tag: "#c08020",
-  heading: "#eef2f7",
-  body: "#aeb8c7",
-  custom: "#eef2f7",
+  brand: PALETTE.gold,
+  tag: PALETTE.gold,
+  heading: PALETTE.cream,
+  body: PALETTE.text,
+  custom: PALETTE.cream,
 };
 
 const LIGHT_PALETTE: Record<ElementRole, string> = {
-  brand: "#8a5a10",
-  tag: "#8a5a10",
-  heading: "#1d2733",
-  body: "#46525f",
-  custom: "#1d2733",
+  brand: PALETTE.navy,
+  tag: PALETTE.greenDeep,
+  heading: PALETTE.navy,
+  body: PALETTE.ink,
+  custom: PALETTE.navy,
 };
 
-export function elementColor(
-  el: SlideElement,
-  backgroundId?: string,
-  themeBackgroundId?: string,
-): string {
+export function elementColor(el: SlideElement, backgroundId?: string): string {
   if (el.color && isHexColor(el.color)) return el.color;
-  const light = isThemeBackground(themeBackgroundId)
-    ? isLightThemeBackground(themeBackgroundId)
-    : isLightBackground(backgroundId);
-  const palette = light ? LIGHT_PALETTE : DARK_PALETTE;
+  const palette = isLightBackground(backgroundId) ? LIGHT_PALETTE : DARK_PALETTE;
   return palette[el.role] ?? palette.heading;
 }
 
@@ -374,60 +175,46 @@ export function isHexColor(v: unknown): v is string {
   return typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v);
 }
 
-/** Quick picks for text color. "Auto" (undefined) restores the palette. */
+/** Quick picks for text color, all inside the brand palette. "Auto" (undefined) restores the palette. */
 export const TEXT_COLOR_PRESETS: Array<{ id: string; label: string; value?: string }> = [
   { id: "auto", label: "Auto" },
   { id: "white", label: "White", value: "#ffffff" },
-  { id: "cream", label: "Cream", value: "#f5e6c8" },
-  { id: "gold", label: "Gold", value: "#e0b45a" },
-  { id: "sky", label: "Sky", value: "#bfe3ff" },
-  { id: "mint", label: "Mint", value: "#9fe3b0" },
-  { id: "navy", label: "Navy", value: "#0d1520" },
-  { id: "brown", label: "Brown", value: "#3a2c1a" },
+  { id: "cream", label: "Cream", value: PALETTE.cream },
+  { id: "gold", label: "Gold", value: PALETTE.gold },
+  { id: "green", label: "Green", value: "#7fd08a" },
+  { id: "navy", label: "Navy", value: PALETTE.navy },
   { id: "black", label: "Black", value: "#000000" },
 ];
 
 /**
- * Text sizes are container-query units (cqw: 1% of the slide's width), so a
- * phone-sized preview, the desktop preview, and the PNG export all show the
- * same proportions. The values match the old desktop sizes on an 856px card
- * (heading 36px, body 30px, custom 24px, brand 14px, tag 12px).
+ * Text sizes are container query units (cqw: 1% of the slide's width), so
+ * the phone preview, the desktop preview, and the 1080 export all show the
+ * same proportions. Headings in Playfair Display, body text in Lora.
  */
 export function roleClassName(role: ElementRole): string {
   switch (role) {
     case "brand":
-      // Single line, never wraps: a wrapped brand line used to lose "DM" to
-      // a hidden second line in exports.
-      return "uppercase tracking-widest text-[1.65cqw] font-display whitespace-nowrap overflow-hidden";
+      return "uppercase tracking-widest text-[1.65cqw] font-body whitespace-nowrap overflow-hidden";
     case "tag":
-      return "uppercase tracking-widest text-[1.4cqw] font-display whitespace-nowrap overflow-hidden";
+      return "uppercase tracking-widest text-[2.2cqw] font-body whitespace-nowrap overflow-hidden";
     case "heading":
-      return "font-display font-bold text-[4.2cqw] leading-snug break-words line-clamp-4 overflow-hidden";
+      return "font-display font-bold text-[6.2cqw] leading-snug break-words line-clamp-4 overflow-hidden";
     case "body":
-      return "font-display text-[3.5cqw] leading-[1.6] break-words line-clamp-[14] overflow-hidden";
+      return "font-body text-[4cqw] leading-[1.5] break-words line-clamp-[10] overflow-hidden";
     case "custom":
-      return "font-display font-semibold text-[2.8cqw] leading-snug break-words line-clamp-[10] overflow-hidden";
+      return "font-body font-semibold text-[3.4cqw] leading-snug break-words line-clamp-[8] overflow-hidden";
   }
 }
-
-import type { CtaPlacement } from "./cta";
 
 // ── Building / parsing decks ────────────────────────────────────────
 
 let uidCounter = 0;
 export function uid(): string {
   uidCounter += 1;
-  return `el${Date.now().toString(36)}${uidCounter.toString(36)}${Math.random()
-    .toString(36)
-    .slice(2, 6)}`;
+  return `el${Date.now().toString(36)}${uidCounter.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
-export function makeElement(
-  role: ElementRole,
-  text: string,
-  align: HAlign = "center",
-  vpos: VPos = "middle",
-): SlideElement {
+export function makeElement(role: ElementRole, text: string, align: HAlign = "center", vpos: VPos = "middle"): SlideElement {
   return { id: uid(), role, text, align, vpos };
 }
 
@@ -436,106 +223,83 @@ interface ContentSource {
   fact: string;
   slides?: Array<{ heading: string; body: string }>;
   callToAction: string;
-  /** Heading for the call to action slide; the classic line when missing. */
+  /** Heading for the final slide; "Follow for more" when missing. */
   ctaHeading?: string;
 }
 
-/** What goes on a call to action slide. */
+/** What goes on the final slide beside the handle. */
 export interface CtaSlideText {
   heading: string;
   body: string;
 }
 
-const CLASSIC_CTA_HEADING = "Ready to level up?";
+export const FOLLOW_HEADING = "Follow for more";
 
-/** Build one call to action slide, borrowing the look (background, scene, frame) of a neighbour. */
+/** The final slide: Follow for more, the handle, and the chosen call to action line when there is one. It borrows the look of a neighbour. */
 function makeCtaSlide(cta: CtaSlideText, like?: EditableSlide): EditableSlide {
-  return {
-    kind: "closing",
-    background: like?.background ?? "steel-gold",
-    backgroundImage: like?.backgroundImage,
-    themeBackground: like?.themeBackground,
-    themeBorder: like?.themeBorder,
-    elements: [
-      makeElement("brand", "The Financial DM", "center", "top"),
-      makeElement("heading", cta.heading || CLASSIC_CTA_HEADING, "center", "middle"),
-      makeElement("body", cta.body, "center", "middle"),
-    ],
-  };
+  const elements: SlideElement[] = [
+    makeElement("heading", cta.heading || FOLLOW_HEADING, "center", "middle"),
+    makeElement("tag", BRAND_HANDLE, "center", "middle"),
+  ];
+  if (cta.body) elements.push(makeElement("body", cta.body, "center", "middle"));
+  else elements.push(makeElement("body", `A new money idea broken down every day. ${BRAND_TAGLINE}.`, "center", "middle"));
+  return { kind: "closing", background: like?.background ?? DEFAULT_BACKGROUND, backgroundImage: like?.backgroundImage, border: like?.border, elements };
 }
 
-/** Positions of the call to action slides in a deck. */
+/** Positions of the closing slides in a deck. */
 export function ctaSlideIndexes(deck: EditableSlide[]): number[] {
   return deck.map((s, i) => (s.kind === "closing" ? i : -1)).filter((i) => i >= 0);
 }
 
 /**
- * Put the call to action slide where John wants it: halfway through the
- * content, at the end, both, or nowhere. Existing call to action slides are
- * replaced; the cover and content slides, with all their edits, stay put.
+ * Put the closing slide where it is wanted: at the end (the usual), halfway
+ * through, both, or nowhere. Existing closing slides are replaced; the cover
+ * and content slides, with all their edits, stay put.
  */
 export function applyCtaSlides(deck: EditableSlide[], placement: CtaPlacement, cta: CtaSlideText): EditableSlide[] {
   const kept = deck.filter((s) => s.kind !== "closing");
-  if (placement === "none" || !cta.body) return kept;
+  if (placement === "none") return kept;
   const contentIdx = kept.map((s, i) => (s.kind === "content" ? i : -1)).filter((i) => i >= 0);
   const out = [...kept];
   if (placement === "end" || placement === "both") out.push(makeCtaSlide(cta, kept[kept.length - 1]));
   if (placement === "middle" || placement === "both") {
-    // After the first half of the content (the cover does not count).
     const half = Math.ceil(contentIdx.length / 2);
     const at = contentIdx.length ? contentIdx[half - 1] + 1 : kept.length;
-    // With one content slide or none, "middle" is the end; do not double up.
     if (!(placement === "both" && at === kept.length)) out.splice(at, 0, makeCtaSlide(cta, kept[at - 1]));
   }
   return out;
 }
 
 /**
- * Build the full editable deck (cover + content + call to action) from a
- * generated carousel. This is the canonical, editable representation used
- * for rendering and saving. The call to action slide sits at the end unless
- * a placement says otherwise.
+ * Build the full editable deck (cover, content, final Follow for more slide)
+ * from a generated carousel. This is the canonical, editable representation
+ * used for rendering and saving.
  */
 export function buildEditableDeck(src: ContentSource, placement: CtaPlacement = "end"): EditableSlide[] {
+  const total = (src.slides || []).length;
   const deck: EditableSlide[] = [
     {
       kind: "cover",
-      background: "steel-gold",
-      elements: [
-        makeElement("brand", "The Financial DM", "center", "top"),
-        makeElement("heading", src.title, "center", "middle"),
-        makeElement("body", `${src.fact}`, "center", "middle"),
-      ],
+      background: DEFAULT_BACKGROUND,
+      border: DEFAULT_BORDER,
+      elements: [makeElement("tag", BRAND_TAGLINE, "center", "top"), makeElement("heading", src.title, "center", "middle"), makeElement("body", `${src.fact}`, "center", "middle")],
     },
   ];
-
   (src.slides || []).forEach((s, i) => {
-    // Keep the tag and heading up high, and let the body own the tall middle
-    // band so it flows DOWN the slide and fills the vertical space.
-    const elements: SlideElement[] = [
-      makeElement("tag", `Slide ${i + 1}`, "center", "top"),
-      makeElement("heading", s.heading, "center", "top"),
-    ];
+    const elements: SlideElement[] = [makeElement("tag", `${i + 1} of ${total}`, "center", "top"), makeElement("heading", s.heading, "center", "top")];
     if (s.body) elements.push(makeElement("body", s.body, "center", "middle"));
-    elements.push(makeElement("brand", "The Financial DM", "center", "bottom"));
-    deck.push({ kind: "content", background: "steel-gold", elements });
+    deck.push({ kind: "content", background: DEFAULT_BACKGROUND, border: DEFAULT_BORDER, elements });
   });
-
   return applyCtaSlides(deck, placement, { heading: src.ctaHeading ?? "", body: src.callToAction });
 }
 
 /**
- * Parse the slides TEXT column back into an editable deck.
- *
- * Two formats are supported for backward compatibility:
- *  1. New: an array of EditableSlide objects (each has `elements`).
- *  2. Legacy: an array of { heading, body } content slides only, from which
- *     a full deck (cover + content + closing) is rebuilt on the fly.
+ * Parse the slides TEXT column back into an editable deck. Three shapes are
+ * read: the current one (slides with elements and a border), the old themed
+ * one (texture and frame ids, dropped), and the oldest (plain heading and
+ * body pairs, rebuilt into a full deck).
  */
-export function parseSavedDeck(
-  raw: unknown,
-  src: ContentSource,
-): EditableSlide[] {
+export function parseSavedDeck(raw: unknown, src: ContentSource): EditableSlide[] {
   if (!raw) return buildEditableDeck(src);
   let arr: unknown;
   try {
@@ -544,81 +308,47 @@ export function parseSavedDeck(
     return buildEditableDeck(src);
   }
   if (!Array.isArray(arr) || arr.length === 0) return buildEditableDeck(src);
-
   const first = arr[0] as Record<string, unknown> | undefined;
   if (first && Array.isArray(first.elements)) {
-    // New format: already an editable deck. Normalize defensively.
-    return (arr as EditableSlide[])
-      .map(normalizeSlide)
-      .filter((s): s is EditableSlide => Boolean(s && s.elements.length > 0));
+    return (arr as EditableSlide[]).map(normalizeSlide).filter((s): s is EditableSlide => Boolean(s && s.elements.length > 0));
   }
-
-  // Legacy format: plain content slides.
-  const content = (arr as Array<Record<string, unknown>>)
-    .map((s) => ({
-      heading: String(s?.heading ?? ""),
-      body: String(s?.body ?? ""),
-    }))
-    .filter((s) => s.heading || s.body);
+  const content = (arr as Array<Record<string, unknown>>).map((s) => ({ heading: String(s?.heading ?? ""), body: String(s?.body ?? "") })).filter((s) => s.heading || s.body);
   return buildEditableDeck({ ...src, slides: content });
 }
 
 function normalizeBackground(id: unknown): string {
   const s = String(id ?? "");
   if (BACKGROUNDS.some((b) => b.id === s)) return s;
+  if (LEGACY_BACKGROUNDS[s]) return LEGACY_BACKGROUNDS[s];
   if (isCustomBackground(s)) return s;
-  return "steel-gold";
+  return DEFAULT_BACKGROUND;
 }
 
-function normalizeSlide(s: EditableSlide): EditableSlide | null {
+function normalizeSlide(s: EditableSlide & { themeBorder?: string }): EditableSlide | null {
   if (!s || !Array.isArray(s.elements)) return null;
-  const kind: SlideKind =
-    s.kind === "content" || s.kind === "closing" ? s.kind : "cover";
+  const kind: SlideKind = s.kind === "content" || s.kind === "closing" ? s.kind : "cover";
   const elements = s.elements
     .map((e): SlideElement | null =>
       e && typeof e.text === "string"
         ? {
             id: e.id || uid(),
-            role: (["brand", "tag", "heading", "body", "custom"].includes(
-              e.role,
-            )
-              ? e.role
-              : "custom") as ElementRole,
+            role: (["brand", "tag", "heading", "body", "custom"].includes(e.role) ? e.role : "custom") as ElementRole,
             text: e.text,
-            align: (["left", "center", "right"].includes(e.align)
-              ? e.align
-              : "center") as HAlign,
-            vpos: (["top", "middle", "bottom"].includes(e.vpos)
-              ? e.vpos
-              : "middle") as VPos,
-            offsetX:
-              typeof e.offsetX === "number" && Number.isFinite(e.offsetX)
-                ? e.offsetX
-                : undefined,
-            offsetY:
-              typeof e.offsetY === "number" && Number.isFinite(e.offsetY)
-                ? e.offsetY
-                : undefined,
+            align: (["left", "center", "right"].includes(e.align) ? e.align : "center") as HAlign,
+            vpos: (["top", "middle", "bottom"].includes(e.vpos) ? e.vpos : "middle") as VPos,
+            offsetX: typeof e.offsetX === "number" && Number.isFinite(e.offsetX) ? e.offsetX : undefined,
+            offsetY: typeof e.offsetY === "number" && Number.isFinite(e.offsetY) ? e.offsetY : undefined,
             color: isHexColor(e.color) ? e.color : undefined,
           }
         : null,
     )
-    .filter((e): e is SlideElement => e !== null);
+    // The card draws the name mark itself now; old brand text elements are dropped.
+    .filter((e): e is SlideElement => e !== null && e.role !== "brand");
   return {
     kind,
     background: normalizeBackground(s.background),
-    backgroundImage:
-      typeof s.backgroundImage === "string" && s.backgroundImage
-        ? s.backgroundImage
-        : undefined,
-    themeBackground:
-      typeof s.themeBackground === "string" && isThemeBackground(s.themeBackground)
-        ? s.themeBackground
-        : undefined,
-    themeBorder:
-      typeof s.themeBorder === "string" && isThemeBorder(s.themeBorder)
-        ? s.themeBorder
-        : undefined,
+    backgroundImage: typeof s.backgroundImage === "string" && s.backgroundImage ? s.backgroundImage : undefined,
+    border: isSlideBorder(s.border) ? s.border : undefined,
     elements,
   };
 }
@@ -628,10 +358,8 @@ export function serializeDeck(deck: EditableSlide[]): string {
   return JSON.stringify(deck || []);
 }
 
-/** Extract plain heading/body pairs (used for the plain text export). */
-export function deckSummaries(
-  deck: EditableSlide[],
-): Array<{ heading: string; body: string }> {
+/** Extract plain heading and body pairs (used for the plain text export). */
+export function deckSummaries(deck: EditableSlide[]): Array<{ heading: string; body: string }> {
   return (deck || []).map((s) => ({
     heading: s.elements.find((e) => e.role === "heading")?.text ?? "",
     body: s.elements.find((e) => e.role === "body")?.text ?? "",
@@ -640,41 +368,9 @@ export function deckSummaries(
 
 // ── Export shape ────────────────────────────────────────────────────
 
-/** The shape a slide is previewed and exported at. Text sizes are in cqw, so a taller shape only adds room above and below. */
-export type SlideAspect = "1:1" | "4:5" | "9:16";
-
-export const SLIDE_ASPECTS: Array<{ id: SlideAspect; label: string; ratio: string; note: string; width: number; height: number }> = [
-  { id: "9:16", label: "Full screen", ratio: "9 / 16", note: "TikTok photo posts, Reels, and Stories. Fills the phone with no bars.", width: 1080, height: 1920 },
-  { id: "4:5", label: "Portrait", ratio: "4 / 5", note: "Instagram and Facebook feed. Tallest shape the feed shows whole.", width: 1080, height: 1350 },
-  { id: "1:1", label: "Square", ratio: "1 / 1", note: "The classic. Shows with bars above and below on TikTok.", width: 1080, height: 1080 },
-];
-
-export const DEFAULT_SLIDE_ASPECT: SlideAspect = "9:16";
-const ASPECT_KEY = "carousel:shape";
-
-export function isSlideAspect(v: unknown): v is SlideAspect {
-  return v === "1:1" || v === "4:5" || v === "9:16";
+/** Every slide is a 1080 by 1080 square. The type stays so older callers still compile. */
+export type SlideAspect = "1:1";
+export const DEFAULT_SLIDE_ASPECT: SlideAspect = "1:1";
+export function aspectRatioCss(_v?: SlideAspect): string {
+  return "1 / 1";
 }
-
-/** John's last choice, kept in this browser. */
-export function readSlideAspect(): SlideAspect {
-  try {
-    const v = localStorage.getItem(ASPECT_KEY);
-    return isSlideAspect(v) ? v : DEFAULT_SLIDE_ASPECT;
-  } catch {
-    return DEFAULT_SLIDE_ASPECT;
-  }
-}
-
-export function writeSlideAspect(v: SlideAspect): void {
-  try {
-    localStorage.setItem(ASPECT_KEY, v);
-  } catch {
-    /* ignore */
-  }
-}
-
-export function aspectRatioCss(v: SlideAspect): string {
-  return SLIDE_ASPECTS.find((a) => a.id === v)?.ratio ?? "1 / 1";
-}
-

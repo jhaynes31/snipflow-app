@@ -44,6 +44,9 @@ describe("carousel call to action slides", () => {
     expect(kinds(deck)).toBe("cover,content,content,content,content,closing");
     expect(deck[5].elements.map((e) => e.text)).toContain("Book a free call with John.");
     expect(deck[5].elements.map((e) => e.text)).toContain("Want a straight answer?");
+    expect(deck[5].elements.map((e) => e.text)).toContain("@johnhaynesmoney");
+    // The card draws the name mark itself; no slide carries a brand text element.
+    expect(deck.every((s) => s.elements.every((e) => e.role !== "brand"))).toBe(true);
     expect(ctaSlideIndexes(deck)).toEqual([5]);
   });
   test("placement puts the slide in the middle, at the end, both, or nowhere, keeping the content", () => {
@@ -59,20 +62,23 @@ describe("carousel call to action slides", () => {
     const end = applyCtaSlides(none, "end", { heading: "", body: "Send John a message." });
     expect(kinds(end)).toBe("cover,content,content,content,content,closing");
     expect(end[5].elements.map((e) => e.text)).toContain("Send John a message.");
-    expect(end[5].elements.map((e) => e.text)).toContain("Ready to level up?");
+    // No heading given: the closing slide falls back to the Follow for more line.
+    expect(end[5].elements.map((e) => e.text)).toContain("Follow for more");
   });
   test("the middle slide lands after the first half of the content and content numbering is untouched", () => {
     const deck = applyCtaSlides(buildEditableDeck({ ...src, slides: src.slides.slice(0, 3) }), "middle", cta);
     expect(kinds(deck)).toBe("cover,content,content,closing,content");
-    expect(deck.filter((s) => s.kind === "content").map((s) => s.elements[0].text)).toEqual(["Slide 1", "Slide 2", "Slide 3"]);
+    // Each content slide leads with its "i of n" tag, then the heading.
+    expect(deck.filter((s) => s.kind === "content").map((s) => s.elements[0].text)).toEqual(["1 of 3", "2 of 3", "3 of 3"]);
+    expect(deck.filter((s) => s.kind === "content").map((s) => s.elements[1].text)).toEqual(["One", "Two", "Three"]);
     expect(applyCtaSlides(buildEditableDeck({ ...src, slides: [] }), "both", cta).map((s) => s.kind)).toEqual(["cover", "closing"]);
   });
   test("a new call to action slide borrows the look of the slide before it", () => {
-    const base = buildEditableDeck(src).map((s) => ({ ...s, background: "night", themeBorder: "gold" }));
+    const base = buildEditableDeck(src).map((s) => ({ ...s, background: "green", border: "gold" as const }));
     const deck = applyCtaSlides(base, "both", cta);
     for (const i of ctaSlideIndexes(deck)) {
-      expect(deck[i].background).toBe("night");
-      expect(deck[i].themeBorder).toBe("gold");
+      expect(deck[i].background).toBe("green");
+      expect(deck[i].border).toBe("gold");
     }
   });
 });

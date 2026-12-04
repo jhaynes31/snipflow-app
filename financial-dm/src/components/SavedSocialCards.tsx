@@ -11,6 +11,8 @@ import { downloadCardPng, downloadAllCardsZip } from "~/lib/socialCardUtils";
 import SocialCardPreview from "./SocialCardPreview";
 import CardStylePicker from "./CardStylePicker";
 import CaptionHashtagPanel from "~/components/generator/CaptionHashtagPanel";
+import PostingKitPanel from "~/components/generator/PostingKitPanel";
+import ExportStage from "~/components/ExportStage";
 
 export default function SavedSocialCards() {
   const [batches, setBatches] = useState<SavedSocialCardBatch[]>([]);
@@ -24,6 +26,8 @@ export default function SavedSocialCards() {
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
   const [styleStatus, setStyleStatus] = useState<Record<number, string>>({});
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  /** Full size copies on the export stage; PNGs come from these. */
+  const exportRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const fetchBatches = useCallback(async () => {
     setLoading(true);
@@ -118,7 +122,7 @@ export default function SavedSocialCards() {
 
   const handleDownloadCard = useCallback(
     async (batchId: number, idx: number, format: string) => {
-      const ref = cardRefs.current[`${batchId}-${idx}`];
+      const ref = exportRefs.current[`${batchId}-${idx}`];
       if (!ref) return;
       try {
         await downloadCardPng(ref, `card-${idx + 1}`, format);
@@ -135,7 +139,7 @@ export default function SavedSocialCards() {
       try {
         const items = batch.cards
           .map((_, i) => {
-            const el = cardRefs.current[`${batch.id}-${i}`];
+            const el = exportRefs.current[`${batch.id}-${i}`];
             return el ? { el: el as HTMLElement, label: String(i + 1) } : null;
           })
           .filter((x): x is { el: HTMLElement; label: string } => x !== null);
@@ -171,7 +175,7 @@ export default function SavedSocialCards() {
       <div className="flex items-center justify-between flex-wrap gap-2">
         <p className="text-[#a0a0a0] text-sm font-display">
           {batches.length === 0
-            ? "No saved card batches yet. Forge some cards and save them to reload, re edit, and re export here."
+            ? "No saved card batches yet. Make some cards and save them to reload, re edit, and re export here."
             : `${batches.length} saved batch${batches.length > 1 ? "es" : ""}`}
         </p>
         <input
@@ -199,7 +203,7 @@ export default function SavedSocialCards() {
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div>
                 <p className="font-display text-[#c08020] text-lg">
-                  {batch.format === "trap" ? "🪤 Trap or Treasure" : "📊 Stat Cards"}
+                  {batch.format === "trap" ? "Myth or Math" : "Stat cards"}
                 </p>
                 <p className="text-[#606080] text-xs font-display">
                   Tone: {batch.tone} · Saved {batch.createdAt}
@@ -276,7 +280,7 @@ export default function SavedSocialCards() {
                         <div className="space-y-2 p-3 rounded-lg bg-[#0d1520]/60 border border-[#406080]/30">
                           <label className="block">
                             <span className="text-[#e0b45a] text-xs font-display">
-                              {card.format === "trap" ? "Myth (Trap)" : "Stat (Headline)"}
+                              {card.format === "trap" ? "Myth" : "Stat (Headline)"}
                             </span>
                             <textarea
                               value={card.headline}
@@ -287,7 +291,7 @@ export default function SavedSocialCards() {
                           </label>
                           <label className="block">
                             <span className="text-[#e0b45a] text-xs font-display">
-                              {card.format === "trap" ? "Truth (Treasure)" : "Supporting Line"}
+                              {card.format === "trap" ? "Math" : "Supporting line"}
                             </span>
                             <textarea
                               value={card.body}
@@ -327,6 +331,22 @@ export default function SavedSocialCards() {
                 hashtags={batch.hashtags}
                 onError={setError}
               />
+            )}
+            {isExpanded && <PostingKitPanel compact source={{ title: batch.cards[0]?.headline || "Money, broken down", caption: batch.caption, hashtags: batch.hashtags }} onError={setError} />}
+            {isExpanded && (
+              <ExportStage>
+                {batch.cards.map((card, idx) => (
+                  <SocialCardPreview
+                    key={`export-${batch.id}-${idx}`}
+                    card={card}
+                    themeBackground={batch.themeBackground}
+                    themeBorder={batch.themeBorder}
+                    refEl={(el) => {
+                      exportRefs.current[`${batch.id}-${idx}`] = el;
+                    }}
+                  />
+                ))}
+              </ExportStage>
             )}
           </div>
         );

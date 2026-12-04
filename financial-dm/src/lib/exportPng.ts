@@ -1,52 +1,36 @@
 /**
- * Shared PNG export for every rasterized preview (carousel slides, social
- * cards, memes). One place, one behavior, so all six call sites frame and
- * scale identically.
+ * Shared PNG export for every rasterized preview (carousel slides and
+ * social cards). One place, one behavior, so every call site frames and
+ * scales identically.
  *
- * Why this exists: the old call sites passed `width: rect.width * 2,
- * height: rect.height * 2, pixelRatio: 1` to html-to-image. Those `width` and
- * `height` options only enlarge the capture frame; the node itself is still
- * laid out at its on screen size, so the content ended up at 1x in the top
- * left quarter of an oversized, mostly empty canvas. Nothing gained
- * resolution either, which is why posts looked soft.
- *
- * The fix is `pixelRatio`: html-to-image renders the node at its natural
- * size and rasterizes the SVG at `pixelRatio` device pixels per CSS pixel, so
- * text and vector art come out crisp and the frame exactly matches the node.
- * We also raise the ratio so the shorter edge is at least EXPORT_MIN_EDGE
- * pixels, which is what phones and the major platforms display natively.
+ * Why the export stage exists: html-to-image copies each element's computed
+ * style (font sizes already resolved to pixels at the on screen size) onto a
+ * clone, so asking it for a bigger canvas only ever produced the on screen
+ * layout in the corner of an empty picture, or a soft upscaled one. The fix
+ * is to render the slide at its real export size, 1080 by 1080, in an
+ * offscreen stage (see components/ExportStage.tsx) and capture that node
+ * one to one. The file is then exactly 1080 by 1080 with crisp text.
  */
 
-export const EXPORT_MIN_EDGE = 1080;
+/** The square every slide and card exports at. */
+export const EXPORT_SIZE = 1080;
 
-/** Minimum multiplier over the on screen size, even for large previews. */
-const MIN_RATIO = 2;
-
-/** Hard cap so a tiny preview cannot request an absurd canvas. */
-const MAX_RATIO = 6;
-
-export function exportPixelRatio(el: HTMLElement): number {
-  const rect = el.getBoundingClientRect();
-  const shortEdge = Math.max(1, Math.min(rect.width, rect.height));
-  // A hair over, so rounding on a fractional preview width never lands a pixel short of 1080.
-  const forMinEdge = (EXPORT_MIN_EDGE + 2) / shortEdge;
-  return Math.min(MAX_RATIO, Math.max(MIN_RATIO, forMinEdge));
-}
-
-/** Rasterize an element to a PNG data URL at export resolution. */
+/** Rasterize an element laid out at EXPORT_SIZE to a PNG data URL, one device pixel per CSS pixel. */
 export async function elementToPngDataUrl(el: HTMLElement): Promise<string> {
   // html-to-image uses SVG foreignObject, the browser's own renderer, so it
-  // handles oklch(), object-fit, container queries, and layout naturally.
+  // handles object-fit, container queries, and layout naturally.
   const { toPng } = await import("html-to-image");
+  await document.fonts?.ready;
   return toPng(el, {
-    pixelRatio: exportPixelRatio(el),
+    width: EXPORT_SIZE,
+    height: EXPORT_SIZE,
+    pixelRatio: 1,
     cacheBust: true,
-    // The on-screen preview has rounded corners and a thin frame line. In the
+    // The on screen preview has rounded corners and a thin frame line. In the
     // file those corners would be transparent, and TikTok, Instagram, and the
     // rest fill transparent pixels with white. The export squares them off and
     // drops the line, so the image reaches every edge of its box.
-    // The preview also dims unselected cards a little; the file must be fully opaque.
-    style: { borderRadius: "0", border: "none", boxShadow: "none", outline: "none", opacity: "1" },
+    style: { borderRadius: "0", border: "none", boxShadow: "none", outline: "none", opacity: "1", width: `${EXPORT_SIZE}px`, height: `${EXPORT_SIZE}px` },
   });
 }
 
@@ -70,10 +54,7 @@ export function triggerBlobDownload(blob: Blob, filename: string): void {
 }
 
 /** Rasterize an element and download it as `filename`. */
-export async function downloadElementPng(
-  el: HTMLElement,
-  filename: string,
-): Promise<void> {
+export async function downloadElementPng(el: HTMLElement, filename: string): Promise<void> {
   const blob = await elementToPngBlob(el);
   triggerBlobDownload(blob, filename);
 }

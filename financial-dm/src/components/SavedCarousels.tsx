@@ -19,11 +19,13 @@ import {
   collectCustomBackgrounds,
   type EditableSlide,
   type SlideElement,
+  type SlideBorderId,
 } from "~/lib/slideEditor";
 import EditableSlideCard from "~/components/EditableSlideCard";
-import SlideShapePicker from "~/components/SlideShapePicker";
-import { readSlideAspect, writeSlideAspect, type SlideAspect } from "~/lib/slideEditor";
+import ExportStage from "~/components/ExportStage";
 import SlideEditorPanel, { type SlideLook } from "~/components/SlideEditorPanel";
+import PostingKitPanel from "~/components/generator/PostingKitPanel";
+import { seriesLabel } from "~/lib/scriptFormats";
 import { fmtDay } from "~/lib/dates";
 
 export default function SavedCarousels() {
@@ -33,12 +35,6 @@ export default function SavedCarousels() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [copiedId, setCopiedId] = useState<number | null>(null);
-  const [aspect, setAspect] = useState<SlideAspect>("1:1");
-  useEffect(() => setAspect(readSlideAspect()), []);
-  const chooseAspect = (v: SlideAspect) => {
-    setAspect(v);
-    writeSlideAspect(v);
-  };
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
   const [downloadProgressId, setDownloadProgressId] = useState<{ id: number; done: number; total: number } | null>(null);
   const [downloadingIdx, setDownloadingIdx] = useState<number | null>(null);
@@ -48,6 +44,8 @@ export default function SavedCarousels() {
   const [savingId, setSavingId] = useState<number | null>(null);
   const [search, setSearch] = useState("");
   const slideRefs = useRef<Record<number, (HTMLDivElement | null)[]>>({});
+  /** Full size copies on the export stage, per carousel; PNGs come from these. */
+  const exportRefs = useRef<Record<number, (HTMLDivElement | null)[]>>({});
 
   const fetchCarousels = useCallback(async () => {
     setLoading(true);
@@ -84,7 +82,7 @@ export default function SavedCarousels() {
         const arr = db[id] || [];
         const next = arr.map((s, i) =>
           i === idx
-            ? { ...s, background: bgId, backgroundImage: image ?? undefined, themeBackground: undefined }
+            ? { ...s, background: bgId, backgroundImage: image ?? undefined }
             : s,
         );
         return { ...db, [id]: next };
@@ -168,7 +166,7 @@ export default function SavedCarousels() {
     markDirty(id);
   }, []);
 
-  /** Copy one slide's whole look (background, scene, border) to every slide of that carousel. */
+  /** Copy one slide's whole look (background and border) to every slide of that carousel. */
   const applyLookToAll = useCallback((id: number, look: SlideLook) => {
     setDeckById((db) => {
       const arr = db[id] || [];
@@ -178,33 +176,14 @@ export default function SavedCarousels() {
     markDirty(id);
   }, []);
 
-  const selectThemeBackground = useCallback(
-    (id: number, idx: number, themeId: string | undefined) => {
-      setDeckById((db) => {
-        const arr = db[id] || [];
-        const next = arr.map((s, i) =>
-          i === idx ? { ...s, themeBackground: themeId } : s,
-        );
-        return { ...db, [id]: next };
-      });
-      markDirty(id);
-    },
-    [],
-  );
-
-  const selectThemeBorder = useCallback(
-    (id: number, idx: number, borderId: string | undefined) => {
-      setDeckById((db) => {
-        const arr = db[id] || [];
-        const next = arr.map((s, i) =>
-          i === idx ? { ...s, themeBorder: borderId } : s,
-        );
-        return { ...db, [id]: next };
-      });
-      markDirty(id);
-    },
-    [],
-  );
+  const selectBorder = useCallback((id: number, idx: number, border: SlideBorderId | undefined) => {
+    setDeckById((db) => {
+      const arr = db[id] || [];
+      const next = arr.map((s, i) => (i === idx ? { ...s, border } : s));
+      return { ...db, [id]: next };
+    });
+    markDirty(id);
+  }, []);
 
   const toggleEdit = useCallback((id: number, idx: number) => {
     setEditingKey((prev) => {
@@ -251,7 +230,7 @@ export default function SavedCarousels() {
   const handleDownloadSlide = async (c: SavedCarousel, idx: number) => {
     setDownloadingIdx(idx);
     try {
-      const refs = slideRefs.current[c.id] || [];
+      const refs = exportRefs.current[c.id] || [];
       const ref = refs[idx];
       if (ref) await downloadSlidePng(ref, slugify(c.title), String(idx + 1));
     } catch {
@@ -265,7 +244,7 @@ export default function SavedCarousels() {
     setDownloadingId(c.id);
     setDownloadProgressId({ id: c.id, done: 0, total: (deckById[c.id]?.length || 0) });
     try {
-      const refs = slideRefs.current[c.id] || [];
+      const refs = exportRefs.current[c.id] || [];
       const slides = refs
         .map((ref, i) => (ref ? { el: ref as HTMLElement, label: String(i + 1) } : null))
         .filter((x): x is { el: HTMLElement; label: string } => x !== null);
@@ -295,7 +274,7 @@ export default function SavedCarousels() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Banish this carousel from the archives?")) return;
+    if (!confirm("Delete this carousel for good?")) return;
     setDeletingId(id);
     try {
       const res = await deleteCarousel({ data: { id } });
@@ -353,8 +332,7 @@ export default function SavedCarousels() {
       </div>
 
       <p className="text-center text-[#606080] text-xs font-display">
-        {filtered.length} carousel{filtered.length !== 1 ? "s" : ""} in the
-        archive
+        {filtered.length} saved carousel{filtered.length !== 1 ? "s" : ""}
       </p>
 
       {error && (
@@ -367,7 +345,7 @@ export default function SavedCarousels() {
         <div className="flex flex-col items-center gap-3 py-12">
           <div className="w-10 h-10 border-3 border-[#c08020] border-t-transparent rounded-full animate-spin" />
           <p className="text-[#a0a0a0] font-display text-sm">
-            Consulting the archives...
+            Opening the saved carousels...
           </p>
         </div>
       )}
@@ -407,6 +385,11 @@ export default function SavedCarousels() {
                             🎯 {c.painPoint}
                           </span>
                         )}
+                        {c.series && (
+                          <span className="ml-2 px-1.5 py-0.5 rounded bg-[#c8a24b]/15 text-[#c8a24b] text-xs" data-saved-series>
+                            {seriesLabel(c.series)}
+                          </span>
+                        )}
                         {c.tone && (
                           <span className="ml-2 px-1.5 py-0.5 rounded bg-[#406080]/20 text-[#a0a0a0] text-xs">
                             {c.tone}
@@ -441,14 +424,12 @@ export default function SavedCarousels() {
                         <p className="text-[#c08020] font-bold font-display text-sm">
                           🃏 Slides
                         </p>
-                        <SlideShapePicker value={aspect} onChange={chooseAspect} />
                         {slides.map((slide, idx) => {
                           const isEditing = editingKey === `${c.id}:${idx}`;
                           return (
                             <div key={idx} className="space-y-2">
                               <EditableSlideCard
                                 slide={slide}
-                                aspect={aspect}
                                 refEl={(el) => {
                                   if (!slideRefs.current[c.id]) {
                                     slideRefs.current[c.id] = [];
@@ -512,12 +493,7 @@ export default function SavedCarousels() {
                                   onRemoveElement={(elId) =>
                                     removeElement(c.id, idx, elId)
                                   }
-                                  onSelectThemeBackground={(id) =>
-                                    selectThemeBackground(c.id, idx, id)
-                                  }
-                                  onSelectThemeBorder={(id) =>
-                                    selectThemeBorder(c.id, idx, id)
-                                  }
+                                  onSelectBorder={(id) => selectBorder(c.id, idx, id)}
                                   onApplyLookToAll={(look) => applyLookToAll(c.id, look)}
                                   onColorAll={(color) => colorAll(c.id, idx, color)}
                                   onColorAllSlides={(color) => colorAllSlides(c.id, color)}
@@ -540,6 +516,19 @@ export default function SavedCarousels() {
                         ))}
                       </div>
                     )}
+                    <PostingKitPanel compact source={{ title: c.title, caption: c.caption, callToAction: c.callToAction, hashtags: c.hashtags || [] }} onError={setError} />
+                    <ExportStage>
+                      {slides.map((slide, idx) => (
+                        <EditableSlideCard
+                          key={`export-${c.id}-${idx}`}
+                          slide={slide}
+                          refEl={(el) => {
+                            if (!exportRefs.current[c.id]) exportRefs.current[c.id] = [];
+                            exportRefs.current[c.id][idx] = el;
+                          }}
+                        />
+                      ))}
+                    </ExportStage>
                   </div>
                 )}
 

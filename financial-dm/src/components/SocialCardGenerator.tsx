@@ -12,6 +12,8 @@ import SocialCardPreview from "./SocialCardPreview";
 import CardStylePicker from "./CardStylePicker";
 import CaptionHashtagPanel from "~/components/generator/CaptionHashtagPanel";
 import CtaPanel from "~/components/generator/CtaPanel";
+import PostingKitPanel from "~/components/generator/PostingKitPanel";
+import ExportStage from "~/components/ExportStage";
 import { effectiveCta, withCtaLine } from "~/lib/cta";
 
 /**
@@ -21,8 +23,8 @@ import { effectiveCta, withCtaLine } from "~/lib/cta";
 const HEADLINE_LIMIT = 90;
 
 const FORMAT_OPTIONS: { id: SocialCardFormat; label: string; hint: string }[] = [
-  { id: "trap", label: "🪤 Trap or Treasure", hint: "Myth vs Fact busting cards" },
-  { id: "stat", label: "📊 Stat Card", hint: "One bold statistic per card" },
+  { id: "trap", label: "Myth or Math", hint: "A common belief, then the numbers" },
+  { id: "stat", label: "Stat card", hint: "One bold statistic per card" },
 ];
 
 /**
@@ -50,9 +52,11 @@ export default function SocialCardGenerator({
   const [downloading, setDownloading] = useState(false);
   const [dlProgress, setDlProgress] = useState<{ done: number; total: number } | null>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  /** Full size copies on the export stage; PNGs come from these. */
+  const exportRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  /** Whether the call to action goes out at all, and whether it also gets its own card at the end. John's choices stick across tools. */
-  const [ctaOn, setCtaOn] = useState(true);
+  /** Whether the call to action goes out at all, and whether it also gets its own card at the end. Off by default: the channel is not selling yet. */
+  const [ctaOn, setCtaOn] = useState(false);
   const [ctaCardOn, setCtaCardOn] = useState(false);
   const cta = effectiveCta(ctaOn, batch?.callToAction ?? "");
   const ctaIdx = batch ? (batch.callToActions || []).indexOf(batch.callToAction) : -1;
@@ -144,7 +148,7 @@ export default function SocialCardGenerator({
 
   const handleDownloadCard = useCallback(
     async (idx: number) => {
-      const ref = cardRefs.current[idx];
+      const ref = exportRefs.current[idx];
       if (!ref) return;
       try {
         await downloadCardPng(ref, `card-${idx + 1}`, format);
@@ -220,7 +224,7 @@ export default function SocialCardGenerator({
             {loading ? (
               <span className="flex items-center gap-2">
                 <span className="w-5 h-5 border-3 border-[#0d1520] border-t-transparent rounded-full animate-spin" />
-                Forging {selections.length} card{selections.length > 1 ? "s" : ""}...
+                Writing {selections.length} card{selections.length > 1 ? "s" : ""}...
               </span>
             ) : (
               "Make the cards"
@@ -247,7 +251,7 @@ export default function SocialCardGenerator({
                 disabled={saving}
                 className="shrink-0 px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#c08020]/20 hover:border-[#c08020]/50 transition-all text-sm font-display disabled:opacity-50"
               >
-                {saving ? "💾 Saving..." : saved ? "✅ Saved!" : "💾 Save to Library"}
+                {saving ? "💾 Saving..." : saved ? "✅ Saved!" : "💾 Save cards"}
               </button>
               <button
                 type="button"
@@ -309,7 +313,7 @@ export default function SocialCardGenerator({
                     <div className="space-y-2 p-3 rounded-lg bg-[#0d1520]/60 border border-[#406080]/30">
                       <label className="block">
                         <span className="text-[#e0b45a] text-xs font-display">
-                          {isCta ? "Invitation (Headline)" : card.format === "trap" ? "Myth (Trap)" : "Stat (Headline)"}
+                          {isCta ? "Invitation (Headline)" : card.format === "trap" ? "Myth" : "Stat (Headline)"}
                         </span>
                         <textarea
                           value={card.headline}
@@ -330,7 +334,7 @@ export default function SocialCardGenerator({
                       </label>
                       <label className="block">
                         <span className="text-[#e0b45a] text-xs font-display">
-                          {isCta ? "Call to Action" : card.format === "trap" ? "Truth (Treasure)" : "Supporting Line"}
+                          {isCta ? "Call to Action" : card.format === "trap" ? "Math" : "Supporting line"}
                         </span>
                         <textarea
                           value={card.body}
@@ -361,8 +365,8 @@ export default function SocialCardGenerator({
                           <div className="mt-2 space-y-2 rounded-md bg-[#0d1520] border border-[#406080]/40 p-3">
                             {(
                               [
-                                [card.format === "trap" ? "Myth / Headline" : "Headline", card.headline],
-                                [card.format === "trap" ? "Fact / Body" : "Body", card.body],
+                                [card.format === "trap" ? "Myth" : "Headline", card.headline],
+                                [card.format === "trap" ? "Math" : "Body", card.body],
                                 ["Punchline", card.punchline],
                               ] as const
                             ).map(([label, value]) => (
@@ -428,6 +432,22 @@ export default function SocialCardGenerator({
             onError={setError}
             ctaLine={cta}
           />
+
+          <PostingKitPanel source={{ title: cards[0]?.headline || "Money, broken down", caption: batch.caption, callToAction: cta, hashtags: batch.hashtags }} onError={setError} />
+
+          <ExportStage>
+            {cards.map((c, idx) => (
+              <SocialCardPreview
+                key={`export-${idx}`}
+                card={c}
+                themeBackground={themeBackground}
+                themeBorder={themeBorder}
+                refEl={(el) => {
+                  exportRefs.current[idx] = el;
+                }}
+              />
+            ))}
+          </ExportStage>
         </section>
       )}
     </div>
