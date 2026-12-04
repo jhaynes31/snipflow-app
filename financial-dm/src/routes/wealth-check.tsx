@@ -30,7 +30,6 @@ import {
   scenarioForRoll,
 } from "~/lib/wealthEvents";
 import { saveLead } from "~/server/leads";
-import { reportQuizEvent } from "~/lib/quizEvents";
 import { recordFinancialComplete } from "~/lib/characterSheet";
 
 type Phase = "intro" | "questions" | "twist" | "save_event" | "save_roll" | "save_result" | "result" | "loot" | "share";
@@ -249,7 +248,6 @@ function WealthCheckPage() {
   useEffect(() => {
     if (hydrated && ["result", "loot", "share"].includes(state.phase)) {
       recordFinancialComplete(TIER_META[profile.tier].title);
-      reportQuizEvent("financial", "quiz_complete");
     }
   }, [hydrated, state.phase, profile.tier]);
 
@@ -258,7 +256,6 @@ function WealthCheckPage() {
   }, []);
 
   const handleBegin = () => {
-    reportQuizEvent("financial", "quiz_start");
     update({ phase: "questions", questionIndex: 0 });
     scrollTop();
   };
@@ -445,17 +442,17 @@ function WealthCheckPage() {
         {!inQuestions && (
           <>
             <img src="/logo.png" alt="The Financial DM" className="h-40 sm:h-52 w-auto mx-auto mb-2 drop-shadow-lg" />
-            <p className="text-[#c9a25a] text-xs sm:text-sm font-fantasy tracking-wide -mt-1 mb-3">Protect what matters most, because life is unpredictable.</p>
+            <p className="text-[#c9a25a] text-xs sm:text-sm font-display tracking-wide -mt-1 mb-3">Protect what matters most, because life is unpredictable.</p>
           </>
         )}
         <h1
-          className={`font-fantasy text-[#c08020] tracking-wide ${inQuestions ? "text-xl sm:text-2xl" : "text-3xl sm:text-4xl"}`}
+          className={`font-display text-[#c08020] tracking-wide ${inQuestions ? "text-xl sm:text-2xl" : "text-3xl sm:text-4xl"}`}
           style={{ textShadow: "0 0 20px rgba(192, 128, 32, 0.3)" }}
         >
           💰 Roll for Wealth 💰
         </h1>
         {!inQuestions && (
-          <p className="text-[#a0a0a0] text-xs font-fantasy mt-1">
+          <p className="text-[#a0a0a0] text-xs font-display mt-1">
             The Financial DM: Financial Health Check
           </p>
         )}
@@ -483,19 +480,19 @@ function WealthCheckPage() {
             style={{ background: "linear-gradient(165deg, #f5e6c8 0%, #ead5a8 55%, #ddc38d 100%)" }}
             aria-hidden={!introDone}
           >
-            <p className="text-[#3a2c1a] font-fantasy leading-relaxed">“{introRoll ? openingRollCopy(introRoll) : ""}”</p>
-            <p className="mt-2 text-[#7a5f30] text-xs font-fantasy">John, The Financial DM</p>
+            <p className="text-[#3a2c1a] font-display leading-relaxed">“{introRoll ? openingRollCopy(introRoll) : ""}”</p>
+            <p className="mt-2 text-[#7a5f30] text-xs font-display">John, The Financial DM</p>
           </div>
 
           <button
             onClick={handleBegin}
             disabled={!introDone}
-            className="w-full max-w-xs px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] disabled:opacity-40 text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-fantasy tracking-wider"
+            className="w-full max-w-xs px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] disabled:opacity-40 text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-display tracking-wider"
           >
             ⚔️ {OPENING_BUTTON}
           </button>
 
-          <p className="text-[#606080] text-xs text-center max-w-xs font-fantasy leading-relaxed">
+          <p className="text-[#606080] text-xs text-center max-w-xs font-display leading-relaxed">
             Ten questions build your character sheet and reveal your class. You can't control the roll, but you can stack your modifiers.
           </p>
         </div>
@@ -525,7 +522,7 @@ function WealthCheckPage() {
                   />
                 ))}
               </div>
-              <p className="text-sm text-[#a0a0a0] font-fantasy tracking-wider uppercase">
+              <p className="text-sm text-[#a0a0a0] font-display tracking-wider uppercase">
                 Question {state.questionIndex + 1} of {TOTAL_QUESTIONS}
               </p>
             </div>
@@ -542,7 +539,7 @@ function WealthCheckPage() {
             >
               <div className="flex items-center justify-between text-[#8b6914] opacity-70 text-sm select-none">
                 <span>❦</span>
-                <span className="font-fantasy tracking-widest text-xs uppercase">
+                <span className="font-display tracking-widest text-xs uppercase">
                   {q.label}
                 </span>
                 <span>❦</span>
@@ -551,7 +548,7 @@ function WealthCheckPage() {
               <h2 className="mt-3 text-xl sm:text-2xl font-bold text-[#3a2c1a] text-center leading-snug">
                 {q.question}
               </h2>
-              <p className="mt-2 text-sm italic text-[#7a5f30] text-center font-fantasy leading-relaxed">
+              <p className="mt-2 text-sm italic text-[#7a5f30] text-center font-display leading-relaxed">
                 “{q.dm}”
               </p>
 
@@ -574,7 +571,7 @@ function WealthCheckPage() {
                     >
                       <span>{opt.text}</span>
                       {mods.length > 0 && isSelected && (
-                        <span className="shrink-0 text-xs font-fantasy tabular-nums text-[#e0b45a]">
+                        <span className="shrink-0 text-xs font-display tabular-nums text-[#e0b45a]">
                           {mods.map(([k, v]) => `${formatMod(v)} ${k}`).join(" ")}
                         </span>
                       )}
@@ -587,14 +584,14 @@ function WealthCheckPage() {
                 <button
                   type="button"
                   onClick={handleBack}
-                  className="px-4 py-2.5 rounded-lg font-fantasy text-sm text-[#7a5f30] hover:text-[#3a2c1a] transition-all"
+                  className="px-4 py-2.5 rounded-lg font-display text-sm text-[#7a5f30] hover:text-[#3a2c1a] transition-all"
                 >
                   ← Back
                 </button>
                 <button
                   onClick={handleNext}
                   disabled={!selectedId}
-                  className={`px-6 py-2.5 rounded-lg font-fantasy text-sm transition-all ${
+                  className={`px-6 py-2.5 rounded-lg font-display text-sm transition-all ${
                     selectedId
                       ? "bg-[#8b6914] hover:bg-[#6f5310] text-[#fdf3dc] font-bold shadow-lg shadow-[#8b6914]/30"
                       : "bg-[#c9b27e]/50 text-[#8a7a58] cursor-not-allowed"
@@ -615,7 +612,7 @@ function WealthCheckPage() {
             <StatSheet profile={profile} flash={flash} />
           </div>
           <div className="flex flex-col items-center gap-5 w-full px-1 animate-slide-in">
-            <p className="text-sm text-[#f0a0a0] font-fantasy tracking-wider uppercase">⚡ Plot twist</p>
+            <p className="text-sm text-[#f0a0a0] font-display tracking-wider uppercase">⚡ Plot twist</p>
             {state.rolls.twist ? (
               <D20Dice
                 key={`twist-${state.rolls.twist}`}
@@ -633,7 +630,7 @@ function WealthCheckPage() {
             )}
             <div className={`w-full rounded-xl border-2 border-[#8b6914]/60 p-5 sm:p-6 transition-opacity duration-500 ${twistDone ? "opacity-100" : "opacity-0"}`} style={parchment} aria-hidden={!twistDone}>
               <h2 className="text-xl sm:text-2xl font-bold text-[#3a2c1a] text-center leading-snug">{scenario?.text}</h2>
-              <p className="mt-3 text-base font-bold text-[#7a5f30] text-center font-fantasy">{TWIST_PROMPT}</p>
+              <p className="mt-3 text-base font-bold text-[#7a5f30] text-center font-display">{TWIST_PROMPT}</p>
               <div className="mt-4 flex flex-col gap-2.5" role="radiogroup" aria-label={TWIST_PROMPT}>
                 {TWIST_QUESTION.options.map((opt) => {
                   const isSelected = state.answers.twist === opt.id;
@@ -654,7 +651,7 @@ function WealthCheckPage() {
                     >
                       <span>{opt.label}</span>
                       {mods.length > 0 && isSelected && (
-                        <span className="shrink-0 text-xs font-fantasy tabular-nums text-[#e0b45a]">
+                        <span className="shrink-0 text-xs font-display tabular-nums text-[#e0b45a]">
                           {mods.map(([k, v]) => `${formatMod(v)} ${k}`).join(" ")}
                         </span>
                       )}
@@ -663,13 +660,13 @@ function WealthCheckPage() {
                 })}
               </div>
               <div className="mt-5 flex justify-between items-center">
-                <button type="button" onClick={handleBack} className="px-4 py-2.5 rounded-lg font-fantasy text-sm text-[#7a5f30] hover:text-[#3a2c1a] transition-all">
+                <button type="button" onClick={handleBack} className="px-4 py-2.5 rounded-lg font-display text-sm text-[#7a5f30] hover:text-[#3a2c1a] transition-all">
                   ← Back
                 </button>
                 <button
                   onClick={handleTwistNext}
                   disabled={!state.answers.twist}
-                  className={`px-6 py-2.5 rounded-lg font-fantasy text-sm transition-all ${
+                  className={`px-6 py-2.5 rounded-lg font-display text-sm transition-all ${
                     state.answers.twist
                       ? "bg-[#8b6914] hover:bg-[#6f5310] text-[#fdf3dc] font-bold shadow-lg shadow-[#8b6914]/30"
                       : "bg-[#c9b27e]/50 text-[#8a7a58] cursor-not-allowed"
@@ -686,7 +683,7 @@ function WealthCheckPage() {
       {/* Phase: the final event */}
       {state.phase === "save_event" && (
         <div className="flex flex-col items-center gap-5 w-full max-w-md animate-slide-in">
-          <p className="text-sm text-[#f0a0a0] font-fantasy tracking-wider uppercase">⚔️ One last encounter</p>
+          <p className="text-sm text-[#f0a0a0] font-display tracking-wider uppercase">⚔️ One last encounter</p>
           {state.rolls.saveEvent ? (
             <D20Dice
               key={`event-${state.rolls.saveEvent}`}
@@ -705,7 +702,7 @@ function WealthCheckPage() {
           <div className={`w-full rounded-xl border-2 border-[#8b6914]/60 p-5 sm:p-6 text-center transition-opacity duration-500 ${eventDone ? "opacity-100" : "opacity-0"}`} style={parchment} aria-hidden={!eventDone}>
             <h2 className="text-xl sm:text-2xl font-bold text-[#3a2c1a] leading-snug">{saveEvent?.name}</h2>
             {saveEvent && (
-              <p className="mt-3 text-[#7a5f30] font-fantasy">
+              <p className="mt-3 text-[#7a5f30] font-display">
                 This tests your <strong>{STAT_META[saveEvent.tests].name}</strong> ({saveEvent.tests} {formatMod(saveModifier)}).
                 {saveModeFor(saveModifier) === "advantage" && " You roll with advantage: two dice, keep the higher."}
                 {saveModeFor(saveModifier) === "disadvantage" && " You roll with disadvantage: two dice, keep the lower."}
@@ -718,7 +715,7 @@ function WealthCheckPage() {
                 update({ phase: "save_roll" });
                 scrollTop();
               }}
-              className="mt-5 px-6 py-3 rounded-lg bg-[#8b6914] hover:bg-[#6f5310] text-[#fdf3dc] font-bold font-fantasy shadow-lg shadow-[#8b6914]/30 transition-all"
+              className="mt-5 px-6 py-3 rounded-lg bg-[#8b6914] hover:bg-[#6f5310] text-[#fdf3dc] font-bold font-display shadow-lg shadow-[#8b6914]/30 transition-all"
             >
               🎲 Roll to Save
             </button>
@@ -729,7 +726,7 @@ function WealthCheckPage() {
       {/* Phase: the saving throw */}
       {state.phase === "save_roll" && saveEvent && (
         <div className="flex flex-col items-center gap-5 w-full max-w-md animate-slide-in">
-          <p className="text-sm text-[#a0a0a0] font-fantasy tracking-wider uppercase">
+          <p className="text-sm text-[#a0a0a0] font-display tracking-wider uppercase">
             {saveResult?.mode === "advantage" ? "Advantage!" : saveResult?.mode === "disadvantage" ? "Disadvantage." : "Saving throw"}
           </p>
           {state.rolls.saveDice ? (
@@ -756,7 +753,7 @@ function WealthCheckPage() {
           )}
           {saveResult && diceLanded >= state.rolls.saveDice!.length && (
             <div className="w-full rounded-xl border-2 border-[#8b6914]/60 p-5 text-center animate-slide-in" style={parchment}>
-              <p className="text-[#3a2c1a] font-fantasy text-lg" aria-live="polite">
+              <p className="text-[#3a2c1a] font-display text-lg" aria-live="polite">
                 You rolled {saveResult.kept} {saveResult.modifier >= 0 ? "plus" : "minus"} {Math.abs(saveResult.modifier)}, total {saveResult.total}.{" "}
                 <strong>{saveResult.success ? "Success." : "Not this time."}</strong>
               </p>
@@ -765,7 +762,7 @@ function WealthCheckPage() {
                   update({ phase: "save_result" });
                   scrollTop();
                 }}
-                className="mt-4 px-6 py-3 rounded-lg bg-[#8b6914] hover:bg-[#6f5310] text-[#fdf3dc] font-bold font-fantasy shadow-lg shadow-[#8b6914]/30 transition-all"
+                className="mt-4 px-6 py-3 rounded-lg bg-[#8b6914] hover:bg-[#6f5310] text-[#fdf3dc] font-bold font-display shadow-lg shadow-[#8b6914]/30 transition-all"
               >
                 What happened? →
               </button>
@@ -778,12 +775,12 @@ function WealthCheckPage() {
       {state.phase === "save_result" && saveEvent && saveResult && (
         <div className="flex flex-col items-center gap-5 w-full max-w-md animate-slide-in">
           <div className="w-full rounded-xl border-2 border-[#8b6914]/60 p-5 sm:p-6 text-center" style={parchment}>
-            {saveResult.natural20 && <p className="text-xl sm:text-2xl font-bold text-[#8b6914] font-fantasy">{NATURAL_20_HEADLINE}</p>}
-            {saveResult.natural1 && <p className="text-xl sm:text-2xl font-bold text-[#8b6914] font-fantasy">{NATURAL_1_HEADLINE}</p>}
+            {saveResult.natural20 && <p className="text-xl sm:text-2xl font-bold text-[#8b6914] font-display">{NATURAL_20_HEADLINE}</p>}
+            {saveResult.natural1 && <p className="text-xl sm:text-2xl font-bold text-[#8b6914] font-display">{NATURAL_1_HEADLINE}</p>}
             <p className={`${saveResult.natural20 || saveResult.natural1 ? "mt-4" : ""} text-lg sm:text-xl text-[#3a2c1a] leading-relaxed`}>
               {SAVE_OUTCOME_COPY[saveEvent.id][saveResult.success ? "success" : "fail"]}
             </p>
-            <p className="mt-3 text-[#7a5f30] text-xs font-fantasy">
+            <p className="mt-3 text-[#7a5f30] text-xs font-display">
               {saveEvent.name} · rolled {saveResult.total} against {SAVE_DC} · John, The Financial DM
             </p>
           </div>
@@ -792,7 +789,7 @@ function WealthCheckPage() {
               update({ phase: "result" });
               scrollTop();
             }}
-            className="w-full max-w-xs px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-fantasy tracking-wider"
+            className="w-full max-w-xs px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-display tracking-wider"
           >
             📜 See My Character Sheet
           </button>
@@ -807,9 +804,9 @@ function WealthCheckPage() {
       {/* Phase: loot drop */}
       {state.phase === "loot" && (
         <div className="flex flex-col items-center gap-6 w-full max-w-md animate-slide-in">
-          <p className="text-sm text-[#e0b45a] font-fantasy tracking-wider uppercase">🎁 Loot drop</p>
+          <p className="text-sm text-[#e0b45a] font-display tracking-wider uppercase">🎁 Loot drop</p>
           {state.lootRepeat && (
-            <p className="text-[#a0a0a0] text-sm font-fantasy text-center max-w-sm" data-loot-repeat>
+            <p className="text-[#a0a0a0] text-sm font-display text-center max-w-sm" data-loot-repeat>
               You've been at this table before, traveler. One loot drop per adventurer: here's yours again, in case you lost it.
             </p>
           )}
@@ -824,7 +821,7 @@ function WealthCheckPage() {
               if (!shareFacts) goToCalendly(contact?.name ?? state.contact?.name, contact?.email ?? state.contact?.email);
               scrollTop();
             }}
-            className="w-full max-w-xs px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-fantasy tracking-wider"
+            className="w-full max-w-xs px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-display tracking-wider"
           >
             {shareFacts ? "📣 Brag About Your Roll →" : "🎲 Summon Thy DM"}
           </button>
@@ -834,28 +831,28 @@ function WealthCheckPage() {
       {/* Phase: share card, then John's table */}
       {state.phase === "share" && shareFacts && (
         <div className="flex flex-col items-center gap-6 w-full max-w-md animate-slide-in">
-          <p className="text-sm text-[#e0b45a] font-fantasy tracking-wider uppercase">📣 Your share card</p>
+          <p className="text-sm text-[#e0b45a] font-display tracking-wider uppercase">📣 Your share card</p>
           {/* Preview: the real 1080 card scaled to fit. The export uses the same node at full size. */}
           <div ref={shareBox} className="w-full max-w-[360px] aspect-square overflow-hidden rounded-xl shadow-2xl shadow-black/50" aria-hidden="true">
             <div style={{ width: 1080, height: 1080, transform: `scale(${shareBoxWidth / 1080})`, transformOrigin: "top left" }}>
               <ShareCard ref={shareRef} facts={shareFacts} />
             </div>
           </div>
-          <p className="text-[#e0e0e0] text-sm font-fantasy text-center leading-relaxed max-w-sm">{shareText(shareFacts)}</p>
+          <p className="text-[#e0e0e0] text-sm font-display text-center leading-relaxed max-w-sm">{shareText(shareFacts)}</p>
           <button
             onClick={handleShare}
             disabled={shareStatus === "working"}
-            className="w-full max-w-xs px-6 py-3 rounded-lg bg-[#204060]/40 border border-[#406080]/50 text-[#e0e0e0] hover:bg-[#204060]/60 font-bold font-fantasy transition-all disabled:opacity-50"
+            className="w-full max-w-xs px-6 py-3 rounded-lg bg-[#204060]/40 border border-[#406080]/50 text-[#e0e0e0] hover:bg-[#204060]/60 font-bold font-display transition-all disabled:opacity-50"
           >
             {shareStatus === "working" ? "Rendering the card..." : shareStatus === "shared" ? "✅ Shared" : shareStatus === "downloaded" ? "✅ Saved to your device" : shareStatus === "error" ? "Could not render the card. Try again." : "📤 Share the Card"}
           </button>
           <button
             onClick={() => goToCalendly(contact?.name ?? state.contact?.name, contact?.email ?? state.contact?.email)}
-            className="w-full max-w-xs px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-fantasy tracking-wider"
+            className="w-full max-w-xs px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-display tracking-wider"
           >
             🎲 Summon Thy DM
           </button>
-          <p className="text-[#606080] text-xs text-center font-fantasy -mt-3">Opens John's calendar. A free chat, no pressure, about your next move.</p>
+          <p className="text-[#606080] text-xs text-center font-display -mt-3">Opens John's calendar. A free chat, no pressure, about your next move.</p>
         </div>
       )}
 

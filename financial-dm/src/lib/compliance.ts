@@ -1,14 +1,12 @@
 /**
- * Compliance word flags (campaign manager spec, Section 7.4). A plain word
- * scan over generated text, case-insensitive, whole phrases only. Flags
- * warn; they never block on their own. John acknowledges them before a slot
- * can be approved.
+ * Compliance word flags. A plain word scan over generated text, case
+ * insensitive, whole phrases only. Flags warn; they never block on their own.
  */
-import { QUEST_CONFIG } from "./questConfig";
+import { FLAG_WORDS } from "./brand";
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-export function scanCompliance(text: string, words: string[] = QUEST_CONFIG.complianceFlagWords): string[] {
+export function scanCompliance(text: string, words: string[] = FLAG_WORDS): string[] {
   const hay = (text || "").toLowerCase();
   const found: string[] = [];
   for (const w of words) {

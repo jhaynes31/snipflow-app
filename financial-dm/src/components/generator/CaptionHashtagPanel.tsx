@@ -24,7 +24,7 @@ export default function CaptionHashtagPanel({
   hashtags: string[];
   compact?: boolean;
   onError?: (message: string) => void;
-  /** Optional per section re rolls (the script forge passes these). */
+  /** Optional per section rewrites (the script tool passes these). */
   onRegenerateCaptions?: () => void;
   onRegenerateHashtags?: () => void;
   regenerating?: "" | "captions" | "hashtags";
@@ -56,7 +56,7 @@ export default function CaptionHashtagPanel({
       {/* Captions */}
       <div className={`rounded-lg border border-[#406080]/30 bg-[#111a28] ${compact ? "p-3" : "p-4"}`}>
         <div className="flex items-center justify-between gap-2 mb-2">
-          <p className="text-[#c08020] font-bold font-fantasy text-sm">
+          <p className="text-[#c08020] font-bold font-display text-sm">
             ✍️ Caption{options.length > 1 ? " options" : ""}
           </p>
           <div className="flex gap-2">
@@ -64,7 +64,7 @@ export default function CaptionHashtagPanel({
               type="button"
               onClick={() => copy("caption", withCtaLine(caption, ctaLine))}
               disabled={!caption}
-              className="shrink-0 px-3 py-1.5 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-xs font-fantasy disabled:opacity-40"
+              className="shrink-0 px-3 py-1.5 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-xs font-display disabled:opacity-40"
             >
               {copied === "caption" ? "✅ Copied!" : "📋 Copy Caption"}
             </button>
@@ -73,17 +73,17 @@ export default function CaptionHashtagPanel({
                 type="button"
                 onClick={onRegenerateCaptions}
                 disabled={regenerateDisabled || (regenerating !== "" && regenerating !== "captions")}
-                className="shrink-0 px-3 py-1.5 rounded-lg bg-[#c08020]/20 border border-[#c08020]/50 text-[#c08020] hover:bg-[#c08020]/30 transition-all text-xs font-fantasy disabled:opacity-50"
+                className="shrink-0 px-3 py-1.5 rounded-lg bg-[#c08020]/20 border border-[#c08020]/50 text-[#c08020] hover:bg-[#c08020]/30 transition-all text-xs font-display disabled:opacity-50"
                 aria-label="New captions only"
                 data-regen="captions"
               >
-                {regenerating === "captions" ? "Re rolling..." : "🎲 New Captions"}
+                {regenerating === "captions" ? "Working..." : "↻ New captions"}
               </button>
             )}
           </div>
         </div>
         {options.length === 0 ? (
-          <p className="text-[#606080] text-sm font-fantasy">No caption was generated.</p>
+          <p className="text-[#606080] text-sm font-display">No caption was generated.</p>
         ) : (
           <div className="space-y-2">
             {options.map((opt, i) => {
@@ -105,7 +105,7 @@ export default function CaptionHashtagPanel({
                     <span className="text-xs mt-0.5" aria-hidden="true">
                       {selected ? "✅" : "○"}
                     </span>
-                    <span className={`text-[#e0e0e0] leading-relaxed ${textSize} font-fantasy whitespace-pre-wrap`}>
+                    <span className={`text-[#e0e0e0] leading-relaxed ${textSize} font-display whitespace-pre-wrap`}>
                       {opt}
                     </span>
                   </span>
@@ -113,7 +113,7 @@ export default function CaptionHashtagPanel({
               );
             })}
             {options.length > 1 && (
-              <p className="text-[#606080] text-xs font-fantasy">
+              <p className="text-[#606080] text-xs font-display">
                 The checked caption is the one that gets saved, copied, and
                 downloaded.{ctaLine ? " Copy Caption adds the call to action after it." : ""}
               </p>
@@ -125,13 +125,13 @@ export default function CaptionHashtagPanel({
       {/* Hashtags */}
       <div className={`rounded-lg border border-[#406080]/30 bg-[#111a28] ${compact ? "p-3" : "p-4"}`}>
         <div className="flex items-center justify-between gap-2 mb-2">
-          <p className="text-[#c08020] font-bold font-fantasy text-sm">🏷️ Hashtags</p>
+          <p className="text-[#c08020] font-bold font-display text-sm">🏷️ Hashtags</p>
           <div className="flex gap-2">
             {hashtags.length > 0 && (
               <button
                 type="button"
                 onClick={() => copy("hashtags", hashtags.join(" "))}
-                className="shrink-0 px-3 py-1.5 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-xs font-fantasy"
+                className="shrink-0 px-3 py-1.5 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-xs font-display"
               >
                 {copied === "hashtags" ? "✅ Copied!" : "📋 Copy Hashtags"}
               </button>
@@ -141,11 +141,11 @@ export default function CaptionHashtagPanel({
                 type="button"
                 onClick={onRegenerateHashtags}
                 disabled={regenerateDisabled || (regenerating !== "" && regenerating !== "hashtags")}
-                className="shrink-0 px-3 py-1.5 rounded-lg bg-[#c08020]/20 border border-[#c08020]/50 text-[#c08020] hover:bg-[#c08020]/30 transition-all text-xs font-fantasy disabled:opacity-50"
+                className="shrink-0 px-3 py-1.5 rounded-lg bg-[#c08020]/20 border border-[#c08020]/50 text-[#c08020] hover:bg-[#c08020]/30 transition-all text-xs font-display disabled:opacity-50"
                 aria-label="New hashtags only"
                 data-regen="hashtags"
               >
-                {regenerating === "hashtags" ? "Re rolling..." : "🎲 New Hashtags"}
+                {regenerating === "hashtags" ? "Working..." : "↻ New hashtags"}
               </button>
             )}
           </div>
@@ -155,14 +155,14 @@ export default function CaptionHashtagPanel({
             {hashtags.map((tag) => (
               <span
                 key={tag}
-                className="inline-block px-2 py-1 rounded-md bg-[#c08020]/10 border border-[#c08020]/30 text-[#c08020] text-sm font-fantasy"
+                className="inline-block px-2 py-1 rounded-md bg-[#c08020]/10 border border-[#c08020]/30 text-[#c08020] text-sm font-display"
               >
                 {tag}
               </span>
             ))}
           </div>
         ) : (
-          <p className="text-[#606080] text-sm font-fantasy">No hashtags were generated.</p>
+          <p className="text-[#606080] text-sm font-display">No hashtags were generated.</p>
         )}
       </div>
     </div>

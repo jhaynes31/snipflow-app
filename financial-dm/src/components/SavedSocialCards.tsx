@@ -156,11 +156,11 @@ export default function SavedSocialCards() {
   );
 
   if (loading) {
-    return <p className="text-center text-[#a0a0a0] text-sm font-fantasy py-8">Loading your library...</p>;
+    return <p className="text-center text-[#a0a0a0] text-sm font-display py-8">Loading your library...</p>;
   }
   if (error) {
     return (
-      <div className="text-center p-4 rounded-lg bg-red-900/20 border border-red-700/30 text-red-300 text-sm font-fantasy">
+      <div className="text-center p-4 rounded-lg bg-red-900/20 border border-red-700/30 text-red-300 text-sm font-display">
         {error}
       </div>
     );
@@ -169,7 +169,7 @@ export default function SavedSocialCards() {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <p className="text-[#a0a0a0] text-sm font-fantasy">
+        <p className="text-[#a0a0a0] text-sm font-display">
           {batches.length === 0
             ? "No saved card batches yet. Forge some cards and save them to reload, re edit, and re export here."
             : `${batches.length} saved batch${batches.length > 1 ? "es" : ""}`}
@@ -179,12 +179,12 @@ export default function SavedSocialCards() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search saved cards..."
-          className="px-3 py-2 rounded-lg bg-[#111a28] border border-[#406080]/40 text-sm text-[#e0e0e0] font-fantasy focus:outline-none focus:border-[#c08020]"
+          className="px-3 py-2 rounded-lg bg-[#111a28] border border-[#406080]/40 text-sm text-[#e0e0e0] font-display focus:outline-none focus:border-[#c08020]"
         />
       </div>
 
       {filtered.length === 0 && !error && (
-        <p className="text-center text-[#606080] text-sm font-fantasy py-8">
+        <p className="text-center text-[#606080] text-sm font-display py-8">
           No matching saved cards.
         </p>
       )}
@@ -198,32 +198,32 @@ export default function SavedSocialCards() {
           >
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div>
-                <p className="font-fantasy text-[#c08020] text-lg">
+                <p className="font-display text-[#c08020] text-lg">
                   {batch.format === "trap" ? "🪤 Trap or Treasure" : "📊 Stat Cards"}
                 </p>
-                <p className="text-[#606080] text-xs font-fantasy">
+                <p className="text-[#606080] text-xs font-display">
                   Tone: {batch.tone} · Saved {batch.createdAt}
-                  {batch.dndThemed ? " · 🛡️ D&D themed" : ""} · {batch.cards.length} card{batch.cards.length > 1 ? "s" : ""}
+                  {batch.cards.length} card{batch.cards.length > 1 ? "s" : ""}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => setExpandedId(isExpanded ? null : batch.id)}
-                  className="px-3 py-1.5 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-xs font-fantasy"
+                  className="px-3 py-1.5 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-xs font-display"
                 >
                   {isExpanded ? "▴ Hide" : "▾ View"}
                 </button>
                 <button
                   onClick={() => handleDownloadAll(batch)}
                   disabled={downloadingId === batch.id}
-                  className="px-3 py-1.5 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-xs font-fantasy disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-xs font-display disabled:opacity-50"
                 >
                   {downloadingId === batch.id ? "⏳ Zipping..." : "⬇️ All (.zip)"}
                 </button>
                 <button
                   onClick={() => handleDelete(batch.id)}
                   disabled={deletingId === batch.id}
-                  className="px-3 py-1.5 rounded-lg bg-red-900/20 border border-red-700/40 text-red-300 hover:bg-red-900/40 transition-all text-xs font-fantasy disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-lg bg-red-900/20 border border-red-700/40 text-red-300 hover:bg-red-900/40 transition-all text-xs font-display disabled:opacity-50"
                 >
                   {deletingId === batch.id ? "..." : "🗑️ Delete"}
                 </button>
@@ -257,7 +257,7 @@ export default function SavedSocialCards() {
                       <div className="flex justify-center gap-2 flex-wrap">
                         <button
                           onClick={() => setEditingId(isEditing ? null : batch.id)}
-                          className={`shrink-0 px-3 py-1.5 rounded-lg border transition-all text-xs font-fantasy ${
+                          className={`shrink-0 px-3 py-1.5 rounded-lg border transition-all text-xs font-display ${
                             isEditing
                               ? "bg-[#c08020] border-[#c08020] text-[#0d1520] font-bold"
                               : "bg-[#204060]/30 border-[#406080]/30 text-[#e0e0e0] hover:bg-[#c08020]/20 hover:border-[#c08020]/50"
@@ -267,7 +267,7 @@ export default function SavedSocialCards() {
                         </button>
                         <button
                           onClick={() => handleDownloadCard(batch.id, idx, batch.format)}
-                          className="shrink-0 px-3 py-1.5 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-xs font-fantasy"
+                          className="shrink-0 px-3 py-1.5 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-xs font-display"
                         >
                           ⬇️ PNG
                         </button>
@@ -275,40 +275,40 @@ export default function SavedSocialCards() {
                       {isEditing && (
                         <div className="space-y-2 p-3 rounded-lg bg-[#0d1520]/60 border border-[#406080]/30">
                           <label className="block">
-                            <span className="text-[#e0b45a] text-xs font-fantasy">
+                            <span className="text-[#e0b45a] text-xs font-display">
                               {card.format === "trap" ? "Myth (Trap)" : "Stat (Headline)"}
                             </span>
                             <textarea
                               value={card.headline}
                               onChange={(e) => updateCardInBatch(batch.id, idx, { headline: e.target.value })}
                               rows={2}
-                              className="mt-1 w-full bg-[#111a28] border border-[#406080]/40 rounded-md p-2 text-sm text-[#e0e0e0] font-fantasy focus:outline-none focus:border-[#c08020]"
+                              className="mt-1 w-full bg-[#111a28] border border-[#406080]/40 rounded-md p-2 text-sm text-[#e0e0e0] font-display focus:outline-none focus:border-[#c08020]"
                             />
                           </label>
                           <label className="block">
-                            <span className="text-[#e0b45a] text-xs font-fantasy">
+                            <span className="text-[#e0b45a] text-xs font-display">
                               {card.format === "trap" ? "Truth (Treasure)" : "Supporting Line"}
                             </span>
                             <textarea
                               value={card.body}
                               onChange={(e) => updateCardInBatch(batch.id, idx, { body: e.target.value })}
                               rows={2}
-                              className="mt-1 w-full bg-[#111a28] border border-[#406080]/40 rounded-md p-2 text-sm text-[#e0e0e0] font-fantasy focus:outline-none focus:border-[#c08020]"
+                              className="mt-1 w-full bg-[#111a28] border border-[#406080]/40 rounded-md p-2 text-sm text-[#e0e0e0] font-display focus:outline-none focus:border-[#c08020]"
                             />
                           </label>
                           <label className="block">
-                            <span className="text-[#e0b45a] text-xs font-fantasy">Kicker / Punchline</span>
+                            <span className="text-[#e0b45a] text-xs font-display">Kicker / Punchline</span>
                             <textarea
                               value={card.punchline}
                               onChange={(e) => updateCardInBatch(batch.id, idx, { punchline: e.target.value })}
                               rows={1}
-                              className="mt-1 w-full bg-[#111a28] border border-[#406080]/40 rounded-md p-2 text-sm text-[#e0e0e0] font-fantasy focus:outline-none focus:border-[#c08020]"
+                              className="mt-1 w-full bg-[#111a28] border border-[#406080]/40 rounded-md p-2 text-sm text-[#e0e0e0] font-display focus:outline-none focus:border-[#c08020]"
                             />
                           </label>
                           <button
                             onClick={() => handleSave(batch.id)}
                             disabled={savingId === batch.id}
-                            className="w-full px-3 py-2 rounded-lg bg-[#c08020] text-[#0d1520] font-bold text-sm font-fantasy transition-all disabled:opacity-50"
+                            className="w-full px-3 py-2 rounded-lg bg-[#c08020] text-[#0d1520] font-bold text-sm font-display transition-all disabled:opacity-50"
                           >
                             {savingId === batch.id ? "💾 Saving..." : "💾 Save Changes"}
                           </button>

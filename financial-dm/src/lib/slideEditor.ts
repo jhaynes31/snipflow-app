@@ -233,9 +233,8 @@ export function backgroundStyleFor(
 }
 
 // ── D&D visual themes ──────────────────────────────────────────────
-// Optional full-bleed texture backgrounds and decorative border frames
-// served as static assets from /public/themes. These are separate from the
-// flat BACKGROUNDS gradients and the user uploaded custom images.
+// Texture backgrounds and picture frame borders were retired with the
+// rebrand. The types and lookups stay so saved slides keep reading.
 
 export interface ThemeBackgroundOption {
   id: string;
@@ -252,41 +251,8 @@ export interface ThemeBackgroundOption {
   midtone?: boolean;
 }
 
-export const THEME_BACKGROUNDS: ThemeBackgroundOption[] = [
-  // The original set.
-  { id: "cracked-stone", label: "Cracked Stone", image: "/themes/backgrounds/cracked-stone.jpg", light: false },
-  { id: "dungeon-stone", label: "Dungeon Stone", image: "/themes/backgrounds/dungeon-stone.jpg", light: false },
-  { id: "dark-metal", label: "Dark Metal", image: "/themes/backgrounds/dark-metal.jpg", light: false },
-  { id: "golden-sky", label: "Golden Sky", image: "/themes/backgrounds/golden-sky.jpg", light: true, midtone: true },
-  { id: "deep-space", label: "Deep Space", image: "/themes/backgrounds/deep-space.jpg", light: false },
-  { id: "tree-bark", label: "Tree Bark", image: "/themes/backgrounds/tree-bark.jpg", light: false },
-  { id: "mossy-stone", label: "Mossy Stone", image: "/themes/backgrounds/mossy-stone.jpg", light: false },
-  { id: "obsidian", label: "Obsidian", image: "/themes/backgrounds/obsidian.jpg", light: false },
-  // Painted scenes from the same artist set (ids are stable; saved slides point at ids).
-  { id: "castle", label: "Castle", image: "/themes/backgrounds/castle.jpg", light: false },
-  { id: "dungeon", label: "Dungeon", image: "/themes/backgrounds/dungeon.jpg", light: false },
-  { id: "dungeon-bricks", label: "Dungeon Bricks", image: "/themes/backgrounds/dungeon-bricks.jpg", light: false },
-  { id: "mossy-cobbles", label: "Mossy Cobbles", image: "/themes/backgrounds/mossy-cobbles.jpg", light: false },
-  { id: "temple", label: "Temple", image: "/themes/backgrounds/temple.jpg", light: false },
-  { id: "temple-pillars", label: "Temple Pillars", image: "/themes/backgrounds/temple-pillars.jpg", light: false },
-  { id: "sword", label: "Sword", image: "/themes/backgrounds/sword.jpg", light: false },
-  { id: "swords", label: "Crossed Swords", image: "/themes/backgrounds/swords.jpg", light: false },
-  { id: "fire", label: "Fire", image: "/themes/backgrounds/fire.jpg", light: false },
-  { id: "volcano", label: "Volcano", image: "/themes/backgrounds/volcano.jpg", light: false },
-  { id: "mountains", label: "Mountains", image: "/themes/backgrounds/mountains.jpg", light: false },
-  { id: "forest", label: "Forest", image: "/themes/backgrounds/forest.jpg", light: false },
-  { id: "old-oak-bark", label: "Old Oak Bark", image: "/themes/backgrounds/old-oak-bark.jpg", light: false },
-  { id: "moon", label: "Moon", image: "/themes/backgrounds/moon.jpg", light: false },
-  { id: "starry-sky", label: "Starry Sky", image: "/themes/backgrounds/starry-sky.jpg", light: false },
-  { id: "sky", label: "Day Sky", image: "/themes/backgrounds/day-sky.jpg", light: true },
-  { id: "clouds", label: "Dusk Clouds", image: "/themes/backgrounds/dusk-clouds.jpg", light: false },
-  { id: "thunderstorm", label: "Thunderstorm", image: "/themes/backgrounds/thunderstorm.jpg", light: false },
-  { id: "rain", label: "Rain", image: "/themes/backgrounds/rain.jpg", light: false },
-  { id: "parchment-map", label: "Parchment Map", image: "/themes/backgrounds/parchment-map.jpg", light: true },
-  { id: "dragon-scales", label: "Dragon Scales", image: "/themes/backgrounds/dragon-scales.jpg", light: false },
-  { id: "tavern-wood", label: "Tavern Wood", image: "/themes/backgrounds/tavern-wood.jpg", light: false },
-  { id: "stained-glass", label: "Stained Glass", image: "/themes/backgrounds/stained-glass.jpg", light: false },
-];
+/** Retired with the rebrand: slides use flat brand colors. Kept empty so saved slides that point at an old id fall back to their flat background. */
+export const THEME_BACKGROUNDS: ThemeBackgroundOption[] = [];
 
 export interface ThemeBorderOption {
   id: string;
@@ -295,47 +261,8 @@ export interface ThemeBorderOption {
   image: string;
 }
 
-export const THEME_BORDERS: ThemeBorderOption[] = [
-  // The original set.
-  { id: "chains", label: "Chains", image: "/themes/borders/chains.png" },
-  { id: "vines", label: "Vines", image: "/themes/borders/vines.png" },
-  { id: "pillars", label: "Pillars", image: "/themes/borders/pillars.png" },
-  { id: "gold", label: "Gold", image: "/themes/borders/gold.png" },
-  { id: "moss", label: "Moss", image: "/themes/borders/moss.png" },
-  // Painted frames matching the painted backgrounds (about 11% thick).
-  { id: "castle-frame", label: "Castle", image: "/themes/borders/castle-frame.webp" },
-  { id: "dungeon-frame", label: "Dungeon", image: "/themes/borders/dungeon-frame.webp" },
-  { id: "dungeon-bricks-frame", label: "Dungeon Bricks", image: "/themes/borders/dungeon-bricks-frame.webp" },
-  { id: "mossy-cobbles-frame", label: "Mossy Cobbles", image: "/themes/borders/mossy-cobbles-frame.webp" },
-  { id: "temple-frame", label: "Temple", image: "/themes/borders/temple-frame.webp" },
-  { id: "temple-pillars-frame", label: "Temple Pillars", image: "/themes/borders/temple-pillars-frame.webp" },
-  { id: "sword-frame", label: "Sword", image: "/themes/borders/sword-frame.webp" },
-  { id: "swords-frame", label: "Crossed Swords", image: "/themes/borders/swords-frame.webp" },
-  { id: "fire-frame", label: "Fire", image: "/themes/borders/fire-frame.webp" },
-  { id: "volcano-frame", label: "Volcano", image: "/themes/borders/volcano-frame.webp" },
-  { id: "mountains-frame", label: "Mountains", image: "/themes/borders/mountains-frame.webp" },
-  { id: "forest-frame", label: "Forest", image: "/themes/borders/forest-frame.webp" },
-  { id: "old-oak-bark-frame", label: "Old Oak Bark", image: "/themes/borders/old-oak-bark-frame.webp" },
-  { id: "moon-frame", label: "Moon", image: "/themes/borders/moon-frame.webp" },
-  { id: "starry-sky-frame", label: "Starry Sky", image: "/themes/borders/starry-sky-frame.webp" },
-  { id: "day-sky-frame", label: "Day Sky", image: "/themes/borders/day-sky-frame.webp" },
-  { id: "dusk-clouds-frame", label: "Dusk Clouds", image: "/themes/borders/dusk-clouds-frame.webp" },
-  { id: "thunderstorm-frame", label: "Thunderstorm", image: "/themes/borders/thunderstorm-frame.webp" },
-  { id: "rain-frame", label: "Rain", image: "/themes/borders/rain-frame.webp" },
-  { id: "parchment-map-frame", label: "Parchment Map", image: "/themes/borders/parchment-map-frame.webp" },
-  { id: "dragon-scales-frame", label: "Dragon Scales", image: "/themes/borders/dragon-scales-frame.webp" },
-  { id: "tavern-wood-frame", label: "Tavern Wood", image: "/themes/borders/tavern-wood-frame.webp" },
-  { id: "stained-glass-frame", label: "Stained Glass", image: "/themes/borders/stained-glass-frame.webp" },
-  // Generated frames.
-  { id: "wrought-iron", label: "Wrought Iron", image: "/themes/borders/wrought-iron.webp" },
-  { id: "aged-gold", label: "Aged Gold", image: "/themes/borders/aged-gold.webp" },
-  { id: "weathered-stone", label: "Weathered Stone", image: "/themes/borders/weathered-stone.webp" },
-  { id: "rune-stone", label: "Rune Stone", image: "/themes/borders/rune-stone.webp" },
-  { id: "oak-wood", label: "Oak Wood", image: "/themes/borders/oak-wood.webp" },
-  { id: "thorns", label: "Thorns", image: "/themes/borders/thorns.webp" },
-  { id: "flame", label: "Flame", image: "/themes/borders/flame.webp" },
-  { id: "frost", label: "Frost", image: "/themes/borders/frost.webp" },
-];
+/** Retired with the rebrand: borders are simple solid color rules drawn by the slide itself. */
+export const THEME_BORDERS: ThemeBorderOption[] = [];
 
 export function isThemeBackground(id?: string): boolean {
   return !!id && THEME_BACKGROUNDS.some((t) => t.id === id);
@@ -471,15 +398,15 @@ export function roleClassName(role: ElementRole): string {
     case "brand":
       // Single line, never wraps: a wrapped brand line used to lose "DM" to
       // a hidden second line in exports.
-      return "uppercase tracking-widest text-[1.65cqw] font-fantasy whitespace-nowrap overflow-hidden";
+      return "uppercase tracking-widest text-[1.65cqw] font-display whitespace-nowrap overflow-hidden";
     case "tag":
-      return "uppercase tracking-widest text-[1.4cqw] font-fantasy whitespace-nowrap overflow-hidden";
+      return "uppercase tracking-widest text-[1.4cqw] font-display whitespace-nowrap overflow-hidden";
     case "heading":
-      return "font-fantasy font-bold text-[4.2cqw] leading-snug break-words line-clamp-4 overflow-hidden";
+      return "font-display font-bold text-[4.2cqw] leading-snug break-words line-clamp-4 overflow-hidden";
     case "body":
-      return "font-fantasy text-[3.5cqw] leading-[1.6] break-words line-clamp-[14] overflow-hidden";
+      return "font-display text-[3.5cqw] leading-[1.6] break-words line-clamp-[14] overflow-hidden";
     case "custom":
-      return "font-fantasy font-semibold text-[2.8cqw] leading-snug break-words line-clamp-[10] overflow-hidden";
+      return "font-display font-semibold text-[2.8cqw] leading-snug break-words line-clamp-[10] overflow-hidden";
   }
 }
 

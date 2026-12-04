@@ -1,7 +1,7 @@
 import { SHELL_CONFIG } from "./adminShell";
 
 /**
- * Pure helpers for the Tavern Keeper's Morning (spec, Sections 4 to 6).
+ * Pure helpers for Home.
  * Everything here is counts and dates: no AI, no urgency copy, and no
  * lead or recruit details beyond a name.
  */
@@ -118,7 +118,7 @@ const plural = (n: number, one: string, many: string) => `${n === 1 ? "one" : n}
 /**
  * Section 5.2: one line built from the counts, in a fixed order, at most
  * four parts. Null when nothing needs John, so the caller can show the
- * quiet-tavern line instead. No AI, no urgency words.
+ * quiet line instead. No AI, no urgency words.
  */
 export function dayLine(c: DayLineCounts): string | null {
   const parts: string[] = [];
@@ -147,5 +147,5 @@ export function ymdInZone(iso: string, timeZone: string = SHELL_CONFIG.weekStart
 }
 
 export function quietLine(word: string): string {
-  return `Quiet tavern this ${word.toLowerCase()}. Nothing needs you right now.`;
+  return `Quiet ${word.toLowerCase()}. Nothing needs you right now.`;
 }

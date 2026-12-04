@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { BRAND_NAME, BRAND_TAGLINE } from "~/lib/brand";
 import { sql } from "~/db";
 import { requireAdmin } from "~/server/auth";
 import {
@@ -16,8 +17,6 @@ import {
   parseJsonReply,
 } from "./contentVoice";
 import { statFactFor, topicPromptLines, type TopicSelection } from "./topics";
-import { campaignPromptBlock } from "~/server/campaign";
-import { ensureCtaLine, type CampaignContext } from "~/lib/campaign";
 import { friendlyError } from "~/server/publicError";
 
 
@@ -47,11 +46,8 @@ export interface SocialCard {
 export interface SocialCardGenerateInput {
   format: SocialCardFormat;
   tone: string;
-  dndThemed: boolean;
   /** One card per selection (up to three). */
   topics: TopicSelection[];
-  /** Optional campaign brief context (Quest Board). Without it nothing changes. */
-  campaign?: CampaignContext;
 }
 
 /** A generated batch: the cards plus a shared caption and hashtag set. */
@@ -72,7 +68,6 @@ export interface SavedSocialCardBatch {
   id: number;
   format: SocialCardFormat;
   tone: string;
-  dndThemed: boolean;
   caption: string;
   hashtags: string[];
   cards: SocialCard[];
@@ -111,14 +106,13 @@ function capText(s: string, cap: number): string {
 function buildSocialCardSystemPrompt(
   format: SocialCardFormat,
   tone: string,
-  dndThemed: boolean,
 ): string {
   const formatGuidance =
     format === "trap"
       ? `FORMAT (Trap or Treasure): Each card boldly presents a common financial myth or false belief and then busts it with the truth. Write:
 - headline: the MYTH, a common false belief people hold, stated as the trap. Tie it to the card's pain point so the viewer recognizes their own thinking. Make it bold and attention grabbing.
 - body: the TRUTH, the clear fact that busts the myth, drawn directly from the supporting fact. State it plainly and confidently, in words anyone can follow.
-- punchline: a short, satisfying closing line that lands the point, the way the bartender would send you off.
+- punchline: a short, satisfying closing line that lands the point, the way John would send you off.
 Keep the myth and the truth each short enough to fit a square social card.
 
 LENGTH CAPS (strict, the card is a fixed square and MUST never overflow):
@@ -136,9 +130,9 @@ LENGTH CAPS (strict, the card is a fixed square and MUST never overflow):
 - body: at most 200 characters.
 - punchline: at most 60 characters.`;
 
-  return `You are writing square, share ready social cards for John, a licensed life insurance agent and the creator of the brand "The Financial DM" (Foster Financial Group). Every word on the cards, in the caption, and in the hashtags is written by the character described below, and card text is what a viewer reads on a phone in a few seconds.
+  return `You are writing square, share ready social cards for ${BRAND_NAME}, the creator of "${BRAND_TAGLINE}". Every word on the cards, in the caption, and in the hashtags is written by the character described below, and card text is what a viewer reads on a phone in a few seconds.
 
-${buildVoiceBlock({ tone, dndThemed, medium: "card" })}
+${buildVoiceBlock({ tone, medium: "card" })}
 
 ${formatGuidance}
 
@@ -185,11 +179,11 @@ export const generateSocialCards = createServerFn({ method: "POST" })
         }
         return lines.join("\n");
       })
-      .join("\n\n") + (data.campaign ? "\n\n" + campaignPromptBlock(data.campaign, "card") : "");
+      .join("\n\n");
 
     const text = await callClaude({
       tag: "socialCardGenerator",
-      system: buildSocialCardSystemPrompt(format, tone, Boolean(data.dndThemed)),
+      system: buildSocialCardSystemPrompt(format, tone),
       user,
       maxTokens: 2048,
     });
@@ -241,19 +235,19 @@ export const generateSocialCards = createServerFn({ method: "POST" })
         format,
         headline: capText(cleanText(shown || "Know your numbers."), CARD_CAPS.headline),
         body: "A plan built on real numbers beats guessing every time.",
-        punchline: "Pull up a stool. The Financial DM has you.",
+        punchline: "Money, broken down. One idea at a time.",
       });
     }
     const captions = Array.isArray(parsed)
       ? []
-      : normalizeCaptions(parsed.captions, parsed.caption).map((x) => ensureCtaLine(x, data.campaign));
+      : normalizeCaptions(parsed.captions, parsed.caption);
     const hashtags = Array.isArray(parsed) ? [] : normalizeHashtags(parsed.hashtags);
     // Call to action options, each with a card John can add at the end of the batch.
     const rawCtaCards = !Array.isArray(parsed) && Array.isArray(parsed.ctaCards) ? parsed.ctaCards : [];
-    const callToActions = Array.isArray(parsed) ? [] : normalizeCaptions(parsed.callToActions, parsed.callToAction).map((x) => ensureCtaLine(x, data.campaign));
+    const callToActions = Array.isArray(parsed) ? [] : normalizeCaptions(parsed.callToActions, parsed.callToAction);
     const ctaCards: SocialCard[] = callToActions.map((line, i) => {
       const raw = rawCtaCards[i];
-      const body = capText(ensureCtaLine(cleanText(raw?.body) || line, data.campaign), CARD_CAPS.body);
+      const body = capText(cleanText(raw?.body) || line, CARD_CAPS.body);
       return {
         topic: "Call to action",
         fact: "",
@@ -261,7 +255,7 @@ export const generateSocialCards = createServerFn({ method: "POST" })
         format,
         headline: capText(cleanText(raw?.headline) || "Want a straight answer?", CARD_CAPS.headline),
         body,
-        punchline: capText(cleanText(raw?.punchline) || "Pull up a stool. The Financial DM has you.", CARD_CAPS.punchline),
+        punchline: capText(cleanText(raw?.punchline) || "Money, broken down. One idea at a time.", CARD_CAPS.punchline),
       };
     });
     return { cards, caption: captions[0] ?? "", captions, hashtags, callToAction: callToActions[0] ?? "", callToActions, ctaCards };
@@ -296,7 +290,6 @@ export const initSocialCardsTable = createServerFn()
 export interface SaveSocialCardsInput {
   format: SocialCardFormat;
   tone: string;
-  dndThemed: boolean;
   caption: string;
   hashtags: string[];
   cards: SocialCard[];
@@ -314,7 +307,7 @@ export const saveSocialCards = createServerFn({ method: "POST" })
       await ensureSocialCardsTable();
       const result = await sql()`
         INSERT INTO social_cards (format, tone, dnd_themed, cards, caption, hashtags, theme_background, theme_border)
-        VALUES (${data.format}, ${data.tone}, ${data.dndThemed}, ${JSON.stringify(
+        VALUES (${data.format}, ${data.tone}, ${false}, ${JSON.stringify(
           data.cards,
         )}, ${data.caption || ""}, ${(data.hashtags || []).join(" ")}, ${themeId(data.themeBackground)}, ${themeId(data.themeBorder)})
         RETURNING id
@@ -344,7 +337,6 @@ export const getSavedSocialCards = createServerFn()
         id: Number(r.id),
         format: (String(r.format ?? "stat") === "trap" ? "trap" : "stat") as SocialCardFormat,
         tone: String(r.tone ?? ""),
-        dndThemed: Boolean(r.dnd_themed),
         caption: String(r.caption ?? ""),
         hashtags: (String(r.hashtags ?? "") || "").split(/\s+/).filter(Boolean),
         cards,

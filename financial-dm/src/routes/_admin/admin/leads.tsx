@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_admin/admin/leads")({
   component: DashboardPage,
 });
 
-// Lead outcomes (Quest Board spec, Section 8.4): the original three plus
+// Lead outcomes: the original three plus
 // Showed, Sold, and Not a fit. Each change is timestamped on the server.
 const STATUS_OPTIONS: readonly string[] = LEAD_STATUSES;
 const STATUS_COLORS: Record<string, string> = {
@@ -22,7 +22,7 @@ const STATUS_COLORS: Record<string, string> = {
   "Not a fit": "bg-gray-800/60 text-gray-400 border-gray-600/40",
 };
 
-/** Filter values: every lead, leads with no campaign tag, or one quest by id. */
+/** Filter values: every lead, leads with no link tag, or one old campaign link by id. */
 type QuestFilter = "all" | "none" | `q:${number}`;
 
 function DashboardPage() {
@@ -109,7 +109,7 @@ function DashboardPage() {
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm("Banish this adventurer from the records?")) return;
+    if (!confirm("Delete this lead for good?")) return;
     setUpdatingId(id);
     setActionError("");
     try {
@@ -145,11 +145,11 @@ function DashboardPage() {
   const historyTitle = (lead: Lead) =>
     lead.status_history.length ? lead.status_history.map((h) => `${h.status}${h.at ? ` · ${formatDate(h.at)}` : ""}`).join("\n") : undefined;
 
-  // Quest column and filter (Section 8.4). The quests come from the leads
-  // themselves, so the list only ever shows quests that have brought someone in.
-  const questsSeen = Array.from(new Map(leads.filter((l) => l.quest_id != null).map((l) => [l.quest_id as number, l.quest_name || `Quest ${l.quest_id}`])).entries()).sort((a, b) => a[1].localeCompare(b[1]));
+  // Source column and filter. Older leads may carry a campaign link tag from
+  // before the rebrand; the filter only appears when some lead has one.
+  const questsSeen = Array.from(new Map(leads.filter((l) => l.quest_id != null).map((l) => [l.quest_id as number, l.quest_name || `Link ${l.quest_id}`])).entries()).sort((a, b) => a[1].localeCompare(b[1]));
   const visible = leads.filter((l) => (questFilter === "all" ? true : questFilter === "none" ? l.quest_id == null : l.quest_id === Number(questFilter.slice(2))));
-  const questDisplay = (lead: Lead) => (lead.quest_id != null ? lead.quest_name || `Quest ${lead.quest_id}` : lead.campaign_slug ? `/${lead.campaign_slug}` : "—");
+  const questDisplay = (lead: Lead) => (lead.quest_id != null ? lead.quest_name || `Link ${lead.quest_id}` : lead.campaign_slug ? `/${lead.campaign_slug}` : "—");
 
   return (
     <main
@@ -159,31 +159,30 @@ function DashboardPage() {
       <div className="max-w-6xl mx-auto">
         {/* Logo */}
         <div className="text-center mb-4">
-          <img src="/logo.png" alt="The Financial DM" className="h-20 sm:h-24 mx-auto drop-shadow-lg" />
         </div>
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-fantasy text-[#c08020]"
+            <h1 className="text-2xl sm:text-3xl font-display text-[#c08020]"
               style={{ textShadow: "0 0 20px rgba(192, 128, 32, 0.3)" }}
             >
               ⚔️ Lead Dashboard ⚔️
             </h1>
-            <p className="text-[#a0a0a0] text-xs font-fantasy mt-1">
-              The Financial DM: {leads.length} adventurers found{questFilter !== "all" ? ` · showing ${visible.length}` : ""}
+            <p className="text-[#a0a0a0] text-xs font-display mt-1">
+              {leads.length} lead{leads.length === 1 ? "" : "s"}{questFilter !== "all" ? ` · showing ${visible.length}` : ""}
             </p>
           </div>
           <div className="flex gap-2 flex-wrap items-center">
             {(questsSeen.length > 0 || questFilter !== "all") && (
-              <label className="flex items-center gap-2 text-xs font-fantasy text-[#a0a0a0]">
-                Quest
+              <label className="flex items-center gap-2 text-xs font-display text-[#a0a0a0]">
+                Link
                 <select
                   value={questFilter}
                   onChange={(e) => setQuestFilter(e.target.value as QuestFilter)}
-                  className="px-2 py-2 rounded-lg border border-[#406080]/40 bg-transparent text-[#e0e0e0] text-xs font-fantasy"
+                  className="px-2 py-2 rounded-lg border border-[#406080]/40 bg-transparent text-[#e0e0e0] text-xs font-display"
                   data-quest-filter
                 >
-                  <option value="all" className="bg-gray-900">All quests</option>
+                  <option value="all" className="bg-gray-900">All sources</option>
                   <option value="none" className="bg-gray-900">Unattributed</option>
                   {questsSeen.map(([id, name]) => (
                     <option key={id} value={`q:${id}`} className="bg-gray-900">
@@ -196,11 +195,11 @@ function DashboardPage() {
             <button
               onClick={fetchLeads}
               disabled={loading}
-              className="px-4 py-2 rounded-lg border border-[#406080]/40 text-[#e0e0e0] hover:bg-[#204060]/20 transition-all font-fantasy text-sm disabled:opacity-50"
+              className="px-4 py-2 rounded-lg border border-[#406080]/40 text-[#e0e0e0] hover:bg-[#204060]/20 transition-all font-display text-sm disabled:opacity-50"
             >
               {loading ? "Scrying..." : "🔄 Refresh"}
             </button>
-            <button type="button" onClick={() => setShowAdd(true)} className="px-4 py-2 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold font-fantasy text-sm" data-add-lead>
+            <button type="button" onClick={() => setShowAdd(true)} className="px-4 py-2 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold font-display text-sm" data-add-lead>
               ➕ Add a lead
             </button>
           </div>
@@ -219,7 +218,7 @@ function DashboardPage() {
         )}
 
         {actionError && (
-          <div className="mb-4 p-3 rounded-lg bg-red-900/20 border border-red-700/30 text-red-300 text-sm font-fantasy">
+          <div className="mb-4 p-3 rounded-lg bg-red-900/20 border border-red-700/30 text-red-300 text-sm font-display">
             {actionError}
           </div>
         )}
@@ -230,7 +229,7 @@ function DashboardPage() {
             <table className="w-full text-sm text-left">
               <thead>
                 <tr
-                  className="text-[#c08020] font-fantasy text-xs uppercase tracking-wider"
+                  className="text-[#c08020] font-display text-xs uppercase tracking-wider"
                   style={{ background: "linear-gradient(180deg, #162030 0%, #0d1520 100%)" }}
                 >
                   <th className="px-4 py-3 whitespace-nowrap">Name</th>
@@ -241,7 +240,7 @@ function DashboardPage() {
                   <th className="px-4 py-3 whitespace-nowrap hidden lg:table-cell">Concern</th>
                   <th className="px-4 py-3 whitespace-nowrap hidden xl:table-cell">Timeline</th>
                   <th className="px-4 py-3 whitespace-nowrap hidden lg:table-cell">Type</th>
-                  <th className="px-4 py-3 whitespace-nowrap hidden md:table-cell">Quest</th>
+                  <th className="px-4 py-3 whitespace-nowrap hidden md:table-cell">Link</th>
                   <th className="px-4 py-3 whitespace-nowrap hidden md:table-cell">Result</th>
                   <th className="px-4 py-3 whitespace-nowrap hidden md:table-cell">Source</th>
                   <th className="px-4 py-3 whitespace-nowrap hidden sm:table-cell">Date</th>
@@ -252,8 +251,8 @@ function DashboardPage() {
               <tbody className="divide-y divide-[#406080]/10">
                 {visible.length === 0 && !loading && (
                   <tr>
-                    <td colSpan={14} className="px-4 py-12 text-center text-[#606080] font-fantasy">
-                      {leads.length === 0 ? "No adventurers have completed the quest yet." : "No adventurers match that quest."}
+                    <td colSpan={14} className="px-4 py-12 text-center text-[#606080] font-display">
+                      {leads.length === 0 ? "No one has finished a quiz yet." : "No leads match that filter."}
                     </td>
                   </tr>
                 )}
@@ -286,7 +285,7 @@ function DashboardPage() {
                     </td>
                     <td className="px-4 py-3 hidden lg:table-cell whitespace-nowrap">
                       <span
-                        className={`inline-block px-2 py-0.5 rounded text-xs font-fantasy border ${
+                        className={`inline-block px-2 py-0.5 rounded text-xs font-display border ${
                           lead.quiz_type === "financial-health"
                             ? "bg-[#c08020]/15 text-[#c08020] border-[#c08020]/40"
                             : "bg-[#204060]/30 text-[#a0c8e0] border-[#406080]/40"
@@ -313,7 +312,7 @@ function DashboardPage() {
                         onChange={(e) => handleStatusChange(lead.id, e.target.value)}
                         disabled={updatingId === lead.id}
                         title={historyTitle(lead)}
-                        className={`text-xs font-fantasy px-2 py-1 rounded border cursor-pointer transition-all ${
+                        className={`text-xs font-display px-2 py-1 rounded border cursor-pointer transition-all ${
                           STATUS_COLORS[lead.status] || STATUS_COLORS["New"]
                         } ${updatingId === lead.id ? "opacity-50" : ""}`}
                         style={{ background: "transparent" }}
@@ -325,13 +324,13 @@ function DashboardPage() {
                           </option>
                         ))}
                       </select>
-                      {outcomeNote(lead) && <p className="text-[10px] text-[#808080] font-fantasy mt-1 whitespace-nowrap" data-outcome-note>{outcomeNote(lead)}</p>}
+                      {outcomeNote(lead) && <p className="text-[10px] text-[#808080] font-display mt-1 whitespace-nowrap" data-outcome-note>{outcomeNote(lead)}</p>}
                     </td>
                     <td className="px-2 py-3">
                       <button
                         onClick={() => handleDelete(lead.id)}
                         disabled={updatingId === lead.id}
-                        className="text-red-400/60 hover:text-red-400 text-sm font-fantasy transition-colors disabled:opacity-30"
+                        className="text-red-400/60 hover:text-red-400 text-sm font-display transition-colors disabled:opacity-30"
                         title="Delete lead"
                       >
                         🗑️
@@ -348,14 +347,14 @@ function DashboardPage() {
         {loading && leads.length === 0 && !error && (
           <div className="flex flex-col items-center gap-3 py-16">
             <div className="w-10 h-10 border-3 border-[#c08020] border-t-transparent rounded-full animate-spin" />
-            <p className="text-[#a0a0a0] font-fantasy text-sm">Scrying for adventurers...</p>
+            <p className="text-[#a0a0a0] font-display text-sm">Scrying for adventurers...</p>
           </div>
         )}
 
         {/* Mobile card view (visible only on small screens) */}
         {!error && !loading && leads.length === 0 && (
-          <p className="sm:hidden text-center text-[#606080] font-fantasy py-8">
-            No adventurers have completed the quest yet.
+          <p className="sm:hidden text-center text-[#606080] font-display py-8">
+            No one has finished a quiz yet.
           </p>
         )}
         {visible.length > 0 && (
@@ -373,7 +372,7 @@ function DashboardPage() {
                       value={lead.status}
                       onChange={(e) => handleStatusChange(lead.id, e.target.value)}
                       disabled={updatingId === lead.id}
-                      className={`text-xs font-fantasy px-2 py-1 rounded border cursor-pointer ${
+                      className={`text-xs font-display px-2 py-1 rounded border cursor-pointer ${
                         STATUS_COLORS[lead.status] || STATUS_COLORS["New"]
                       }`}
                       style={{ background: "transparent" }}
@@ -401,7 +400,7 @@ function DashboardPage() {
                   <p>{lead.phone}</p>
                   <p>Age: {lead.age_range} · Deps: {lead.dependents} · Concern: {lead.biggest_concern}</p>
                   <p>Timeline: {lead.timeline} · Type: {quizTypeLabel(lead.quiz_type)} · Source: {utmDisplay(lead)}</p>
-                  <p>Quest: {questDisplay(lead)}{outcomeNote(lead) ? ` · ${outcomeNote(lead)}` : ""}</p>
+                  <p>Source: {questDisplay(lead)}{outcomeNote(lead) ? ` · ${outcomeNote(lead)}` : ""}</p>
                   <p>Result: {resultDisplay(lead)}</p>
                   <p className="text-[#606080]">{formatDate(lead.created_at)}</p>
                 </div>
@@ -435,20 +434,20 @@ function OutcomeDialog({ status, name, onCancel, onConfirm }: { status: string; 
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: "rgba(8, 14, 22, 0.85)" }} onClick={onCancel}>
       <div role="dialog" aria-modal="true" className="w-full max-w-sm rounded-xl border-2 border-[#406080]/50 shadow-2xl p-5 space-y-4" style={{ background: "linear-gradient(180deg, #0d1520 0%, #111a28 100%)" }} onClick={(e) => e.stopPropagation()} data-outcome-dialog>
         <div>
-          <h3 className="text-lg font-fantasy text-[#c08020]">{notAFit ? "Why not a fit?" : "What did they buy?"}</h3>
-          <p className="text-xs text-[#a0a0a0] font-fantasy mt-1">{name ? `${name} · ` : ""}{notAFit ? "This shows whether a quest is bringing in the right people." : "Product type only. No amounts are stored."}</p>
+          <h3 className="text-lg font-display text-[#c08020]">{notAFit ? "Why not a fit?" : "What did they buy?"}</h3>
+          <p className="text-xs text-[#a0a0a0] font-display mt-1">{name ? `${name} · ` : ""}{notAFit ? "This shows whether a post is bringing in the right people." : "Product type only. No amounts are stored."}</p>
         </div>
         <div className="space-y-2">
           {options.map((o) => (
-            <label key={o.id} className={`flex items-center gap-3 px-3 py-2 rounded-lg border cursor-pointer text-sm font-fantasy ${choice === o.id ? "border-[#c08020]/60 bg-[#c08020]/10 text-[#e0e0e0]" : "border-[#406080]/30 text-[#a0a0a0] hover:border-[#406080]/60"}`}>
+            <label key={o.id} className={`flex items-center gap-3 px-3 py-2 rounded-lg border cursor-pointer text-sm font-display ${choice === o.id ? "border-[#c08020]/60 bg-[#c08020]/10 text-[#e0e0e0]" : "border-[#406080]/30 text-[#a0a0a0] hover:border-[#406080]/60"}`}>
               <input type="radio" name="outcome-choice" value={o.id} checked={choice === o.id} onChange={() => setChoice(o.id)} className="accent-[#c08020]" />
               {o.label}
             </label>
           ))}
         </div>
         <div className="flex gap-3 pt-1">
-          <button type="button" onClick={onCancel} className="flex-1 px-4 py-2 rounded-lg border border-[#406080]/50 text-[#a0a0a0] hover:text-[#e0e0e0] font-fantasy text-sm">Cancel</button>
-          <button type="button" onClick={() => onConfirm(choice)} className="flex-1 px-4 py-2 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold font-fantasy text-sm" data-outcome-confirm>
+          <button type="button" onClick={onCancel} className="flex-1 px-4 py-2 rounded-lg border border-[#406080]/50 text-[#a0a0a0] hover:text-[#e0e0e0] font-display text-sm">Cancel</button>
+          <button type="button" onClick={() => onConfirm(choice)} className="flex-1 px-4 py-2 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold font-display text-sm" data-outcome-confirm>
             Save
           </button>
         </div>
@@ -484,8 +483,8 @@ function AddLeadForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =>
   };
   return (
     <form onSubmit={submit} className="mb-4 rounded-xl border border-[#c08020]/40 bg-[#111a28] p-4 space-y-3" data-add-lead-form>
-      <h2 className="font-fantasy text-[#c08020]">Add a lead</h2>
-      <p className="text-[11px] text-[#a0a0a0] font-fantasy">For someone who called, texted, or was sent your way. They start at New, same as a quiz lead. No email goes out for leads you add yourself.</p>
+      <h2 className="font-display text-[#c08020]">Add a lead</h2>
+      <p className="text-[11px] text-[#a0a0a0] font-display">For someone who called, texted, or was sent your way. They start at New, same as a quiz lead. No email goes out for leads you add yourself.</p>
       <div className="grid gap-2 sm:grid-cols-2">
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" maxLength={120} className={input} required autoFocus data-add-lead-name />
         <select value={source} onChange={(e) => setSource(e.target.value)} className={input} aria-label="How they found you" data-add-lead-source>
@@ -499,8 +498,8 @@ function AddLeadForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =>
       <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} placeholder="A note for yourself (optional)" className={`${input} resize-none`} data-add-lead-note />
       {error && <p className="text-red-300 text-xs" data-add-lead-error>{error}</p>}
       <div className="flex gap-2">
-        <button type="submit" disabled={busy} className="px-4 py-2 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold font-fantasy text-sm disabled:opacity-50" data-add-lead-submit>{busy ? "Adding..." : "Add lead"}</button>
-        <button type="button" onClick={onCancel} className="px-3 py-2 rounded-lg border border-[#406080]/40 text-[#a0a0a0] hover:text-[#e0e0e0] font-fantasy text-sm">Cancel</button>
+        <button type="submit" disabled={busy} className="px-4 py-2 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold font-display text-sm disabled:opacity-50" data-add-lead-submit>{busy ? "Adding..." : "Add lead"}</button>
+        <button type="button" onClick={onCancel} className="px-3 py-2 rounded-lg border border-[#406080]/40 text-[#a0a0a0] hover:text-[#e0e0e0] font-display text-sm">Cancel</button>
       </div>
     </form>
   );

@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { BRAND_NAME, BRAND_TAGLINE } from "~/lib/brand";
 import { sql } from "~/db";
 import { requireAdmin } from "~/server/auth";
 import {
@@ -35,7 +36,6 @@ export interface BrollInput {
   fact: string;
   painPoint: string;
   tone: string;
-  dndThemed: boolean;
   hook: string;
   /** Full script including the hook as its first line. */
   script: string;
@@ -64,17 +64,17 @@ const STYLE_GUIDANCE: Record<BrollStyle, string> = {
   library:
     "SHOOTING STYLE: MOSTLY MY CLIPS. John wants to cut this video from footage he already has. Use a library clip (source \"clip\" with its clipId) wherever one fits the line, even loosely, and fill only the real gaps with a text card or a stock clip. If the library is empty, plan as MIXED.",
   filmed:
-    "SHOOTING STYLE: MOSTLY FILMED. John is behind the camera with a phone and simple props. Favor things he can film in a home, a kitchen, a car, or a tavern themed corner. Use stock or screen only when filming is impractical, and keep text cards to one or two.",
+    "SHOOTING STYLE: MOSTLY FILMED. John is behind the camera with a phone and simple props. Favor things he can film in a home, a kitchen, a car, or a plain corner with good light. Use stock or screen only when filming is impractical, and keep text cards to one or two.",
   stock:
     "SHOOTING STYLE: MOSTLY STOCK. John is not filming today. Favor clips he can find on a stock footage site, described with search friendly terms (for example \"person opening a paycheck envelope at a kitchen table\"), plus text cards. No shots that require John on camera.",
   textcards:
     "SHOOTING STYLE: TEXT CARDS. This video is voice over on screen text and simple graphics. Every shot is a text card or a simple graphic; the on screen text carries the whole video, so make it especially sharp.",
 };
 
-function buildBrollSystemPrompt(tone: string, dndThemed: boolean, style: BrollStyle): string {
-  return `You are planning the b roll (the footage shown while the voice over plays) for a short vertical video by John, a licensed life insurance agent and the creator of the brand "The Financial DM". John has already recorded or will record the script below as voice over. Your job is a shot list he can take on a shoot day, plus the on screen text for each shot. The on screen text is what a viewer actually reads, so it must sound like the character described below.
+function buildBrollSystemPrompt(tone: string, style: BrollStyle): string {
+  return `You are planning the b roll (the footage shown while the voice over plays) for a short vertical video by ${BRAND_NAME}, the creator of "${BRAND_TAGLINE}". John has already recorded or will record the script below as voice over. Your job is a shot list he can take on a shoot day, plus the on screen text for each shot. The on screen text is what a viewer actually reads, so it must sound like the character described below.
 
-${buildVoiceBlock({ tone, dndThemed, medium: "shot list" })}
+${buildVoiceBlock({ tone, medium: "shot list" })}
 
 ${STYLE_GUIDANCE[style]}
 
@@ -83,9 +83,9 @@ SHOT LIST REQUIREMENTS:
 - For each beat, "beat" is the EXACT text of the script lines it covers, copied word for word from the script (do not paraphrase, do not shorten). This is how the shot gets lined up under the voice over.
 - "shot" is what to film or source for that beat, tied to what the line actually says: a concrete subject, action, and setting, 1 to 2 sentences. Never generic ("stock footage of money"). If the line mentions a paycheck, show a paycheck; if it mentions leaving a job, show a desk being cleared.
 - "source" is one of: "film" (John films it himself), "stock" (a stock footage clip; describe it with search friendly terms), "screen" (a screen recording, for example a calculator or a bank app), "text" (a plain text card or simple graphic), "clip" (a clip from John's own library, listed in the message; set "clipId" to its id and say in "shot" how to use it). Prefer a library clip over stock when one fits.
-- "onScreenText" is the text shown over that shot: 8 WORDS OR FEWER, plain language, in the bartender's voice, no insurance jargon left unexplained, no hashtags, no emoji. It should reinforce the line, not repeat it word for word. Every shot needs one.
+- "onScreenText" is the text shown over that shot: 8 WORDS OR FEWER, plain language, in John's voice, no insurance jargon left unexplained, no hashtags, no emoji. It should reinforce the line, not repeat it word for word. Every shot needs one.
 - "notes" is optional: props, framing, lighting, or a tip ("shoot the hook in one take, eye level").
-- The first beat is the hook and its shot should be the strongest, most stopping image in the list. The last beat is the call to action; its on screen text can name John or "book a free call".
+- The first beat is the hook and its shot should be the strongest, most stopping image in the list. The last beat is the call to action; its on screen text can name John or say "follow for tomorrow".
 
 ${FORMATTING_RULES}
 
@@ -139,7 +139,7 @@ ${libraryBlock}`;
 
     const text = await callClaude({
       tag: "brollGenerator",
-      system: buildBrollSystemPrompt(tone, Boolean(data.dndThemed), style),
+      system: buildBrollSystemPrompt(tone, style),
       user,
       maxTokens: 2048,
     });
@@ -182,7 +182,6 @@ ${libraryBlock}`;
       fact: data.fact,
       painPoint: cleanText(data.painPoint),
       tone,
-      dndThemed: Boolean(data.dndThemed),
       hook: cleanText(data.hook),
       script,
       callToAction: cleanText(data.callToAction),
@@ -232,7 +231,7 @@ export const saveBroll = createServerFn({ method: "POST" })
       await ensureBrollTable();
       const result = await sql()`
         INSERT INTO saved_broll (script_id, title, topic, fact, pain_point, tone, dnd_themed, hook, script, call_to_action, style, total_seconds, shots)
-        VALUES (${data.scriptId ?? null}, ${data.title}, ${data.topic}, ${data.fact}, ${data.painPoint || ""}, ${data.tone}, ${data.dndThemed}, ${data.hook}, ${data.script}, ${data.callToAction}, ${data.style}, ${Math.round(data.totalSeconds || 0)}, ${JSON.stringify(data.shots || [])})
+        VALUES (${data.scriptId ?? null}, ${data.title}, ${data.topic}, ${data.fact}, ${data.painPoint || ""}, ${data.tone}, ${false}, ${data.hook}, ${data.script}, ${data.callToAction}, ${data.style}, ${Math.round(data.totalSeconds || 0)}, ${JSON.stringify(data.shots || [])})
         RETURNING id
       `;
       return { ok: true, id: Number(result[0]?.id) };
@@ -274,7 +273,6 @@ export const getSavedBroll = createServerFn()
       fact: String(r.fact ?? ""),
       painPoint: String(r.pain_point ?? ""),
       tone: String(r.tone ?? ""),
-      dndThemed: Boolean(r.dnd_themed),
       hook: String(r.hook ?? ""),
       script: String(r.script ?? ""),
       callToAction: String(r.call_to_action ?? ""),

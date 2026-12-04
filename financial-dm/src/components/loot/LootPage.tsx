@@ -32,21 +32,21 @@ export default function LootPage({ page }: { page: LootPageContent }) {
       <style>{PRINT_CSS}</style>
 
       <div className="loot-toolbar max-w-3xl mx-auto mb-4 flex flex-wrap items-center justify-between gap-3">
-        <a href="/" className="text-[#a0a0a0] hover:text-[#e0e0e0] text-sm font-fantasy">
+        <a href="/" className="text-[#a0a0a0] hover:text-[#e0e0e0] text-sm font-display">
           ← The Financial DM
         </a>
         <div className="flex gap-2">
           <a
             href={lootPdfUrl(page.id)}
             download
-            className="px-4 py-2 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold font-fantasy text-sm shadow-lg shadow-[#c08020]/20"
+            className="px-4 py-2 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold font-display text-sm shadow-lg shadow-[#c08020]/20"
           >
             ⬇️ Download PDF
           </a>
           <button
             type="button"
             onClick={() => window.print()}
-            className="px-4 py-2 rounded-lg border border-[#406080]/60 text-[#e0e0e0] hover:border-[#c08020] font-fantasy text-sm"
+            className="px-4 py-2 rounded-lg border border-[#406080]/60 text-[#e0e0e0] hover:border-[#c08020] font-display text-sm"
           >
             🖨️ Print
           </button>
@@ -61,15 +61,15 @@ export default function LootPage({ page }: { page: LootPageContent }) {
               {page.icon === "chest" ? <TreasureChest open={false} className="w-16 h-16" /> : <D20Icon />}
             </div>
             <div className="min-w-0">
-              <p className="loot-kicker font-fantasy text-[#7a5f30] text-[11px] tracking-[0.25em] uppercase">The Financial DM · Loot drop</p>
-              <h1 className="font-fantasy text-[#3a2c1a] text-2xl sm:text-3xl leading-tight mt-0.5">{page.title}</h1>
+              <p className="loot-kicker font-display text-[#7a5f30] text-[11px] tracking-[0.25em] uppercase">The Financial DM · Loot drop</p>
+              <h1 className="font-display text-[#3a2c1a] text-2xl sm:text-3xl leading-tight mt-0.5">{page.title}</h1>
               <p className="text-[#7a5f30] italic text-sm sm:text-base mt-1">{page.subtitle}</p>
             </div>
           </header>
 
           {/* 2. John's intro */}
           <p className="loot-john mt-4 rounded-r-lg border-l-4 border-[#c08020] bg-[#fff8e6]/70 px-4 py-2.5 text-[15px] leading-relaxed">
-            <span className="font-fantasy text-[#8b6914]">John says: </span>
+            <span className="font-display text-[#8b6914]">John says: </span>
             {page.intro}
           </p>
 
@@ -83,7 +83,7 @@ export default function LootPage({ page }: { page: LootPageContent }) {
           {/* 4. CTA box */}
           <div className="loot-cta mt-5 rounded-lg border border-dashed border-[#8b6914] bg-[#fff8e6]/60 px-4 py-3 flex items-center gap-4">
             <div className="flex-1 min-w-0">
-              <p className="font-fantasy text-[#3a2c1a] text-base leading-snug">{page.cta.text}</p>
+              <p className="font-display text-[#3a2c1a] text-base leading-snug">{page.cta.text}</p>
               <a href={page.cta.url} className="text-[#8b6914] underline underline-offset-2 text-sm break-all">
                 {page.cta.url.replace(/^https?:\/\//, "")}
               </a>
@@ -93,7 +93,7 @@ export default function LootPage({ page }: { page: LootPageContent }) {
 
           {/* 5. Footer */}
           <footer className="mt-4 border-t border-[#8b6914]/50 pt-3 text-[#7a5f30]">
-            <p className="font-fantasy text-[#3a2c1a] text-sm">
+            <p className="font-display text-[#3a2c1a] text-sm">
               {page.footer.brand} · {page.footer.agent}, {page.footer.agentTitle}
             </p>
             <p className="text-[11px] leading-snug mt-1">{page.footer.disclaimer}</p>
@@ -105,7 +105,7 @@ export default function LootPage({ page }: { page: LootPageContent }) {
 }
 
 function Block({ block }: { block: LootBlock }) {
-  const heading = "heading" in block && block.heading ? <h2 className="font-fantasy text-[#8b6914] text-lg mt-4 mb-1.5 tracking-wide">{block.heading}</h2> : null;
+  const heading = "heading" in block && block.heading ? <h2 className="font-display text-[#8b6914] text-lg mt-4 mb-1.5 tracking-wide">{block.heading}</h2> : null;
   switch (block.type) {
     case "paragraph":
       return <p className="mt-3 text-[14px] leading-relaxed">{block.text}</p>;
@@ -159,7 +159,7 @@ function Block({ block }: { block: LootBlock }) {
             <thead>
               <tr>
                 {block.columns.map((c) => (
-                  <th key={c} className="border border-[#8b6914]/60 bg-[#8b6914]/15 font-fantasy font-normal text-[#5a3f14] text-left px-2 py-1.5">
+                  <th key={c} className="border border-[#8b6914]/60 bg-[#8b6914]/15 font-display font-normal text-[#5a3f14] text-left px-2 py-1.5">
                     {c}
                   </th>
                 ))}

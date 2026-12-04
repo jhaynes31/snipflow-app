@@ -257,21 +257,21 @@ export default function WealthReport({ scores, onCTA }: WealthReportProps) {
 
       {/* Score + tier */}
       <div className="text-center animate-slide-in">
-        <div className="text-6xl font-fantasy text-[#c08020]" style={{ textShadow: "0 0 30px rgba(192,128,32,0.4)" }}>
+        <div className="text-6xl font-display text-[#c08020]" style={{ textShadow: "0 0 30px rgba(192,128,32,0.4)" }}>
           {total}
           <span className="text-2xl text-[#808080]">/100</span>
         </div>
-        <h2 className="mt-2 text-3xl font-fantasy text-[#e0e0e0]">
+        <h2 className="mt-2 text-3xl font-display text-[#e0e0e0]">
           {tier.emoji} {tier.name}
         </h2>
-        <p className="mt-2 text-[#a0a0a0] font-fantasy max-w-sm mx-auto leading-relaxed">
+        <p className="mt-2 text-[#a0a0a0] font-display max-w-sm mx-auto leading-relaxed">
           {tier.tagline}
         </p>
       </div>
 
       {/* Category breakdown */}
       <div className="w-full space-y-3">
-        <h3 className="text-center text-sm font-fantasy uppercase tracking-widest text-[#c08020]">
+        <h3 className="text-center text-sm font-display uppercase tracking-widest text-[#c08020]">
           ⚜ Quest Report ⚜
         </h3>
         {WEALTH_QUESTIONS.map((q) => {
@@ -290,8 +290,8 @@ export default function WealthReport({ scores, onCTA }: WealthReportProps) {
               className="rounded-lg border border-[#406080]/30 bg-[#162030]/60 p-3.5 animate-slide-in"
             >
               <div className="flex items-center justify-between gap-3">
-                <span className="text-sm font-fantasy text-[#e0e0e0]">{q.label}</span>
-                <span className="text-xs font-fantasy text-[#c08020] whitespace-nowrap">
+                <span className="text-sm font-display text-[#e0e0e0]">{q.label}</span>
+                <span className="text-xs font-display text-[#c08020] whitespace-nowrap">
                   {pts}/10
                 </span>
               </div>
@@ -312,11 +312,11 @@ export default function WealthReport({ scores, onCTA }: WealthReportProps) {
       {/* CTA */}
       <button
         onClick={onCTA}
-        className="w-full max-w-sm px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-fantasy tracking-wider animate-slide-in"
+        className="w-full max-w-sm px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-display tracking-wider animate-slide-in"
       >
         🎲 Consult Thy Financial DM
       </button>
-      <p className="text-[#606080] text-xs text-center font-fantasy">
+      <p className="text-[#606080] text-xs text-center font-display">
         A free council with no pressure on thy next financial quest.
       </p>
     </div>

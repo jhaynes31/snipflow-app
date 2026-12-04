@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import { TOPIC_BANK, TOPIC_NAMES } from "../server/seed-facts";
-import { TOPICS } from "./questSuggestions";
 
 /**
  * Guards for the content bank behind every generator. These keep the four
@@ -66,8 +65,4 @@ describe("topic bank", () => {
     }
   });
 
-  test("the Quest Board topic suggestions match the bank", () => {
-    for (const t of TOPICS) expect(TOPIC_NAMES, t).toContain(t);
-    expect(TOPICS.length).toBe(TOPIC_NAMES.length);
-  });
 });

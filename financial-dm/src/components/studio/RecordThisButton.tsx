@@ -65,13 +65,13 @@ export default function RecordThisButton({
         type="button"
         onClick={click}
         disabled={busy}
-        className={className ?? "px-4 py-2 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold transition-all text-sm font-fantasy disabled:opacity-50"}
+        className={className ?? "px-4 py-2 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold transition-all text-sm font-display disabled:opacity-50"}
         data-record-this
       >
         {busy ? "Opening the Studio..." : label}
       </button>
       {choice && (
-        <span className="flex flex-wrap items-center gap-2 rounded-lg border border-[#c08020]/40 bg-[#c08020]/10 px-3 py-2 text-xs font-fantasy text-[#e8c884]" data-record-choice>
+        <span className="flex flex-wrap items-center gap-2 rounded-lg border border-[#c08020]/40 bg-[#c08020]/10 px-3 py-2 text-xs font-display text-[#e8c884]" data-record-choice>
           You already started a video from this.
           <button type="button" onClick={() => navigate(studioLink(choice.id))} className="px-2 py-1 rounded bg-[#c08020] text-[#0d1520] font-bold" data-record-continue>▶ Continue where you left off</button>
           <button type="button" onClick={() => start(true, choice.handoff)} className="px-2 py-1 rounded border border-[#406080]/50 text-[#e0e0e0] hover:border-[#c08020]/60" data-record-fresh>Start fresh</button>

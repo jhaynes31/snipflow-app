@@ -28,17 +28,17 @@ export default function StatSheet({ profile, flash }: { profile: Profile; flash?
               }`}
               aria-label={`${STAT_META[k].name} ${formatMod(v)}`}
             >
-              <div className="text-[10px] sm:text-xs font-fantasy tracking-widest text-[#a0a0a0]">
+              <div className="text-[10px] sm:text-xs font-display tracking-widest text-[#a0a0a0]">
                 <span aria-hidden="true">{STAT_META[k].icon} </span>
                 {k}
               </div>
-              <div className="text-lg sm:text-2xl font-bold font-fantasy leading-tight tabular-nums">{formatMod(v)}</div>
+              <div className="text-lg sm:text-2xl font-bold font-display leading-tight tabular-nums">{formatMod(v)}</div>
             </div>
           );
         })}
         <AcSlot />
       </div>
-      <p className="hidden sm:block text-center text-[#606080] text-[11px] font-fantasy mt-2">
+      <p className="hidden sm:block text-center text-[#606080] text-[11px] font-display mt-2">
         You can't control the roll, but you can stack your modifiers.
       </p>
     </div>
@@ -76,20 +76,20 @@ function AcSlot() {
         title={`Armor Class: ${armor}, from the life insurance quiz. It doesn't change your financial stats.`}
         aria-label={`Armor Class unlocked: ${armor}. From the life insurance quiz; it does not change your financial stats.`}
       >
-        <div className="text-[10px] sm:text-xs font-fantasy tracking-widest text-[#a0a0a0]">
+        <div className="text-[10px] sm:text-xs font-display tracking-widest text-[#a0a0a0]">
           <span aria-hidden="true">🛡️ </span>AC
         </div>
-        <div className="text-[11px] sm:text-xl font-bold font-fantasy leading-tight whitespace-nowrap overflow-hidden">{AC_SHORT[armor] ?? armor}</div>
+        <div className="text-[11px] sm:text-xl font-bold font-display leading-tight whitespace-nowrap overflow-hidden">{AC_SHORT[armor] ?? armor}</div>
       </a>
     );
   }
 
   const inner = (
     <>
-      <div className="text-[10px] sm:text-xs font-fantasy tracking-widest text-[#606080]">
+      <div className="text-[10px] sm:text-xs font-display tracking-widest text-[#606080]">
         <span aria-hidden="true">🔒 </span>AC
       </div>
-      <div className="text-lg sm:text-2xl font-bold font-fantasy leading-tight text-[#606080]">???</div>
+      <div className="text-lg sm:text-2xl font-bold font-display leading-tight text-[#606080]">???</div>
     </>
   );
   const cls = "flex-1 min-w-0 rounded-lg border border-dashed border-[#406080]/50 bg-[#111a28]/60 px-1.5 py-1.5 sm:px-3 sm:py-2 text-center";
@@ -153,7 +153,7 @@ function FloatingLabel({ mod, onDone }: { mod: FloatingMod; onDone: (id: number)
   return (
     <span
       aria-hidden="true"
-      className={`fixed z-50 pointer-events-none px-2 py-0.5 rounded-full font-bold font-fantasy text-sm shadow-lg ${
+      className={`fixed z-50 pointer-events-none px-2 py-0.5 rounded-full font-bold font-display text-sm shadow-lg ${
         mod.negative ? "bg-[#c83a3a] text-white" : "bg-[#3f8f4a] text-white"
       }`}
       style={{

@@ -120,7 +120,7 @@ export default function D20Dice({
       aria-label={skippable && !done ? "Rolling. Press to skip the animation." : undefined}
     >
       {encounter && (
-        <span className="px-3 py-1 rounded-full border border-[#c83a3a]/60 bg-[#301018]/70 text-[#f0a0a0] text-xs font-fantasy tracking-widest uppercase">
+        <span className="px-3 py-1 rounded-full border border-[#c83a3a]/60 bg-[#301018]/70 text-[#f0a0a0] text-xs font-display tracking-widest uppercase">
           ⚔️ Encounter
         </span>
       )}
@@ -155,7 +155,7 @@ export default function D20Dice({
         </text>
       </svg>
 
-      <p className="text-[#e0e0e0] text-lg font-fantasy animate-pulse" aria-live="polite" aria-atomic="true">
+      <p className="text-[#e0e0e0] text-lg font-display animate-pulse" aria-live="polite" aria-atomic="true">
         {rolling ? "Rolling..." : done ? resultText(shown) : "Ready?"}
       </p>
       {done && announce && (
@@ -170,7 +170,7 @@ export default function D20Dice({
             e.stopPropagation();
             skip();
           }}
-          className="-mt-3 px-3 py-1 rounded-lg border border-[#406080]/40 text-[#a0a0a0] hover:text-[#e0e0e0] hover:border-[#c08020]/50 text-xs font-fantasy"
+          className="-mt-3 px-3 py-1 rounded-lg border border-[#406080]/40 text-[#a0a0a0] hover:text-[#e0e0e0] hover:border-[#c08020]/50 text-xs font-display"
         >
           Skip
         </button>

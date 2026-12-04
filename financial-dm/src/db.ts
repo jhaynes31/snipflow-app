@@ -1,4 +1,9 @@
-import { neon } from "@neondatabase/serverless";
+import { neon, neonConfig } from "@neondatabase/serverless";
+
+// Local test rig only (scripts/test): point the driver at a stand-in for Neon's
+// HTTP endpoint so the whole site runs against a plain local Postgres.
+// Never set in production; Neon's own endpoint is used whenever this is unset.
+if (process.env.NEON_LOCAL_ENDPOINT) neonConfig.fetchEndpoint = process.env.NEON_LOCAL_ENDPOINT;
 
 /**
  * Server-only handle to the team's database (Neon serverless Postgres over HTTP).

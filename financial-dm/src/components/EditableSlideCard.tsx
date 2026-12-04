@@ -1,3 +1,4 @@
+import { BRAND_HANDLE } from "~/lib/brand";
 import { useRef, useLayoutEffect, useState } from "react";
 import type { CSSProperties, PointerEvent as RPointerEvent } from "react";
 import type { EditableSlide, SlideElement } from "~/lib/slideEditor";
@@ -133,27 +134,13 @@ export default function EditableSlideCard({
 
   const renderElement = (el: SlideElement) => {
     const selected = selectedId === el.id;
-    // The Financial DM logo (public/logo.png, the "circle" emblem) sits just
-    // under the brand line on every slide. It is a real DOM img so html-to-image
-    // captures it in the PNG/ZIP export, and it renders inside the brand element
-    // so dragging the brand moves the text and logo together.
+    // The brand element carries the name mark: John's name on one line and the
+    // handle under it. It is plain text so html-to-image captures it exactly.
     const content =
       el.role === "brand" ? (
-        <span className="flex flex-col items-center gap-[0.7cqw] select-none">
+        <span className="flex flex-col items-center gap-[0.2cqw] select-none">
           <span className={roleClassName(el.role)}>{el.text}</span>
-          <span
-            aria-hidden="true"
-            className="inline-flex items-center justify-center rounded-full bg-black/40 p-[0.35cqw]"
-          >
-            <img
-              src="/logo.png"
-              alt=""
-              aria-hidden="true"
-              draggable={false}
-              onDragStart={(e) => e.preventDefault()}
-              className="h-[4.7cqw] w-[4.7cqw] rounded-full object-contain"
-            />
-          </span>
+          <span className="text-[1.9cqw] tracking-wide opacity-80">{BRAND_HANDLE}</span>
         </span>
       ) : (
         el.text

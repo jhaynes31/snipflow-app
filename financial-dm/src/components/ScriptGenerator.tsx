@@ -16,8 +16,6 @@ import Prompter from "~/components/prompter/Prompter";
 import RecordThisButton from "~/components/studio/RecordThisButton";
 import type { StudioHandoff } from "~/lib/studio";
 import BrollPlanner from "~/components/BrollPlanner";
-import { attachOutputToSlot } from "~/server/campaign";
-import { contextOf, type CampaignBrief } from "~/lib/campaign";
 
 // Hook mechanism picker options. Value is canonical and stored in the DB.
 const HOOK_OPTIONS: Array<{ value: string; label: string; hint: string }> = [
@@ -29,23 +27,18 @@ const HOOK_OPTIONS: Array<{ value: string; label: string; hint: string }> = [
 ];
 
 /**
- * Script forge. Topic, pain point, tone, and D&D flavor come from the shared
+ * Script tool. Topic, pain point, and tone come from the shared
  * picker in the parent; this component owns the hook aim controls and the
  * generated package.
  */
 export default function ScriptGenerator({
   selection,
   tone,
-  dndThemed,
   onResult,
   showPlanner = true,
-  campaign,
 }: {
   selection: TopicSelection | null;
   tone: string;
-  dndThemed: boolean;
-  /** A Quest Board brief. Optional: without it the forge works exactly as before. */
-  campaign?: CampaignBrief;
   /** The B Roll tab listens here and pulls footage for whatever script is on screen. */
   onResult?: (result: ScriptResult | null) => void;
   /** Hide the optional Step 5 shot list (the B Roll tab shows footage instead). */
@@ -57,11 +50,11 @@ export default function ScriptGenerator({
   const [result, setResult] = useState<ScriptResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [hooksLoading, setHooksLoading] = useState(false);
-  /** Which single section is being re rolled, if any. */
+  /** Which single section is being rewritten, if any. */
   const [sectionLoading, setSectionLoading] = useState<ScriptPart | "">("");
   /** Step 4: the prompter overlay. "script" prompts the finished package; "paste" opens it empty. */
   const [prompter, setPrompter] = useState<"" | "script" | "paste">("");
-  /** Whether the call to action goes out at all. John's choice sticks across forges. */
+  /** Whether the call to action goes out at all. John's choice sticks across tools. */
   const [ctaOn, setCtaOn] = useState(true);
   /** The call to action that actually ships: the chosen option, or nothing. */
   const cta = effectiveCta(ctaOn, result?.callToAction ?? "");
@@ -73,26 +66,17 @@ export default function ScriptGenerator({
   const [downloaded, setDownloaded] = useState(false);
   /** saved_scripts.id once this package is saved, so the b roll plan can point at it. */
   const [savedId, setSavedId] = useState<number | undefined>(undefined);
-  const [questState, setQuestState] = useState<"idle" | "saving" | "saved" | "error">("idle");
-  const [questNote, setQuestNote] = useState("");
   useEffect(() => {
     onResult?.(result);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result]);
 
-  // A campaign brief fills the hook aim fields John hasn't typed into.
-  useEffect(() => {
-    if (!campaign) return;
-    setTargetViewer((v) => v || [campaign.profileName, campaign.lifeStage].filter(Boolean).join(": "));
-    setPayoff((v) => v || campaign.hookAngle);
-  }, [campaign]);
 
   const textParts = useCallback(
     (r: ScriptResult) => ({
       title: r.title,
       topic: r.topic,
       tone: r.tone,
-      dndThemed: r.dndThemed,
       hookType: r.hookType,
       targetViewer: r.targetViewer,
       painPoint: r.painPoint,
@@ -107,7 +91,7 @@ export default function ScriptGenerator({
 
   const handleGenerate = useCallback(async () => {
     if (!selection) {
-      setError("Roll and select a topic first!");
+      setError("Pick a topic first.");
       return;
     }
     setLoading(true);
@@ -123,11 +107,9 @@ export default function ScriptGenerator({
           fact: selection.fact,
           painPoint: selection.painPoint,
           tone,
-          dndThemed,
           hookType,
           targetViewer,
           payoff,
-          campaign: campaign ? contextOf(campaign) : undefined,
         },
       });
       if (!res) {
@@ -136,17 +118,15 @@ export default function ScriptGenerator({
         );
         return;
       }
-      setQuestState("idle");
-      setQuestNote("");
       setResult(res);
     } catch {
       setError("Failed to generate the posting package. Please try again.");
     } finally {
       setLoading(false);
     }
-  }, [selection, tone, dndThemed, hookType, targetViewer, payoff, campaign]);
+  }, [selection, tone, hookType, targetViewer, payoff]);
 
-  /** Re roll only the hooks; script, call to action, captions, hashtags stay. */
+  /** Rewrite only the hooks; script, call to action, captions, hashtags stay. */
   const handleRegenerateHooks = useCallback(async () => {
     if (!result) return;
     setHooksLoading(true);
@@ -158,7 +138,6 @@ export default function ScriptGenerator({
           fact: result.fact,
           painPoint: result.painPoint,
           tone: result.tone,
-          dndThemed: result.dndThemed,
           hookType,
           targetViewer: result.targetViewer,
           payoff: result.payoff,
@@ -168,7 +147,7 @@ export default function ScriptGenerator({
         },
       });
       if (!hooks || hooks.length === 0) {
-        setError("Could not forge new hooks right now. The script is unchanged.");
+        setError("Could not write new hooks right now. The script is unchanged.");
         return;
       }
       const first = hooks[0];
@@ -181,33 +160,33 @@ export default function ScriptGenerator({
       });
       setSaved(false);
     } catch {
-      setError("Could not forge new hooks right now. The script is unchanged.");
+      setError("Could not write new hooks right now. The script is unchanged.");
     } finally {
       setHooksLoading(false);
     }
   }, [result, hookType]);
 
-  /** Re roll ONE section; every other part of the package stays exactly as it is. */
+  /** Rewrite ONE section; every other part of the package stays exactly as it is. */
   const handleRegenerateSection = useCallback(
     async (part: ScriptPart) => {
       if (!result) return;
       setSectionLoading(part);
       setError("");
       try {
-        const patch = await regenerateSection({ data: { part, result, campaign: campaign ? contextOf(campaign) : undefined } });
+        const patch = await regenerateSection({ data: { part, result } });
         if (!patch) {
-          setError(`Could not forge a new ${SECTION_LABEL[part]} right now. Nothing was changed.`);
+          setError(`Could not make a new ${SECTION_LABEL[part]} right now. Nothing was changed.`);
           return;
         }
         setResult({ ...result, ...patch });
         setSaved(false);
       } catch {
-        setError(`Could not forge a new ${SECTION_LABEL[part]} right now. Nothing was changed.`);
+        setError(`Could not make a new ${SECTION_LABEL[part]} right now. Nothing was changed.`);
       } finally {
         setSectionLoading("");
       }
     },
-    [result, campaign],
+    [result],
   );
 
   const selectHook = useCallback(
@@ -290,7 +269,7 @@ export default function ScriptGenerator({
     }
   }, [result, cta]);
 
-  /** The saved id, saving the package first if John has not yet (the Studio and the quest need one). */
+  /** The saved id, saving the package first if John has not yet (the Studio needs one). */
   const ensureSavedId = useCallback(async (): Promise<number | undefined> => {
     if (!result) return undefined;
     if (savedId) return savedId;
@@ -313,43 +292,13 @@ export default function ScriptGenerator({
     return { source: "script", recruiting: false, title: result.title, topic: result.topic, painPoint: result.painPoint, tone: result.tone, script: { hook: result.hook, body: result.scriptBody, cta }, scriptId: id };
   }, [result, ensureSavedId, cta]);
 
-  /** Save the package, then attach it to the campaign slot (Section 7.2). */
-  const handleSaveToQuest = useCallback(async () => {
-    if (!result || !campaign) return;
-    setQuestState("saving");
-    setQuestNote("");
-    try {
-      let id = savedId;
-      if (!id) {
-        const res = await saveScript({ data: { ...result, callToAction: cta } });
-        if (!res.ok || !res.id) {
-          setQuestState("error");
-          setQuestNote(res.error || "Could not save the posting package.");
-          return;
-        }
-        id = res.id;
-        setSavedId(id);
-      }
-      const att = await attachOutputToSlot({ data: { slotId: campaign.slotId, ref: `script:${id}`, text: buildScriptText(textParts(result)) } });
-      if (!att.ok) {
-        setQuestState("error");
-        setQuestNote(att.error || "Could not save to the quest.");
-        return;
-      }
-      setQuestState("saved");
-      setQuestNote(att.flags.length ? `⚠️ Flagged words to check before approval: ${att.flags.join(", ")}` : "Slot moved to Drafted.");
-    } catch {
-      setQuestState("error");
-      setQuestNote("Could not save to the quest.");
-    }
-  }, [result, campaign, savedId, textParts, cta]);
 
   return (
     <div className="space-y-6">
       {/* Aim the Hook */}
       <section className="rounded-xl border border-[#406080]/30 bg-[#111a28] p-5 space-y-4">
-        <h2 className="font-fantasy text-[#c08020] text-lg">Step 3: Aim the Hook</h2>
-        <p className="text-[#a0a0a0] text-sm font-fantasy">
+        <h2 className="font-display text-[#c08020] text-lg">Step 3: Aim the hook</h2>
+        <p className="text-[#a0a0a0] text-sm font-display">
           Pick the mechanism for the lead hook, then aim it at the exact viewer.
           You get three hook options back, each a different mechanism, all
           under 12 words with no generic openers.
@@ -364,7 +313,7 @@ export default function ScriptGenerator({
                 type="button"
                 onClick={() => setHookType(opt.value)}
                 aria-pressed={selected}
-                className={`text-left p-3 rounded-lg border font-fantasy text-sm transition-all ${
+                className={`text-left p-3 rounded-lg border font-display text-sm transition-all ${
                   selected
                     ? "border-[#c08020] bg-[#c08020]/15 text-[#c08020] shadow-lg shadow-[#c08020]/20"
                     : "border-[#406080]/40 bg-[#0d1520]/40 text-[#a0a0a0] hover:border-[#c08020]/50 hover:text-[#e0e0e0]"
@@ -381,7 +330,7 @@ export default function ScriptGenerator({
         </div>
 
         <div>
-          <label htmlFor="targetViewer" className="text-[#a0a0a0] text-xs font-fantasy block mb-1">
+          <label htmlFor="targetViewer" className="text-[#a0a0a0] text-xs font-display block mb-1">
             Who is this hook for? (optional, one sentence)
           </label>
           <input
@@ -390,12 +339,12 @@ export default function ScriptGenerator({
             value={targetViewer}
             onChange={(e) => setTargetViewer(e.target.value)}
             placeholder="someone who only has life insurance through their employer"
-            className="w-full px-3 py-2 rounded-lg bg-[#0d1520]/60 border border-[#406080]/40 text-[#e0e0e0] placeholder-[#606080] text-sm font-fantasy focus:outline-none focus:border-[#c08020]/50"
+            className="w-full px-3 py-2 rounded-lg bg-[#0d1520]/60 border border-[#406080]/40 text-[#e0e0e0] placeholder-[#606080] text-sm font-display focus:outline-none focus:border-[#c08020]/50"
           />
         </div>
 
         <div>
-          <label htmlFor="payoff" className="text-[#a0a0a0] text-xs font-fantasy block mb-1">
+          <label htmlFor="payoff" className="text-[#a0a0a0] text-xs font-display block mb-1">
             What the video will deliver (optional, internal only, never shown in the hook)
           </label>
           <input
@@ -404,25 +353,24 @@ export default function ScriptGenerator({
             value={payoff}
             onChange={(e) => setPayoff(e.target.value)}
             placeholder="show why employer coverage disappears when you leave the job"
-            className="w-full px-3 py-2 rounded-lg bg-[#0d1520]/60 border border-[#406080]/40 text-[#e0e0e0] placeholder-[#606080] text-sm font-fantasy focus:outline-none focus:border-[#c08020]/50"
+            className="w-full px-3 py-2 rounded-lg bg-[#0d1520]/60 border border-[#406080]/40 text-[#e0e0e0] placeholder-[#606080] text-sm font-display focus:outline-none focus:border-[#c08020]/50"
           />
         </div>
       </section>
 
       {/* Generate */}
       <section className="rounded-xl border border-[#406080]/30 bg-[#111a28] p-5 space-y-4">
-        <h2 className="font-fantasy text-[#c08020] text-lg">Step 4: Forge the Posting Package</h2>
+        <h2 className="font-display text-[#c08020] text-lg">Step 4: Make the script</h2>
         {selection ? (
-          <p className="text-center text-[#606080] text-xs font-fantasy">
+          <p className="text-center text-[#606080] text-xs font-display">
             🏷️ {selection.topic} · 🎯 “{selection.painPoint || "no pain point chosen"}” · Tone: {tone}
-            {dndThemed ? " · 🛡️ D&D" : ""}
-          </p>
+                      </p>
         ) : (
-          <p className="text-center text-[#606080] text-xs font-fantasy">
-            Roll a topic and pick a pain point above to unlock the forge.
+          <p className="text-center text-[#606080] text-xs font-display">
+            Pick a topic and a pain point above to get started.
           </p>
         )}
-        <p className="text-center text-[11px] text-[#606080] font-fantasy">
+        <p className="text-center text-[11px] text-[#606080] font-display">
           Have your own words? <button type="button" onClick={() => setPrompter("paste")} className="underline hover:text-[#c08020]" data-perform-paste>Open the prompter and paste them</button>.
         </p>
         <div className="flex justify-center">
@@ -430,22 +378,20 @@ export default function ScriptGenerator({
             type="button"
             onClick={handleGenerate}
             disabled={loading || !selection}
-            className="px-8 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] disabled:bg-[#406080]/30 disabled:text-[#606080] text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-fantasy tracking-wider"
+            className="px-8 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] disabled:bg-[#406080]/30 disabled:text-[#606080] text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-display tracking-wider"
           >
             {loading ? (
               <span className="flex items-center gap-2">
                 <span className="w-5 h-5 border-3 border-[#0d1520] border-t-transparent rounded-full animate-spin" />
-                Scribing the scroll...
+                Writing...
               </span>
             ) : (
-              "🧙 Forge Script, Hooks, Captions & Hashtags"
+              "Make the script, hooks, captions, and hashtags"
             )}
           </button>
         </div>
-
-        {questNote && <p className={`text-xs font-fantasy ${questState === "error" ? "text-red-300" : "text-[#e8c884]"}`} data-quest-note>{questNote}</p>}
       {error && (
-          <div className="text-center p-3 rounded-lg bg-red-900/20 border border-red-700/30 text-red-300 text-sm font-fantasy">
+          <div className="text-center p-3 rounded-lg bg-red-900/20 border border-red-700/30 text-red-300 text-sm font-display">
             {error}
           </div>
         )}
@@ -454,71 +400,60 @@ export default function ScriptGenerator({
           <div className="p-5 rounded-xl border border-[#c08020]/30 bg-[#0d1520]/60 text-[#e0e0e0] space-y-4">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2 min-w-0">
-                <h3 className="font-fantasy text-[#c08020] text-xl" data-script-title>📜 {result.title}</h3>
+                <h3 className="font-display text-[#c08020] text-xl" data-script-title>📜 {result.title}</h3>
                 <RegenButton part="title" label="title" loading={sectionLoading} busy={loading || hooksLoading} onClick={handleRegenerateSection} />
               </div>
               <div className="flex flex-wrap gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setPrompter("script")}
-                  className="px-4 py-2 rounded-lg bg-[#E0B45C] hover:bg-[#f0c46c] text-[#0d1520] font-bold transition-all text-sm font-fantasy"
+                  className="px-4 py-2 rounded-lg bg-[#E0B45C] hover:bg-[#f0c46c] text-[#0d1520] font-bold transition-all text-sm font-display"
                   data-perform
                 >
-                  🎥 Perform
+                  🎥 Prompter
                 </button>
                 <RecordThisButton handoff={studioHandoff} onError={setError} />
-                {campaign && <button
-                  type="button"
-                  onClick={handleSaveToQuest}
-                  disabled={questState === "saving"}
-                  className="px-4 py-2 rounded-lg bg-[#c08020]/15 border border-[#c08020]/40 text-[#c08020] hover:bg-[#c08020]/25 transition-all text-sm font-fantasy disabled:opacity-50"
-                  data-save-to-quest
-                >
-                  {questState === "saving" ? "🗺️ Saving to quest..." : questState === "saved" ? "✅ Saved to quest" : "🗺️ Save to quest"}
-                </button>
-                }
                 <button
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  className="shrink-0 px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#c08020]/20 hover:border-[#c08020]/50 transition-all text-sm font-fantasy disabled:opacity-50"
+                  className="shrink-0 px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#c08020]/20 hover:border-[#c08020]/50 transition-all text-sm font-display disabled:opacity-50"
                 >
-                  {saving ? "💾 Saving..." : saved ? "✅ Saved!" : "💾 Save Package"}
+                  {saving ? "💾 Saving..." : saved ? "✅ Saved!" : "💾 Save script"}
                 </button>
                 <button
                   type="button"
                   onClick={handleCopyAll}
-                  className="shrink-0 px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-sm font-fantasy"
+                  className="shrink-0 px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-sm font-display"
                 >
                   {copied ? "✅ Copied!" : "📋 Copy All"}
                 </button>
                 <button
                   type="button"
                   onClick={handleDownload}
-                  className="shrink-0 px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-sm font-fantasy"
+                  className="shrink-0 px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-sm font-display"
                 >
                   {downloaded ? "✅ Downloaded!" : "⬇️ Download"}
                 </button>
               </div>
             </div>
 
-            <p className="text-[#a0a0a0] text-xs font-fantasy">
+            <p className="text-[#a0a0a0] text-xs font-display">
               🏷️ {result.topic} · 🎯 {result.painPoint || "no pain point"} · Tone: {result.tone}
               {result.hookType ? ` · Hook: ${HOOK_TYPE_LABELS[result.hookType] ?? result.hookType}` : ""}
-              {result.dndThemed ? " · 🛡️ D&D themed" : ""}
-            </p>
+                          </p>
 
             {/* Hook options */}
             <div className="p-4 rounded-lg border border-[#c08020]/30 bg-[#204060]/10 space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <p className="text-[#c08020] font-bold font-fantasy text-sm">
+                <p className="text-[#c08020] font-bold font-display text-sm">
                   🪝 Hook options (pick the one that opens the video)
                 </p>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => copyToClipboard(result.hook, setHookCopied)}
-                    className="shrink-0 px-3 py-1.5 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-xs font-fantasy"
+                    className="shrink-0 px-3 py-1.5 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-xs font-display"
                   >
                     {hookCopied ? "✅ Copied!" : "📋 Copy Hook"}
                   </button>
@@ -526,9 +461,9 @@ export default function ScriptGenerator({
                     type="button"
                     onClick={handleRegenerateHooks}
                     disabled={hooksLoading || loading}
-                    className="shrink-0 px-3 py-1.5 rounded-lg bg-[#c08020]/20 border border-[#c08020]/50 text-[#c08020] hover:bg-[#c08020]/30 transition-all text-xs font-fantasy disabled:opacity-50"
+                    className="shrink-0 px-3 py-1.5 rounded-lg bg-[#c08020]/20 border border-[#c08020]/50 text-[#c08020] hover:bg-[#c08020]/30 transition-all text-xs font-display disabled:opacity-50"
                   >
-                    {hooksLoading ? "Re rolling hooks..." : "🎲 New Hooks Only"}
+                    {hooksLoading ? "Writing new hooks..." : "↻ New hooks only"}
                   </button>
                 </div>
               </div>
@@ -548,20 +483,20 @@ export default function ScriptGenerator({
                           : "border-[#406080]/30 bg-[#0d1520]/40 hover:border-[#c08020]/50"
                       }`}
                     >
-                      <span className="block text-[10px] uppercase tracking-wider text-[#e0b45a] font-fantasy">
+                      <span className="block text-[10px] uppercase tracking-wider text-[#e0b45a] font-display">
                         {selected ? "✅ " : ""}
                         Option {idx + 1}
                         {opt.hookType ? ` · ${HOOK_TYPE_LABELS[opt.hookType] ?? opt.hookType}` : ""}
                       </span>
-                      <span className="block text-[#e0e0e0] leading-relaxed text-base font-fantasy mt-0.5">
+                      <span className="block text-[#e0e0e0] leading-relaxed text-base font-display mt-0.5">
                         {opt.text}
                       </span>
                     </button>
                   );
                 })}
               </div>
-              <p className="text-[#606080] text-xs font-fantasy">
-                “New Hooks Only” re rolls these three and leaves the script,
+              <p className="text-[#606080] text-xs font-display">
+                “New Hooks Only” rewrites these three and leaves the script,
                 call to action, captions, and hashtags untouched.
               </p>
             </div>
@@ -570,13 +505,13 @@ export default function ScriptGenerator({
             {result.script && (
               <div className="p-4 rounded-lg border border-[#406080]/30 bg-[#111a28]">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <p className="text-[#c08020] font-bold font-fantasy text-sm">🎬 Script</p>
+                  <p className="text-[#c08020] font-bold font-display text-sm">🎬 Script</p>
                   <RegenButton part="script" label="script" loading={sectionLoading} busy={loading || hooksLoading} onClick={handleRegenerateSection} />
                 </div>
-                <p className="text-[#e0e0e0] leading-relaxed text-base font-fantasy whitespace-pre-wrap" data-script-text>
+                <p className="text-[#e0e0e0] leading-relaxed text-base font-display whitespace-pre-wrap" data-script-text>
                   {result.script}
                 </p>
-                <p className="text-[#606080] text-xs font-fantasy mt-2">“New Script” keeps the chosen hook as the first line and leaves everything else alone.</p>
+                <p className="text-[#606080] text-xs font-display mt-2">“New Script” keeps the chosen hook as the first line and leaves everything else alone.</p>
               </div>
             )}
 
@@ -615,9 +550,9 @@ export default function ScriptGenerator({
                 type="button"
                 onClick={handleGenerate}
                 disabled={loading || hooksLoading || sectionLoading !== ""}
-                className="px-6 py-3 rounded-lg bg-[#204060]/40 border border-[#406080]/50 text-[#e0e0e0] hover:bg-[#204060]/60 transition-all font-fantasy text-sm disabled:opacity-50"
+                className="px-6 py-3 rounded-lg bg-[#204060]/40 border border-[#406080]/50 text-[#e0e0e0] hover:bg-[#204060]/60 transition-all font-display text-sm disabled:opacity-50"
               >
-                {loading ? "Rolling a fresh take..." : "🔄 Regenerate Everything"}
+                {loading ? "Making a fresh take..." : "↻ Make it all again"}
               </button>
             </div>
           </div>
@@ -636,7 +571,6 @@ export default function ScriptGenerator({
                 fact: result.fact,
                 painPoint: result.painPoint,
                 tone: result.tone,
-                dndThemed: result.dndThemed,
                 hook: result.hook,
                 script: result.script,
                 callToAction: cta,
@@ -659,7 +593,7 @@ export default function ScriptGenerator({
 
 const SECTION_LABEL: Record<ScriptPart, string> = { title: "title", script: "script", callToAction: "call to action", captions: "captions", hashtags: "hashtags" };
 
-/** The small per section re roll button. One section at a time; the rest of the package is untouched. */
+/** The small per section rewrite button. One section at a time; the rest of the package is untouched. */
 function RegenButton({ part, label, loading, busy, onClick }: { part: ScriptPart; label: string; loading: ScriptPart | ""; busy: boolean; onClick: (part: ScriptPart) => void }) {
   const mine = loading === part;
   return (
@@ -667,11 +601,11 @@ function RegenButton({ part, label, loading, busy, onClick }: { part: ScriptPart
       type="button"
       onClick={() => onClick(part)}
       disabled={busy || (loading !== "" && !mine)}
-      className="shrink-0 px-3 py-1.5 rounded-lg bg-[#c08020]/20 border border-[#c08020]/50 text-[#c08020] hover:bg-[#c08020]/30 transition-all text-xs font-fantasy disabled:opacity-50"
+      className="shrink-0 px-3 py-1.5 rounded-lg bg-[#c08020]/20 border border-[#c08020]/50 text-[#c08020] hover:bg-[#c08020]/30 transition-all text-xs font-display disabled:opacity-50"
       aria-label={`New ${label} only`}
       data-regen={part}
     >
-      {mine ? "Re rolling..." : `🎲 New ${label.charAt(0).toUpperCase()}${label.slice(1)}`}
+      {mine ? "Working..." : `↻ New ${label.charAt(0).toUpperCase()}${label.slice(1)}`}
     </button>
   );
 }

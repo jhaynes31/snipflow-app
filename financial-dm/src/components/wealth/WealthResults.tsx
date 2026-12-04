@@ -39,25 +39,25 @@ export default function WealthResults({
       </div>
 
       <div className="text-center">
-        <p className="text-xs font-fantasy uppercase tracking-widest text-[#a0a0a0]">{tier.title}</p>
-        <h2 className="mt-1 text-4xl sm:text-5xl font-fantasy text-[#c08020]" style={{ textShadow: "0 0 30px rgba(192,128,32,0.4)" }}>
+        <p className="text-xs font-display uppercase tracking-widest text-[#a0a0a0]">{tier.title}</p>
+        <h2 className="mt-1 text-4xl sm:text-5xl font-display text-[#c08020]" style={{ textShadow: "0 0 30px rgba(192,128,32,0.4)" }}>
           {cls?.name ?? "Adventurer"}
         </h2>
         {cls && profile.strongestStat && (
-          <p className="mt-2 text-[#e0e0e0] font-fantasy max-w-sm mx-auto leading-relaxed">{cls.blurb}</p>
+          <p className="mt-2 text-[#e0e0e0] font-display max-w-sm mx-auto leading-relaxed">{cls.blurb}</p>
         )}
-        <p className="mt-3 text-[#a0a0a0] text-sm font-fantasy max-w-sm mx-auto leading-relaxed">{tier.line}</p>
+        <p className="mt-3 text-[#a0a0a0] text-sm font-display max-w-sm mx-auto leading-relaxed">{tier.line}</p>
       </div>
 
       <div className="w-full">
-        <h3 className="text-center text-sm font-fantasy uppercase tracking-widest text-[#c08020] mb-2">⚜ Character Sheet ⚜</h3>
+        <h3 className="text-center text-sm font-display uppercase tracking-widest text-[#c08020] mb-2">⚜ Character Sheet ⚜</h3>
         <StatSheet profile={profile} />
         <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
           {profile.activeStats.map((k) => (
             <li key={k} className="rounded-lg border border-[#406080]/30 bg-[#162030]/60 px-3 py-2 flex items-start gap-2">
               <span className="text-lg" aria-hidden="true">{STAT_META[k].icon}</span>
               <div className="min-w-0">
-                <p className="text-sm font-fantasy text-[#e0e0e0]">
+                <p className="text-sm font-display text-[#e0e0e0]">
                   {STAT_META[k].name} <span className="text-[#c08020] tabular-nums">{formatMod(profile.stats[k])}</span>
                 </p>
                 <p className="text-xs text-[#a0a0a0] leading-snug">{STAT_META[k].meaning}</p>
@@ -72,21 +72,21 @@ export default function WealthResults({
           className="w-full rounded-xl border-2 border-[#8b6914]/60 p-5"
           style={{ background: "linear-gradient(165deg, #f5e6c8 0%, #ead5a8 55%, #ddc38d 100%)", boxShadow: "inset 0 0 40px rgba(139,105,20,0.25)" }}
         >
-          <p className="text-[#8b6914] text-xs font-fantasy tracking-widest uppercase text-center">📜 Your Quest</p>
+          <p className="text-[#8b6914] text-xs font-display tracking-widest uppercase text-center">📜 Your Quest</p>
           <h3 className="mt-1 text-xl sm:text-2xl font-bold text-[#3a2c1a] text-center">Train Your {STAT_META[weakest].name}</h3>
           <p className="mt-3 text-[#4a3820] leading-relaxed text-center">{QUESTS[weakest]}</p>
-          <p className="mt-3 text-[#7a5f30] text-xs font-fantasy text-center">John, The Financial DM</p>
+          <p className="mt-3 text-[#7a5f30] text-xs font-display text-center">John, The Financial DM</p>
         </div>
       )}
 
       <details className="w-full rounded-lg border border-[#406080]/30 bg-[#162030]/40 px-4 py-3">
-        <summary className="cursor-pointer text-sm font-fantasy text-[#a0a0a0] hover:text-[#e0e0e0]">Full quest report, question by question</summary>
+        <summary className="cursor-pointer text-sm font-display text-[#a0a0a0] hover:text-[#e0e0e0]">Full quest report, question by question</summary>
         <ul className="mt-3 space-y-2">
           {WEALTH_QUESTIONS.map((q) => {
             const opt = q.options.find((o) => o.id === answers[q.key]);
             return (
               <li key={q.key} className="flex items-center justify-between gap-3 text-xs">
-                <span className="text-[#e0e0e0] font-fantasy">{q.label}</span>
+                <span className="text-[#e0e0e0] font-display">{q.label}</span>
                 <span className="text-[#a0a0a0] text-right">{opt?.text ?? "—"}</span>
               </li>
             );
@@ -96,11 +96,11 @@ export default function WealthResults({
 
       <button
         onClick={onClaimLoot}
-        className="w-full max-w-sm px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-fantasy tracking-wider"
+        className="w-full max-w-sm px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-display tracking-wider"
       >
         🎁 Claim Your Loot
       </button>
-      <p className="text-[#606080] text-xs text-center font-fantasy -mt-3 max-w-sm">
+      <p className="text-[#606080] text-xs text-center font-display -mt-3 max-w-sm">
         {leadCaptured ? "A little something for your weakest stat, then summon thy DM." : "Tell John where to send it. A little something for your weakest stat drops, then you can summon thy DM."}
       </p>
     </div>

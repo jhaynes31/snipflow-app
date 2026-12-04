@@ -1,189 +1,147 @@
 import type { ReactNode } from "react";
-import { GUILD_CONFIG } from "~/lib/guildConfig";
-import { DEFAULT_DIFFICULTY, DIFFICULTY_LEVELS, TEMPERAMENTS } from "~/lib/practiceConfig";
-import { DM_SCREEN_CONFIG } from "~/lib/dmScreen";
+import { BRAND_HANDLE, BRAND_NAME, SCRIPT_OPENER, SCRIPT_SIGNOFF } from "~/lib/brand";
 
 /**
- * The how-to for the DM Screen, presenting, the Sparring Dummy, and recruit
- * access, one topic at a time for the How To tab. Plain English, no scores,
- * no jargon. The few numbers come from the same config the tools read, so
- * they never drift. Topic ids match src/lib/howTo.ts.
+ * The words of each How To topic, keyed by topic id (see lib/howTo.ts).
+ * Plain steps, in John's language. Short on purpose: one screen each.
  */
 
-const card = "rounded-xl border border-[#406080]/30 bg-[#111a28] p-4 sm:p-5 space-y-3";
-const h2 = "font-fantasy text-[#c08020] text-lg";
-const h3 = "font-fantasy text-[#e0e0e0] text-sm";
-const p = "text-sm text-[#c9d3e3] leading-relaxed";
-const small = "text-[11px] text-[#808080]";
-const list = "list-decimal pl-5 space-y-1.5 text-sm text-[#c9d3e3] leading-relaxed marker:text-[#c08020]";
-const bullets = "list-disc pl-5 space-y-1.5 text-sm text-[#c9d3e3] leading-relaxed marker:text-[#c08020]";
-const kbd = "inline-block rounded border border-[#406080]/60 bg-[#0d1520] px-1.5 text-[11px] text-[#e0e0e0] whitespace-nowrap";
-const note = "rounded-lg border-l-4 border-[#c08020] bg-[#1c1a12]/80 px-3 py-2 text-[13px] text-[#e0c080]";
-const tile = "rounded-lg border border-[#406080]/30 p-3 space-y-1";
+const card = "rounded-xl border border-[#24364f] bg-[#111a28] p-4 space-y-3";
+const h = "font-display text-[#c8a24b] text-lg";
+const p = "text-[#e8e4da] text-sm leading-relaxed";
+const li = "text-[#e8e4da] text-sm leading-relaxed";
 
-const levels = DIFFICULTY_LEVELS;
+function Steps({ title, intro, steps, tip }: { title: string; intro?: string; steps: string[]; tip?: string }) {
+  return (
+    <section className={card}>
+      <h2 className={h}>{title}</h2>
+      {intro && <p className={p}>{intro}</p>}
+      <ol className="list-decimal pl-5 space-y-1.5">
+        {steps.map((s) => (
+          <li key={s} className={li}>{s}</li>
+        ))}
+      </ol>
+      {tip && <p className="text-[#9aa3b2] text-xs">{tip}</p>}
+    </section>
+  );
+}
 
-/** Each topic renders on its own. */
 export const TOOL_TOPICS: Record<string, () => ReactNode> = {
-  "screen-writing": () => (
-    <section className={card} data-guide-section="screen-writing">
-      <h2 className={h2}>📜 Writing a script</h2>
-      <p className={small}>Scripts tab in the top bar. Home also has an "Open a script" shortcut.</p>
-      <p className={p}>A script is your presentation, written out section by section. You write it once, practice against it, and read from it live. Nothing in it is generated: every word is yours.</p>
-      <ol className={list}>
-        <li>Type a name, pick <b>For clients</b> or <b>For recruits</b>, and press Create. Your recruiting outline from the practice tool is already there as your first recruit script.</li>
-        <li>Press <b>Add a section</b>. Each section has a title, the slide it goes with, a target time in minutes, the words you say, and a notes box you never read aloud.</li>
-        <li>Use the arrows to move a section up or down. The ✕ removes one; earlier versions keep it.</li>
-        <li>Everything saves on its own about a second after you stop typing. The top right says <b>Saved</b>, <b>Unsaved changes</b>, or <b>Saving</b>.</li>
-      </ol>
-      <p className={note}>While a presenter window of the same script is open, autosave pauses so nothing changes under you mid-presentation. A Save now button appears if you mean it.</p>
-    </section>
+  "content-overview": () => (
+    <Steps
+      title="How a piece of content gets made"
+      intro="Every script, carousel, and card follows the same four steps, so once you know one tool you know them all."
+      steps={[
+        "Open Content and pick the tab: Script, Carousel, Social Card, or B Roll.",
+        "Step 1: pick a topic. Three come up at a time; pick one, then pick the exact worry the viewer has.",
+        "Step 2: pick a tone. Informative, Warm, Funny, or Mix.",
+        "Step 3: make it. Read it, fix anything you would say differently, then save it or export it.",
+      ]}
+      tip="Everything the tools write is a draft for you to say in your own words. Nothing posts by itself."
+    />
   ),
-  "screen-format": () => (
-    <section className={card} data-guide-section="screen-format">
-      <h2 className={h2}>📜 Bold, italic, and bullets</h2>
-      <p className={p}>Plain text with three markers, so it stays readable on stage. Press <b>Preview</b> under any section to see how it will look.</p>
-      <ul className={bullets}>
-        <li><b>**two stars**</b> around words makes them bold</li>
-        <li><b>*one star*</b> around words makes them italic</li>
-        <li><b>- a dash and a space</b> at the start of a line makes a bullet</li>
-      </ul>
-      <p className={small}>Nothing else: no colours, images, or fonts. Each line is its own paragraph on the presenter view.</p>
-    </section>
+  "content-topics": () => (
+    <Steps
+      title="Picking a topic and a pain point"
+      steps={[
+        "Press Pick 3 topics. Each card shows a topic and one true fact about it.",
+        "Press Pick again for three new ones. The same topic never comes back twice in a row.",
+        "Tap a topic to choose it. Below it, tap the viewer's situation you want to speak to, or write your own.",
+        "Press Edit the fact if you want to reword the fact. The number must stay the same.",
+      ]}
+      tip="Every fact and number traces to a source. The list is in the project folder under docs/content-sources.md."
+    />
   ),
-  "screen-history": () => (
-    <section className={card} data-guide-section="screen-history">
-      <h2 className={h2}>📜 History, duplicates, and archive</h2>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className={tile}>
-          <h3 className={h3}>Never lost</h3>
-          <p className={p}>Every save is kept. Press <b>History</b> to see the last {DM_SCREEN_CONFIG.versionsKept} and restore any of them. Restoring keeps what is there now as a version too.</p>
-        </div>
-        <div className={tile}>
-          <h3 className={h3}>Variations</h3>
-          <p className={p}>Want a short version? Press <b>Duplicate</b> on the list and edit the copy. <b>Set as default</b> marks the one you use most for each audience.</p>
-        </div>
-        <div className={tile}>
-          <h3 className={h3}>No delete</h3>
-          <p className={p}>Scripts are never deleted. <b>Archive</b> puts one away; the "Archived scripts" link at the bottom of the list shows it with a <b>Bring back</b> button.</p>
-        </div>
-        <div className={tile}>
-          <h3 className={h3}>Edited in two places</h3>
-          <p className={p}>If the same script is saved from another window, the editor stops and offers <b>Load the newer copy</b> rather than overwrite anything.</p>
-        </div>
-      </div>
-    </section>
+  "content-scripts": () => (
+    <Steps
+      title="Scripts, hooks, and the prompter"
+      intro={`Every script follows the same shape: the hook, then "${SCRIPT_OPENER}", then the body, then "${SCRIPT_SIGNOFF}".`}
+      steps={[
+        "Pick a topic and tone, then press Make the script.",
+        "Three hooks come back. Pick the one you would actually say. Press Regenerate hooks for three more.",
+        "Check the run time under the script. The target is 1 to 3 minutes.",
+        "Press Prompter to read it on screen while you film. Press Record this to open it in the Studio.",
+        "Save it so it shows up in Saved Scripts and can be planned for a day.",
+      ]}
+    />
   ),
-  "screen-flags": () => (
-    <section className={card} data-guide-section="screen-flags">
-      <h2 className={h2}>📜 Warnings and Trust tags</h2>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className={tile}>
-          <h3 className={h3}>Things to check</h3>
-          <p className={p}>As you type, phrases that could cause trouble get a small warning under the section: guarantees in client scripts, income claims and hiring language in recruit scripts. They never stop you saving. Fix the words and the warning goes. The same warnings show once more on the screen before you start presenting, and never during.</p>
-        </div>
-        <div className={tile}>
-          <h3 className={h3}>Trust and Presentation tags</h3>
-          <p className={p}>In recruit scripts each section can be marked <b>Trust fact</b> (safe to say anywhere) or <b>Presentation fact</b> (for the conversation). It shows as a small label in the editor and beside the title while presenting. A label for you, nothing more.</p>
-        </div>
-      </div>
-    </section>
+  "content-carousels": () => (
+    <Steps
+      title="Carousels and exporting slides"
+      steps={[
+        "Pick a topic and tone, then press Make the carousel.",
+        "Click any slide text to edit it. Use the colors panel to change the look of one slide or all of them.",
+        `Every slide carries the name mark (${BRAND_NAME} and ${BRAND_HANDLE}) and the last slide says Follow for more.`,
+        "Press Export all as PNGs. You get a zip with one sharp 1080 by 1080 picture per slide.",
+        "Copy the TikTok caption or the YouTube title and description from the posting panel.",
+      ]}
+    />
   ),
-  present: () => (
-    <section className={card} data-guide-section="present">
-      <h2 className={h2}>🎤 Presenting from two monitors or the phone</h2>
-      <p className={p}>Press <b>▶ Present</b> on the list or in the editor. It opens in its own window with nothing else on screen: the section title and slide number, your words in large type, your notes beside them, the next section's title at the bottom, and a thin progress bar. A short screen comes first with the script name, the section count, any warnings, and a Start button. One click and you are in.</p>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className={tile}>
-          <h3 className={h3}>Two monitors</h3>
-          <p className={p}>Drag the window to your second monitor and present on the first. Advance with the arrow keys, the spacebar, a click, or a presentation remote.</p>
-        </div>
-        <div className={tile}>
-          <h3 className={h3}>Phone</h3>
-          <p className={p}>Open the same address on your phone. Tap the right side or swipe left for the next section, the left side or swipe right to go back. Notes sit behind a button, and Back and Next are at the bottom within reach of your thumb. The screen stays awake while you present.</p>
-        </div>
-      </div>
-      <p className={note}>Built to survive the live moment. Once it has started it needs no internet. If the window closes or refreshes, opening it again offers to resume at the same section. If you edit the script in another window while presenting, the presenter shows a tiny "edited elsewhere" mark and changes nothing until you end. The sun and moon button switches between dark and light.</p>
-      <p className={small}>iPhone: Safari does not allow a page to go full screen on its own. Add the page to your home screen once (Share, then "Add to Home Screen") and it opens full screen from there.</p>
-    </section>
+  "content-saved": () => (
+    <Steps
+      title="Saved work"
+      steps={[
+        "Each Content tab has a Saved button at the top. It shows everything you saved on that tab, newest first.",
+        "Open a saved piece to read it again, export it, or send it to the prompter or the Studio.",
+        "Delete removes it for good. Download gives you a text file to keep.",
+      ]}
+    />
   ),
-  "present-keys": () => (
-    <section className={card} data-guide-section="present-keys">
-      <h2 className={h2}>🎤 Keys and the remote</h2>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-[11px] text-[#808080] font-fantasy border-b border-[#406080]/30"><th className="py-1 pr-3">Press</th><th className="py-1">What happens</th></tr>
-          </thead>
-          <tbody className="text-[#c9d3e3]">
-            <tr className="border-b border-[#406080]/15"><td className="py-1.5 pr-3 whitespace-nowrap"><span className={kbd}>→</span> <span className={kbd}>Space</span> <span className={kbd}>Page Down</span></td><td className="py-1.5">Next section. Page Down is what most remotes send.</td></tr>
-            <tr className="border-b border-[#406080]/15"><td className="py-1.5 pr-3 whitespace-nowrap"><span className={kbd}>←</span> <span className={kbd}>Page Up</span></td><td className="py-1.5">Previous section.</td></tr>
-            <tr className="border-b border-[#406080]/15"><td className="py-1.5 pr-3"><span className={kbd}>L</span></td><td className="py-1.5">The section list. One click jumps anywhere, for when someone derails you.</td></tr>
-            <tr className="border-b border-[#406080]/15"><td className="py-1.5 pr-3 whitespace-nowrap"><span className={kbd}>T</span> <span className={kbd}>R</span></td><td className="py-1.5">Start or pause the timer; reset it. When a section has a target, its own time shows against it and turns red if you run over.</td></tr>
-            <tr className="border-b border-[#406080]/15"><td className="py-1.5 pr-3 whitespace-nowrap"><span className={kbd}>+</span> <span className={kbd}>-</span></td><td className="py-1.5">Bigger or smaller text. Remembered separately for the monitor and the phone.</td></tr>
-            <tr><td className="py-1.5 pr-3"><span className={kbd}>Esc</span></td><td className="py-1.5">Closes the list. Pressed again, asks whether to end. Nothing ends without that question.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p className={small}>Clicking the right two thirds of the words also advances; the left third goes back. The buttons at the bottom do the same.</p>
-    </section>
+  "record-studio": () => (
+    <Steps
+      title="The Recording Studio"
+      steps={[
+        "Open Studio. Start a new video, or press Record this on any saved script.",
+        "Script step: check the words, or choose to record without a script.",
+        "Record step: pick the camera and microphone, check the level meter, and press record. The prompter scrolls your script.",
+        "Edit step: trim the ends and add captions.",
+        "Save step: download the file and mark it Ready or Posted.",
+      ]}
+      tip="The Studio runs in the browser. Chrome, Brave, and Safari on iPhone all work. Allow camera and microphone when asked."
+    />
   ),
-  "dummy-setup": () => (
-    <section className={card} data-guide-section="dummy-setup">
-      <h2 className={h2}>🥊 Setting up a practice session</h2>
-      <p className={small}>Practice tab in the top bar.</p>
-      <p className={p}>A fictional person, played by an AI, who you talk to as if they were a real prospect. It is for reps: wording, structure, and getting back on track when interrupted. AI people are more patient and more articulate than real ones, so a good session is practice, not proof.</p>
-      <ol className={list}>
-        <li><b>Conversation:</b> Coverage or Recruiting.</li>
-        <li><b>Who:</b> pick a profile. The person is invented from the profile's description only. Never a real lead or recruit.</li>
-        <li><b>Temperament:</b> how they show up. {TEMPERAMENTS.slice(0, 4).map((t) => t.label).join(", ")}, and so on.</li>
-        <li><b>Difficulty:</b> {levels[0].level} to {levels[levels.length - 1].level}. Level {DEFAULT_DIFFICULTY} is the default and where most practice should happen. Higher is not better practice; Level {levels[levels.length - 1].level} builds nerve, it does not measure skill, and any level can end any way.</li>
-        <li><b>The person:</b> press <b>Invent a person</b>. Reroll if they do not fit, or <b>Save this person</b> to practice with them again later.</li>
-        <li><b>Mode:</b> <b>Objection Practice</b> is open back and forth. <b>Presentation Practice</b> walks through one of your DM Screen scripts section by section while they react, interrupt, and jump ahead.</li>
-      </ol>
-    </section>
+  "record-broll": () => (
+    <Steps
+      title="B roll and the clip library"
+      steps={[
+        "On the B Roll tab, make a script first, then press Find footage.",
+        "Each line of the script gets stock clip ideas. Press Search to see real clips and Save to keep one.",
+        "Your own clips live in the clip library. Upload a file or paste a link and tag it with a few words.",
+      ]}
+      tip="Stock search needs a free Pexels or Pixabay key in the server settings. Without one, the library still works."
+    />
   ),
-  "dummy-during": () => (
-    <section className={card} data-guide-section="dummy-during">
-      <h2 className={h2}>🥊 During the session and the debrief</h2>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className={tile}>
-          <h3 className={h3}>During</h3>
-          <p className={p}>Type what you would say, or turn on the voice bar to speak and hear them. <b>Pause for a hint</b> tells you what they are actually worried about. In Presentation Practice, mark each section delivered and, if you like, type the key lines you said. <b>End</b> when you would in real life and say how it went.</p>
-        </div>
-        <div className={tile}>
-          <h3 className={h3}>The debrief</h3>
-          <p className={p}>No scores, ever. It shows how it ended, any phrases of yours that tripped a rule, whether you addressed what the person was really worried about, how you did against your own rubric, and one thing to try next time.</p>
-        </div>
-      </div>
-      <p className={note}>The single most useful thing right now: run two or three real practice sessions. What you notice in the first real ones is what gets tuned next.</p>
-    </section>
+  "quizzes-leads": () => (
+    <Steps
+      title="The quizzes and the Leads page"
+      steps={[
+        "Quizzes shows both public quizzes with a Preview button. Send people to the quiz address from your bio.",
+        "When someone finishes a quiz and leaves their details, they appear in Leads and you get an email if email is set up.",
+        "Open a lead to see their quiz result. Change the status as you contact them.",
+        "Add a lead by hand for someone who messaged you directly.",
+      ]}
+      tip="Quiz answers stay in Leads. They are never sent to the writing tools or put in an email."
+    />
   ),
-  "dummy-rubric": () => (
-    <section className={card} data-guide-section="dummy-rubric">
-      <h2 className={h2}>🥊 Your rubric and past sessions</h2>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className={tile}>
-          <h3 className={h3}>Your rubric</h3>
-          <p className={p}>At the bottom of the Practice page, one line per thing you want noticed, separately for Coverage and Recruiting. The debrief judges only against these. The starter lines are examples; make them yours.</p>
-        </div>
-        <div className={tile}>
-          <h3 className={h3}>Sessions</h3>
-          <p className={p}>"Sessions and recruits" at the top of the Practice page lists everything you have run. <b>Share</b> on a finished session makes it an example recruits can read.</p>
-        </div>
-      </div>
-    </section>
+  "settings-brand": () => (
+    <Steps
+      title="Changing the name, links, and fixed lines"
+      intro="Your name, tagline, handle, social links, opener, sign off, domain, posting mix, and colors live in one file: src/lib/brand.ts."
+      steps={[
+        "Open Settings and press Brand to see every current value.",
+        "Tell Jen or Claude the new value. It is changed in that one file and ships with the next deploy.",
+        "Every page, caption, slide, and prompt reads from that file, so nothing else needs touching.",
+      ]}
+    />
   ),
-  recruits: () => (
-    <section className={card} data-guide-section="recruits">
-      <h2 className={h2}>🛡️ Giving a recruit practice access</h2>
-      <p className={p}>Anyone on the Guild tab can be given the Sparring Dummy. Open their card, press <b>Give them practice access</b>, then Copy or Text it. They get a private link, no login, with the same setup you have minus the editors, a suggested level for their stage, their own sessions, and any examples you shared.</p>
-      <ul className={bullets}>
-        <li>Their transcripts are private unless they turn on <b>Share this transcript with John</b>. You see how often they practiced and how sessions ended. Practice should feel safe to be bad at.</li>
-        <li>The AI never hears their name.</li>
-        <li><b>New link</b> replaces the link. <b>Take it back</b> ends their access at once. Their history stays counted.</li>
-        <li>A recruit who has joined can also get a Quest Log from the same card: the onboarding steps, your note, and a way to reach you at {GUILD_CONFIG.recruitPhone}.</li>
-      </ul>
-    </section>
+  "settings-password": () => (
+    <Steps
+      title="Password and email"
+      steps={[
+        "Settings, then Password changes the password for these private pages.",
+        "Settings, then Email shows whether sending is set up and the wording of every email the site sends.",
+        "Forgot the password? Set a new ADMIN_PASSWORD in Vercel and redeploy. That resets it.",
+      ]}
+    />
   ),
 };

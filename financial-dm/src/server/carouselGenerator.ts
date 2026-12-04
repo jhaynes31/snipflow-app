@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { BRAND_NAME, BRAND_TAGLINE } from "~/lib/brand";
 import { sql } from "~/db";
 import { requireAdmin } from "~/server/auth";
 import {
@@ -16,8 +17,6 @@ import {
   parseJsonReply,
 } from "./contentVoice";
 import { topicPromptLines } from "./topics";
-import { campaignPromptBlock } from "~/server/campaign";
-import { ensureCtaLine, type CampaignContext } from "~/lib/campaign";
 
 import { parseSavedDeck, serializeDeck, type EditableSlide } from "~/lib/slideEditor";
 import { friendlyError } from "~/server/publicError";
@@ -33,9 +32,6 @@ export interface CarouselInput {
   fact: string;
   painPoint: string;
   tone: string;
-  dndThemed: boolean;
-  /** Optional campaign brief context (Quest Board). Without it nothing changes. */
-  campaign?: CampaignContext;
 }
 
 export interface CarouselSlide {
@@ -48,7 +44,6 @@ export interface CarouselResult {
   fact: string;
   painPoint: string;
   tone: string;
-  dndThemed: boolean;
   title: string;
   /** Selected caption (defaults to captions[0]). */
   caption: string;
@@ -72,7 +67,6 @@ export interface SavedCarousel {
   hashtags: string[];
   topic: string;
   tone: string;
-  dndThemed: boolean;
   fact: string;
   painPoint: string;
   slides: EditableSlide[];
@@ -86,10 +80,10 @@ export interface SaveCarouselInput extends CarouselResult {
 
 // ── Prompt ─────────────────────────────────────────────────────────
 
-function buildCarouselSystemPrompt(tone: string, dndThemed: boolean): string {
-  return `You are writing a scrollable social media slideshow post (a carousel) for John, a licensed life insurance agent and the creator of the brand "The Financial DM". Every slide, the caption, and the hashtags are written by the character described below, and slide text is what a viewer actually reads on a phone screen.
+function buildCarouselSystemPrompt(tone: string): string {
+  return `You are writing a scrollable social media slideshow post (a carousel) for ${BRAND_NAME}, the creator of "${BRAND_TAGLINE}". Every slide, the caption, and the hashtags are written by the character described below, and slide text is what a viewer actually reads on a phone screen.
 
-${buildVoiceBlock({ tone, dndThemed, medium: "carousel" })}
+${buildVoiceBlock({ tone, medium: "carousel" })}
 
 Create a financial carousel for the given topic, using the supporting fact as the talking point and the pain point as the viewer's situation to speak to.
 
@@ -122,12 +116,11 @@ export const generateCarousel = createServerFn({ method: "POST" })
   .validator((d: CarouselInput) => d)
   .handler(async ({ data }): Promise<CarouselResult | null> => {
     const tone = normalizeTone(data.tone);
-    const dndThemed = Boolean(data.dndThemed);
     const painPoint = cleanText(data.painPoint);
     const text = await callClaude({
       tag: "carouselGenerator",
-      system: buildCarouselSystemPrompt(tone, dndThemed),
-      user: [topicPromptLines({ ...data, painPoint }), campaignPromptBlock(data.campaign, "carousel")].filter(Boolean).join("\n\n"),
+      system: buildCarouselSystemPrompt(tone),
+      user: [topicPromptLines({ ...data, painPoint })].join("\n\n"),
       maxTokens: 2048,
     });
     const parsed = parseJsonReply<{
@@ -145,10 +138,10 @@ export const generateCarousel = createServerFn({ method: "POST" })
     // The call to action options arrive as slides; older replies carry a
     // single line or a bare list, which become slides with the classic heading.
     let ctaSlides: CarouselSlide[] = Array.isArray(parsed.ctaSlides)
-      ? parsed.ctaSlides.map((s) => ({ heading: cleanText(s?.heading), body: ensureCtaLine(cleanText(s?.body), data.campaign) })).filter((s) => s.body)
+      ? parsed.ctaSlides.map((s) => ({ heading: cleanText(s?.heading), body: cleanText(s?.body) })).filter((s) => s.body)
       : [];
     if (ctaSlides.length === 0) {
-      ctaSlides = normalizeCaptions(parsed.callToActions, parsed.callToAction).map((body) => ({ heading: "", body: ensureCtaLine(body, data.campaign) }));
+      ctaSlides = normalizeCaptions(parsed.callToActions, parsed.callToAction).map((body) => ({ heading: "", body }));
     }
     const seen = new Set<string>();
     ctaSlides = ctaSlides.filter((s) => (seen.has(s.body.toLowerCase()) ? false : (seen.add(s.body.toLowerCase()), true))).slice(0, 3);
@@ -163,14 +156,13 @@ export const generateCarousel = createServerFn({ method: "POST" })
           .filter((s) => s.heading || s.body)
           .slice(0, 6)
       : [];
-    const captions = normalizeCaptions(parsed.captions, parsed.caption).map((c) => ensureCtaLine(c, data.campaign));
+    const captions = normalizeCaptions(parsed.captions, parsed.caption);
 
     return {
       topic: data.topic,
       fact: data.fact,
       painPoint,
       tone,
-      dndThemed,
       title: cleanText(parsed.title),
       caption: captions[0] ?? "",
       captions,
@@ -220,7 +212,7 @@ export const saveCarousel = createServerFn({ method: "POST" })
       await ensureCarouselsTable();
       const result = await sql()`
         INSERT INTO saved_carousels (title, caption, call_to_action, hashtags, topic, tone, dnd_themed, fact, slides, pain_point)
-        VALUES (${data.title}, ${data.caption}, ${data.callToAction}, ${(data.hashtags || []).join(" ")}, ${data.topic}, ${data.tone}, ${data.dndThemed}, ${data.fact}, ${serializeDeck(data.deck)}, ${data.painPoint || ""})
+        VALUES (${data.title}, ${data.caption}, ${data.callToAction}, ${(data.hashtags || []).join(" ")}, ${data.topic}, ${data.tone}, ${false}, ${data.fact}, ${serializeDeck(data.deck)}, ${data.painPoint || ""})
         RETURNING id
       `;
       return { ok: true, id: Number(result[0]?.id) };
@@ -245,7 +237,6 @@ export const getSavedCarousels = createServerFn()
       hashtags: (String(r.hashtags ?? "") || "").split(/\s+/).filter(Boolean),
       topic: String(r.topic ?? ""),
       tone: String(r.tone ?? ""),
-      dndThemed: Boolean(r.dnd_themed),
       fact: String(r.fact ?? ""),
       painPoint: String(r.pain_point ?? ""),
       slides: parseSavedDeck(r.slides, {

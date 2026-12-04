@@ -118,34 +118,34 @@ export default function SavedBroll() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by title or topic"
-          className="bg-[#111a28] border border-[#406080]/40 rounded-lg px-4 py-2 text-[#e0e0e0] font-fantasy text-sm focus:border-[#c08020] focus:outline-none w-full sm:w-72"
+          className="bg-[#111a28] border border-[#406080]/40 rounded-lg px-4 py-2 text-[#e0e0e0] font-display text-sm focus:border-[#c08020] focus:outline-none w-full sm:w-72"
         />
         <button
           type="button"
           onClick={fetchPlans}
-          className="px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-sm font-fantasy"
+          className="px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-sm font-display"
         >
           🔄 Refresh
         </button>
       </div>
 
       {error && (
-        <div className="text-center p-3 rounded-lg bg-red-900/20 border border-red-700/30 text-red-300 text-sm font-fantasy">
+        <div className="text-center p-3 rounded-lg bg-red-900/20 border border-red-700/30 text-red-300 text-sm font-display">
           {error}
         </div>
       )}
 
       {loading ? (
-        <p className="text-center text-[#a0a0a0] font-fantasy py-8">Opening the archives...</p>
+        <p className="text-center text-[#a0a0a0] font-display py-8">Opening the archives...</p>
       ) : filtered.length === 0 ? (
-        <p className="text-center text-[#606080] font-fantasy py-8">
+        <p className="text-center text-[#606080] font-display py-8">
           {plans.length === 0
-            ? "No shot lists saved yet. Forge a script, then plan its b roll in Step 5."
+            ? "No shot lists saved yet. Make a script, then plan its b roll in Step 5."
             : "Nothing matches that search."}
         </p>
       ) : (
         <>
-          <p className="text-center text-[#606080] text-xs font-fantasy">
+          <p className="text-center text-[#606080] text-xs font-display">
             {filtered.length} shot list{filtered.length === 1 ? "" : "s"} in the archive
           </p>
           <div className="space-y-3">
@@ -161,13 +161,13 @@ export default function SavedBroll() {
                   >
                     <div className="flex items-start justify-between gap-2 flex-wrap">
                       <div>
-                        <p className="font-fantasy text-[#e0e0e0] text-base">🎬 {p.title || "Untitled"}</p>
-                        <p className="text-[#a0a0a0] text-xs font-fantasy mt-1">
+                        <p className="font-display text-[#e0e0e0] text-base">🎬 {p.title || "Untitled"}</p>
+                        <p className="text-[#a0a0a0] text-xs font-display mt-1">
                           🏷️ {p.topic}
                           {p.painPoint ? ` · 🎯 ${p.painPoint}` : ""} · Tone: {p.tone} · {BROLL_STYLE_META[p.style].label}
                         </p>
                       </div>
-                      <p className="text-[#606080] text-xs font-fantasy shrink-0">
+                      <p className="text-[#606080] text-xs font-display shrink-0">
                         {p.shots.length} shots · about {formatCue(p.totalSeconds)} · {formatDate(p.createdAt)}
                       </p>
                     </div>
@@ -176,8 +176,8 @@ export default function SavedBroll() {
                   {open && (
                     <div className="px-4 pb-4 space-y-4 border-t border-[#406080]/20 pt-4">
                       <div className="p-3 rounded-lg border border-[#406080]/30 bg-[#0d1520]/60">
-                        <p className="text-[#c08020] font-bold font-fantasy text-xs mb-1">📜 Script this plan follows</p>
-                        <p className="text-[#a0a0a0] text-sm font-fantasy whitespace-pre-wrap leading-relaxed">
+                        <p className="text-[#c08020] font-bold font-display text-xs mb-1">📜 Script this plan follows</p>
+                        <p className="text-[#a0a0a0] text-sm font-display whitespace-pre-wrap leading-relaxed">
                           {p.script}
                           {p.callToAction ? `\n\n${p.callToAction}` : ""}
                         </p>
@@ -195,21 +195,21 @@ export default function SavedBroll() {
                           type="button"
                           onClick={() => handleSaveEdits(p)}
                           disabled={savingId === p.id || !dirty(p)}
-                          className="px-4 py-2 rounded-lg bg-[#c08020]/20 border border-[#c08020]/50 text-[#c08020] hover:bg-[#c08020]/30 transition-all text-sm font-fantasy disabled:opacity-40"
+                          className="px-4 py-2 rounded-lg bg-[#c08020]/20 border border-[#c08020]/50 text-[#c08020] hover:bg-[#c08020]/30 transition-all text-sm font-display disabled:opacity-40"
                         >
                           {savingId === p.id ? "💾 Saving..." : savedId === p.id ? "✅ Saved!" : "💾 Save Edits"}
                         </button>
                         <button
                           type="button"
                           onClick={() => handleCopy(p)}
-                          className="px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-sm font-fantasy"
+                          className="px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-sm font-display"
                         >
                           {copiedId === p.id ? "✅ Copied!" : "📋 Copy"}
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDownload(p)}
-                          className="px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-sm font-fantasy"
+                          className="px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-sm font-display"
                         >
                           {downloadedId === p.id ? "✅ Downloaded!" : "⬇️ Download"}
                         </button>
@@ -221,7 +221,7 @@ export default function SavedBroll() {
                           type="button"
                           onClick={() => handleDelete(p.id)}
                           disabled={deletingId === p.id}
-                          className="px-4 py-2 rounded-lg bg-red-900/20 border border-red-700/30 text-red-300 hover:bg-red-900/40 transition-all text-sm font-fantasy disabled:opacity-50"
+                          className="px-4 py-2 rounded-lg bg-red-900/20 border border-red-700/30 text-red-300 hover:bg-red-900/40 transition-all text-sm font-display disabled:opacity-50"
                         >
                           {deletingId === p.id ? "Banishing..." : "🗑️ Delete"}
                         </button>

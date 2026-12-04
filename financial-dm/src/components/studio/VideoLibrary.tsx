@@ -8,8 +8,8 @@ import { fmtShortDay } from "~/lib/dates";
 const card = "rounded-xl border border-[#406080]/30 bg-[#111a28]";
 const focus = "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c08020]";
 const input = `px-3 py-2 rounded-lg bg-[#0d1520]/60 border border-[#406080]/40 text-[#e0e0e0] text-sm ${focus}`;
-const btnPrimary = `px-4 py-2 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold font-fantasy text-sm disabled:opacity-50 ${focus}`;
-const btnGhost = `px-3 py-1.5 rounded-lg border border-[#406080]/40 text-[#a0a0a0] hover:text-[#e0e0e0] hover:border-[#c08020]/50 font-fantasy text-xs disabled:opacity-50 ${focus}`;
+const btnPrimary = `px-4 py-2 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold font-display text-sm disabled:opacity-50 ${focus}`;
+const btnGhost = `px-3 py-1.5 rounded-lg border border-[#406080]/40 text-[#a0a0a0] hover:text-[#e0e0e0] hover:border-[#c08020]/50 font-display text-xs disabled:opacity-50 ${focus}`;
 
 const fmtDate = (s: string) => fmtShortDay(s);
 
@@ -17,7 +17,7 @@ const fmtDate = (s: string) => fmtShortDay(s);
  * Every video John has made, so he always knows where his posts are
  * (Recording Studio spec, Saving and library). Filter by status, source,
  * shelf, and topic; search titles and script text; reopen, duplicate, mark
- * posted, or delete. Guild recruiting videos sit on their own shelf.
+ * posted, or delete. Older recruiting videos sit on their own shelf.
  */
 export default function VideoLibrary() {
   const navigate = useNavigate();
@@ -82,8 +82,8 @@ export default function VideoLibrary() {
     <div className="space-y-4" data-video-library>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-fantasy text-[#c08020] text-lg">🎬 Video Library</h2>
-          <p className="text-[#606080] text-xs font-fantasy">
+          <h2 className="font-display text-[#c08020] text-lg">🎬 Video Library</h2>
+          <p className="text-[#606080] text-xs font-display">
             {rows === null && error ? "Could not open the library. Refresh to try again." : rows === null ? "Opening the library..." : rows.length === 0 ? "Nothing recorded yet. Press Record this in any forge, or start a new video here." : `${rows.length} video${rows.length === 1 ? "" : "s"}${guildCount ? ` · ${guildCount} on the Guild shelf` : ""}`}
           </p>
         </div>
@@ -96,8 +96,8 @@ export default function VideoLibrary() {
         <input value={filter.q ?? ""} onChange={(e) => setFilter((f) => ({ ...f, q: e.target.value }))} placeholder="Search titles and scripts..." className={`${input} flex-1 min-w-[12rem]`} data-library-search />
         <select value={filter.shelf} onChange={(e) => setFilter((f) => ({ ...f, shelf: e.target.value as LibraryFilter["shelf"] }))} className={input} aria-label="Shelf" data-library-shelf>
           <option value="all">Both shelves</option>
-          <option value="dm">Financial DM</option>
-          <option value="guild">Guild recruiting</option>
+          <option value="dm">Money videos</option>
+          <option value="guild">Older recruiting videos</option>
         </select>
         <select value={filter.status} onChange={(e) => setFilter((f) => ({ ...f, status: e.target.value as StudioStatus | "all" }))} className={input} aria-label="Status" data-library-status>
           <option value="all">Any status</option>
@@ -121,9 +121,9 @@ export default function VideoLibrary() {
         )}
       </div>
 
-      {error && <p className="text-red-300 text-sm font-fantasy" data-library-error>{error}</p>}
+      {error && <p className="text-red-300 text-sm font-display" data-library-error>{error}</p>}
 
-      {rows && rows.length > 0 && shown.length === 0 && <p className="text-[#606080] font-fantasy text-sm py-6 text-center">No videos match those filters.</p>}
+      {rows && rows.length > 0 && shown.length === 0 && <p className="text-[#606080] font-display text-sm py-6 text-center">No videos match those filters.</p>}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {shown.map((v) => {
@@ -137,17 +137,17 @@ export default function VideoLibrary() {
                 ) : (
                   <span className="absolute inset-0 grid place-items-center text-5xl opacity-60" aria-hidden="true">{src.icon}</span>
                 )}
-                <span className={`absolute top-2 left-2 px-2 py-0.5 rounded text-[11px] font-fantasy ${v.status === "posted" ? "bg-[#2e7d4f] text-white" : v.status === "ready" ? "bg-[#c08020] text-[#0d1520]" : "bg-[#204060] text-[#e0e0e0]"}`}>{STUDIO_STATUSES[v.status].label}</span>
-                {v.recruiting && <span className="absolute top-2 right-2 px-2 py-0.5 rounded bg-[#2e7d4f]/80 text-white text-[11px] font-fantasy">🛡️ Guild</span>}
+                <span className={`absolute top-2 left-2 px-2 py-0.5 rounded text-[11px] font-display ${v.status === "posted" ? "bg-[#2e7d4f] text-white" : v.status === "ready" ? "bg-[#c08020] text-[#0d1520]" : "bg-[#204060] text-[#e0e0e0]"}`}>{STUDIO_STATUSES[v.status].label}</span>
+                {v.recruiting && <span className="absolute top-2 right-2 px-2 py-0.5 rounded bg-[#2e7d4f]/80 text-white text-[11px] font-display">🛡️ Guild</span>}
                 {v.durationSec ? <span className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/60 text-white text-[11px] tabular-nums">{fmtLength(v.durationSec)}</span> : null}
               </Link>
               <div className="p-3 space-y-2 flex-1 flex flex-col">
-                <Link {...studioLink(v.id)} className="text-[#e8c884] font-fantasy leading-snug hover:underline" data-video-title>{v.title}</Link>
-                <p className="text-[#606080] text-[11px] font-fantasy">
+                <Link {...studioLink(v.id)} className="text-[#e8c884] font-display leading-snug hover:underline" data-video-title>{v.title}</Link>
+                <p className="text-[#606080] text-[11px] font-display">
                   {src.icon} {src.label}
                   {v.topic ? ` · ${v.topic}` : ""} · {fmtDate(v.updatedAt)}
                 </p>
-                {words && <p className="text-[#a0a0a0] text-xs font-fantasy line-clamp-2">{words}</p>}
+                {words && <p className="text-[#a0a0a0] text-xs font-display line-clamp-2">{words}</p>}
                 <div className="mt-auto flex flex-wrap gap-2 pt-1">
                   <Link {...studioLink(v.id)} className={btnGhost} data-video-open>✏️ Open</Link>
                   <button type="button" onClick={() => duplicate(v)} disabled={busy === `dup-${v.id}`} className={btnGhost} data-video-duplicate>⧉ Duplicate</button>
@@ -156,7 +156,7 @@ export default function VideoLibrary() {
                   ) : (
                     <button type="button" onClick={() => setStatus(v, "ready")} disabled={busy === `status-${v.id}`} className={btnGhost} data-video-unpost>↩ Not posted yet</button>
                   )}
-                  <button type="button" onClick={() => remove(v)} disabled={busy === `del-${v.id}`} className="ml-auto text-red-400/70 hover:text-red-400 text-xs font-fantasy" aria-label="Delete video" data-video-delete>🗑️</button>
+                  <button type="button" onClick={() => remove(v)} disabled={busy === `del-${v.id}`} className="ml-auto text-red-400/70 hover:text-red-400 text-xs font-display" aria-label="Delete video" data-video-delete>🗑️</button>
                 </div>
               </div>
             </article>

@@ -8,18 +8,19 @@ import type { ReactNode } from "react";
 import ErrorScreen, { NotFoundScreen } from "~/components/ErrorScreen";
 
 import appCss from "~/styles/app.css?url";
+import { BRAND_NAME, BRAND_TAGLINE } from "~/lib/brand";
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "The Financial DM: Roll for Initiative" },
+      { title: `${BRAND_NAME} | ${BRAND_TAGLINE}` },
     ],
     links: [
       {
         rel: "preload",
-        href: "/fonts/medievalsharp-latin.woff2",
+        href: "/fonts/playfair-display-700-latin.woff2",
         as: "font",
         type: "font/woff2",
         crossOrigin: "anonymous",

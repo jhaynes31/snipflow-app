@@ -1,15 +1,13 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TOOL_TOPICS } from "~/components/admin/ToolGuide";
-import { QuestGuideOverview, QuestGuideRules, QuestGuideStep } from "~/components/quest/QuestGuide";
-import { GUIDE_SECTIONS } from "~/lib/questGuide";
 import { HOW_TO_GROUPS, HOW_TO_TOPICS, neighbours, searchTopics, topicById, type HowToTopic } from "~/lib/howTo";
 
 /**
  * The How To tab. One topic on screen at a time, chosen from a dropdown or
  * by typing a few words, so John never scrolls a long page to find the
- * part he needs. Covers the Quest Board step by step, the DM Screen,
- * presenting, the Sparring Dummy, and recruit access.
+ * part he needs. Covers making content, recording, the quizzes and leads,
+ * and settings.
  */
 export const Route = createFileRoute("/_admin/admin/how-to")({
   validateSearch: (s: Record<string, unknown>): { topic?: string } => ({
@@ -21,17 +19,11 @@ export const Route = createFileRoute("/_admin/admin/how-to")({
 const card = "rounded-xl border border-[#406080]/30 bg-[#111a28]";
 const focus = "focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c08020]";
 const input = `w-full px-3 py-2 rounded-lg bg-[#0d1520]/60 border border-[#406080]/40 text-[#e0e0e0] text-sm ${focus}`;
-const btnGhost = `px-3 py-1.5 rounded-lg border border-[#406080]/40 text-[#a0a0a0] hover:text-[#e0e0e0] hover:border-[#c08020]/50 font-fantasy text-xs ${focus}`;
+const btnGhost = `px-3 py-1.5 rounded-lg border border-[#406080]/40 text-[#a0a0a0] hover:text-[#e0e0e0] hover:border-[#c08020]/50 font-display text-xs ${focus}`;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const linkTo = (topic: string) => ({ to: "/admin/how-to", search: { topic } } as any);
 
 function TopicBody({ topic }: { topic: HowToTopic }) {
-  if (topic.id === "quest-overview") return <QuestGuideOverview withNav={false} />;
-  if (topic.id === "quest-rules") return <QuestGuideRules />;
-  if (topic.id.startsWith("quest-")) {
-    const i = GUIDE_SECTIONS.findIndex((s) => `quest-${s.id}` === topic.id);
-    if (i >= 0) return <QuestGuideStep section={GUIDE_SECTIONS[i]} index={i} />;
-  }
   const render = TOOL_TOPICS[topic.id];
   return render ? <>{render()}</> : null;
 }
@@ -64,13 +56,13 @@ function HowToPage() {
     <main className="min-h-dvh py-6 px-4" style={{ background: "linear-gradient(180deg, #0d1520 0%, #111a28 50%, #0d1520 100%)" }} data-how-to-page>
       <div className="max-w-4xl mx-auto space-y-5">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-fantasy text-[#c08020]" style={{ textShadow: "0 0 20px rgba(192, 128, 32, 0.3)" }}>📖 How To</h1>
-          <p className="text-[#a0a0a0] text-xs font-fantasy mt-1">Pick a topic from the list, or type a few words to find it. One topic at a time, no scrolling through the lot.</p>
+          <h1 className="text-2xl sm:text-3xl font-display text-[#c08020]" style={{ textShadow: "0 0 20px rgba(192, 128, 32, 0.3)" }}>📖 How To</h1>
+          <p className="text-[#a0a0a0] text-xs font-display mt-1">Pick a topic from the list, or type a few words to find it. One topic at a time, no scrolling through the lot.</p>
         </div>
 
         <section className={`${card} p-4 grid gap-3 sm:grid-cols-[1fr_1fr]`} data-how-to-picker>
           <div ref={box} className="relative">
-            <label htmlFor="howto-search" className="block text-[11px] text-[#a0a0a0] font-fantasy mb-1">Search</label>
+            <label htmlFor="howto-search" className="block text-[11px] text-[#a0a0a0] font-display mb-1">Search</label>
             <input
               id="howto-search"
               type="search"
@@ -87,7 +79,7 @@ function HowToPage() {
                   setOpen(false);
                 }
               }}
-              placeholder="e.g. remote, bullets, debrief, archive"
+              placeholder="e.g. export, hooks, password, camera"
               autoComplete="off"
               className={input}
               data-how-to-search
@@ -110,7 +102,7 @@ function HowToPage() {
             )}
           </div>
           <div>
-            <label htmlFor="howto-select" className="block text-[11px] text-[#a0a0a0] font-fantasy mb-1">Or choose a topic</label>
+            <label htmlFor="howto-select" className="block text-[11px] text-[#a0a0a0] font-display mb-1">Or choose a topic</label>
             <select id="howto-select" value={topic?.id ?? ""} onChange={(e) => e.target.value && pick(e.target.value)} className={input} data-how-to-select>
               <option value="" className="bg-gray-900">Choose a topic...</option>
               {HOW_TO_GROUPS.map((g) => (
@@ -126,7 +118,7 @@ function HowToPage() {
 
         {topic ? (
           <div className="space-y-3" data-how-to-topic={topic.id}>
-            <p className="text-[11px] text-[#606080] font-fantasy uppercase tracking-wider">{topic.group}</p>
+            <p className="text-[11px] text-[#606080] font-display uppercase tracking-wider">{topic.group}</p>
             <TopicBody topic={topic} />
             <div className="flex flex-wrap items-center justify-between gap-2">
               {around.prev ? <Link {...linkTo(around.prev.id)} className={btnGhost} data-how-to-prev>← {around.prev.title}</Link> : <span />}
@@ -135,11 +127,11 @@ function HowToPage() {
           </div>
         ) : (
           <section className={`${card} p-4`} data-how-to-index>
-            <h2 className="font-fantasy text-[#c08020] text-sm mb-3">All topics</h2>
+            <h2 className="font-display text-[#c08020] text-sm mb-3">All topics</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               {HOW_TO_GROUPS.map((g) => (
                 <div key={g}>
-                  <p className="text-[11px] text-[#a0a0a0] font-fantasy uppercase tracking-wider mb-1">{g}</p>
+                  <p className="text-[11px] text-[#a0a0a0] font-display uppercase tracking-wider mb-1">{g}</p>
                   <ul className="space-y-0.5">
                     {HOW_TO_TOPICS.filter((t) => t.group === g).map((t) => (
                       <li key={t.id}>

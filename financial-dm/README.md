@@ -1,16 +1,19 @@
-# The Financial DM
+# John Haynes | Money, Broken Down
 
-Lead generation and content creation site for John's life insurance practice,
-built as a Dungeons & Dragons flavored experience.
+Plain, friendly money education for people who know little or nothing about
+money, with John's face and name on every piece. This repo holds the public
+site and John's private back office.
 
-- **Public pages**: the landing page (`/`), the life insurance quiz
-  "Roll for Initiative" (`/quiz`), and the financial health quiz
-  "Roll for Wealth" (`/wealth-check`). Both quizzes end with a lead form and
-  a hand off to John's Calendly.
-- **Private pages** (password protected): the lead dashboard (`/dashboard`)
-  and the content forge (`/generator`), which produces scripts, memes,
-  carousels, social cards, and b roll shot lists in John's tavern bartender
-  voice.
+- **Public pages**: the landing page (`/`), the Money Check-Up (`/wealth-check`)
+  and the Life Insurance Quiz (`/quiz`). Both quizzes end with a lead form and
+  a free guide.
+- **Private pages** (password protected, under `/admin`): Home, Content
+  (scripts, carousels, social cards, b roll), the Recording Studio, Leads,
+  Quizzes, How To, and Settings. The Week Planner (Phase 4 of the rebrand)
+  plans a full week of videos and carousels at once.
+
+Brand settings (name, tagline, handle, social links, opener and sign off,
+domain, daily video mix, colors) live in one file: `src/lib/brand.ts`.
 
 ## Stack
 

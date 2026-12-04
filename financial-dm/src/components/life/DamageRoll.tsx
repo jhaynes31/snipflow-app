@@ -137,8 +137,8 @@ export default function DamageRoll({ dice, total, startDone = false, onComplete 
                 isLanded ? "border-[#c08020] bg-[#162030] shadow-lg shadow-[#c08020]/20" : isTumbling ? "border-[#c08020]/70 bg-[#1a2840] animate-pulse" : "border-[#406080]/40 bg-[#111a28]/70 opacity-60"
               }`}
             >
-              <div className="text-[11px] sm:text-xs font-fantasy tracking-widest uppercase text-[#a0a0a0] leading-tight min-h-[2.4em] flex items-center justify-center">{die.label}</div>
-              <div className={`mt-1 text-xl sm:text-2xl font-bold font-fantasy tabular-nums leading-tight ${isLanded ? "text-[#e0e0e0]" : "text-[#c08020]"}`} aria-hidden={!isLanded}>
+              <div className="text-[11px] sm:text-xs font-display tracking-widest uppercase text-[#a0a0a0] leading-tight min-h-[2.4em] flex items-center justify-center">{die.label}</div>
+              <div className={`mt-1 text-xl sm:text-2xl font-bold font-display tabular-nums leading-tight ${isLanded ? "text-[#e0e0e0]" : "text-[#c08020]"}`} aria-hidden={!isLanded}>
                 {v < 0 ? "🎲" : isLanded && die.value === 0 ? <span className="text-sm font-normal text-[#a0a0a0]">{NO_DAMAGE}</span> : isLanded ? approxDollars(v) : `$${v.toLocaleString("en-US")}`}
               </div>
             </div>
@@ -147,8 +147,8 @@ export default function DamageRoll({ dice, total, startDone = false, onComplete 
       </div>
 
       <div className={`w-full rounded-xl border-2 border-[#c83a3a]/60 bg-[#301018]/70 px-4 py-3 text-center transition-opacity duration-500 ${done ? "opacity-100" : "opacity-0"}`} aria-hidden={!done} data-damage-total={done ? approxDollars(total, 10_000) : ""}>
-        <div className="text-xs font-fantasy tracking-widest uppercase text-[#f0a0a0]">Total damage</div>
-        <div className="text-2xl sm:text-3xl font-bold font-fantasy text-[#f5e6c8] tabular-nums">{approxDollars(total, 10_000)}</div>
+        <div className="text-xs font-display tracking-widest uppercase text-[#f0a0a0]">Total damage</div>
+        <div className="text-2xl sm:text-3xl font-bold font-display text-[#f5e6c8] tabular-nums">{approxDollars(total, 10_000)}</div>
       </div>
 
       <span className="sr-only" aria-live="polite" aria-atomic="true">
@@ -161,7 +161,7 @@ export default function DamageRoll({ dice, total, startDone = false, onComplete 
             e.stopPropagation();
             finish();
           }}
-          className="px-3 py-1 rounded-lg border border-[#406080]/40 text-[#a0a0a0] hover:text-[#e0e0e0] hover:border-[#c08020]/50 text-xs font-fantasy"
+          className="px-3 py-1 rounded-lg border border-[#406080]/40 text-[#a0a0a0] hover:text-[#e0e0e0] hover:border-[#c08020]/50 text-xs font-display"
         >
           Skip
         </button>

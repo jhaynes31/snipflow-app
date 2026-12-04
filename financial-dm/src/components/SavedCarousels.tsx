@@ -285,7 +285,6 @@ export default function SavedCarousels() {
       c.title,
       c.topic,
       c.tone,
-      c.dndThemed,
       c.caption,
       c.callToAction,
       c.hashtags || [],
@@ -342,24 +341,24 @@ export default function SavedCarousels() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search titles or topics..."
-          className="px-3 py-2 rounded-lg bg-[#111a28] border border-[#406080]/40 text-[#e0e0e0] placeholder-[#606080] text-xs font-fantasy focus:outline-none focus:border-[#c08020]/50 min-w-[220px]"
+          className="px-3 py-2 rounded-lg bg-[#111a28] border border-[#406080]/40 text-[#e0e0e0] placeholder-[#606080] text-xs font-display focus:outline-none focus:border-[#c08020]/50 min-w-[220px]"
         />
         <button
           onClick={fetchCarousels}
           disabled={loading}
-          className="px-3 py-2 rounded-lg border border-[#406080]/40 text-[#a0a0a0] hover:text-[#e0e0e0] hover:bg-[#204060]/20 transition-all text-xs font-fantasy disabled:opacity-50"
+          className="px-3 py-2 rounded-lg border border-[#406080]/40 text-[#a0a0a0] hover:text-[#e0e0e0] hover:bg-[#204060]/20 transition-all text-xs font-display disabled:opacity-50"
         >
           🔄 Refresh
         </button>
       </div>
 
-      <p className="text-center text-[#606080] text-xs font-fantasy">
+      <p className="text-center text-[#606080] text-xs font-display">
         {filtered.length} carousel{filtered.length !== 1 ? "s" : ""} in the
         archive
       </p>
 
       {error && (
-        <div className="text-center p-3 rounded-lg bg-red-900/20 border border-red-700/30 text-red-300 text-sm font-fantasy">
+        <div className="text-center p-3 rounded-lg bg-red-900/20 border border-red-700/30 text-red-300 text-sm font-display">
           {error}
         </div>
       )}
@@ -367,7 +366,7 @@ export default function SavedCarousels() {
       {loading && (
         <div className="flex flex-col items-center gap-3 py-12">
           <div className="w-10 h-10 border-3 border-[#c08020] border-t-transparent rounded-full animate-spin" />
-          <p className="text-[#a0a0a0] font-fantasy text-sm">
+          <p className="text-[#a0a0a0] font-display text-sm">
             Consulting the archives...
           </p>
         </div>
@@ -375,9 +374,9 @@ export default function SavedCarousels() {
 
       {!loading && !error && filtered.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-[#606080] font-fantasy text-lg">
+          <p className="text-[#606080] font-display text-lg">
             {carousels.length === 0
-              ? "No carousels saved yet. Forge one and save the best!"
+              ? "No carousels saved yet. Make one and save the best!"
               : "No carousels match your search."}
           </p>
         </div>
@@ -398,10 +397,10 @@ export default function SavedCarousels() {
                 <div className="px-4 py-3 border-b border-[#406080]/20 bg-[#204060]/10">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="min-w-0">
-                      <span className="text-[#c08020] font-fantasy text-sm font-bold block truncate">
+                      <span className="text-[#c08020] font-display text-sm font-bold block truncate">
                         📜 {c.title}
                       </span>
-                      <span className="text-[#606080] text-xs font-fantasy">
+                      <span className="text-[#606080] text-xs font-display">
                         {c.topic}
                         {c.painPoint && (
                           <span className="ml-2 px-1.5 py-0.5 rounded bg-[#406080]/20 text-[#a0a0a0] text-xs">
@@ -413,11 +412,6 @@ export default function SavedCarousels() {
                             {c.tone}
                           </span>
                         )}
-                        {c.dndThemed && (
-                          <span className="ml-2 px-1.5 py-0.5 rounded bg-[#c08020]/15 text-[#c08020] text-xs">
-                            🛡️ D&D
-                          </span>
-                        )}
                         {isDirty && (
                           <span className="ml-2 px-1.5 py-0.5 rounded bg-red-900/40 border border-red-700/40 text-red-300 text-xs">
                             Unsaved edits
@@ -425,7 +419,7 @@ export default function SavedCarousels() {
                         )}
                       </span>
                     </div>
-                    <span className="text-[#606080] text-xs font-fantasy whitespace-nowrap">
+                    <span className="text-[#606080] text-xs font-display whitespace-nowrap">
                       {formatDate(c.createdAt)}
                     </span>
                   </div>
@@ -435,16 +429,16 @@ export default function SavedCarousels() {
                 {isExpanded && (
                   <div className="px-4 py-4 space-y-4">
                     <div className="p-3 rounded-lg border border-[#406080]/30 bg-[#204060]/10">
-                      <p className="text-[#c08020] font-bold font-fantasy text-sm mb-1">
+                      <p className="text-[#c08020] font-bold font-display text-sm mb-1">
                         📝 Caption
                       </p>
-                      <p className="text-[#e0e0e0] leading-relaxed text-sm font-fantasy whitespace-pre-wrap">
+                      <p className="text-[#e0e0e0] leading-relaxed text-sm font-display whitespace-pre-wrap">
                         {c.caption}
                       </p>
                     </div>
                     {slides.length > 0 && (
                       <div className={`space-y-4 ${editingKey && editingKey.startsWith(`${c.id}:`) ? "pb-[48vh]" : ""}`}>
-                        <p className="text-[#c08020] font-bold font-fantasy text-sm">
+                        <p className="text-[#c08020] font-bold font-display text-sm">
                           🃏 Slides
                         </p>
                         <SlideShapePicker value={aspect} onChange={chooseAspect} />
@@ -468,7 +462,7 @@ export default function SavedCarousels() {
                                     offsetY,
                                   })
                                 }
-                                // Rendered at the same width as the forge view. The slide
+                                // Rendered at the same width as the editor view. The slide
                                 // text is sized in fixed pixels, so a shrunken card clips the
                                 // heading and body, and the PNG export captures the on screen
                                 // render exactly as shown.
@@ -481,7 +475,7 @@ export default function SavedCarousels() {
                               <div className="flex justify-center gap-2 flex-wrap">
                                 <button
                                   onClick={() => toggleEdit(c.id, idx)}
-                                  className={`shrink-0 px-3 py-1.5 rounded-lg border transition-all text-xs font-fantasy ${
+                                  className={`shrink-0 px-3 py-1.5 rounded-lg border transition-all text-xs font-display ${
                                     isEditing
                                       ? "bg-[#c08020] border-[#c08020] text-[#0d1520] font-bold"
                                       : "bg-[#204060]/30 border-[#406080]/30 text-[#e0e0e0] hover:bg-[#c08020]/20 hover:border-[#c08020]/50"
@@ -491,7 +485,7 @@ export default function SavedCarousels() {
                                 </button>
                                 <button
                                   onClick={() => handleDownloadSlide(c, idx)}
-                                  className="shrink-0 px-3 py-1.5 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-xs font-fantasy"
+                                  className="shrink-0 px-3 py-1.5 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-xs font-display"
                                 >
                                   {downloadingIdx === idx
                                     ? "⏳..."
@@ -539,7 +533,7 @@ export default function SavedCarousels() {
                         {c.hashtags.map((tag) => (
                           <span
                             key={tag}
-                            className="inline-block px-2 py-1 rounded-md bg-[#c08020]/10 border border-[#c08020]/30 text-[#c08020] text-sm font-fantasy"
+                            className="inline-block px-2 py-1 rounded-md bg-[#c08020]/10 border border-[#c08020]/30 text-[#c08020] text-sm font-display"
                           >
                             {tag}
                           </span>
@@ -555,7 +549,7 @@ export default function SavedCarousels() {
                     onClick={() =>
                       setExpandedId((prev) => (prev === c.id ? null : c.id))
                     }
-                    className="flex-1 px-2 py-2 rounded-lg border text-xs font-fantasy transition-colors bg-[#204060]/30 border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50"
+                    className="flex-1 px-2 py-2 rounded-lg border text-xs font-display transition-colors bg-[#204060]/30 border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50"
                   >
                     {isExpanded ? "🙈 Hide" : "👁️ View"}
                   </button>
@@ -563,21 +557,21 @@ export default function SavedCarousels() {
                     <button
                       onClick={() => handleSave(c.id)}
                       disabled={savingId === c.id}
-                      className="px-3 py-2 rounded-lg bg-[#c08020] border border-[#c08020] text-[#0d1520] font-bold text-xs font-fantasy transition-colors disabled:opacity-50"
+                      className="px-3 py-2 rounded-lg bg-[#c08020] border border-[#c08020] text-[#0d1520] font-bold text-xs font-display transition-colors disabled:opacity-50"
                     >
                       {savingId === c.id ? "💾 Saving..." : "💾 Save edits"}
                     </button>
                   )}
                   <button
                     onClick={() => handleCopy(c)}
-                    className="flex-1 px-2 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 text-xs font-fantasy transition-colors"
+                    className="flex-1 px-2 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 text-xs font-display transition-colors"
                   >
                     {copiedId === c.id ? "✅ Copied" : "📋 Copy Caption"}
                   </button>
                   <button
                     onClick={() => handleDownloadAll(c)}
                     disabled={downloadingId === c.id}
-                    className="px-2 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 text-xs font-fantasy transition-colors disabled:opacity-50"
+                    className="px-2 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 text-xs font-display transition-colors disabled:opacity-50"
                   >
                     {downloadingId === c.id &&
                     downloadProgressId?.id === c.id &&
@@ -589,14 +583,14 @@ export default function SavedCarousels() {
                   </button>
                   <button
                     onClick={() => handleDownloadText(c)}
-                    className="px-2 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 text-xs font-fantasy transition-colors"
+                    className="px-2 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 text-xs font-display transition-colors"
                   >
                     📄 Text
                   </button>
                   <button
                     onClick={() => handleDelete(c.id)}
                     disabled={deletingId === c.id}
-                    className="px-2 py-2 rounded-lg bg-red-900/10 border border-red-700/20 text-red-400/60 hover:text-red-400 text-xs font-fantasy transition-colors disabled:opacity-30"
+                    className="px-2 py-2 rounded-lg bg-red-900/10 border border-red-700/20 text-red-400/60 hover:text-red-400 text-xs font-display transition-colors disabled:opacity-30"
                   >
                     🗑️
                   </button>

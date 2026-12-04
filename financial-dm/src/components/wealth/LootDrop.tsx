@@ -33,14 +33,14 @@ export default function LootDrop({ item, statName, onOpened }: { item: LootItem;
       >
         <TreasureChest open={open} className="w-44 h-40 sm:w-56 sm:h-48" />
       </button>
-      {!open && <p className="text-[#a0a0a0] font-fantasy text-sm animate-pulse">Something's in there... (tap to open)</p>}
+      {!open && <p className="text-[#a0a0a0] font-display text-sm animate-pulse">Something's in there... (tap to open)</p>}
       {open && (
         <div
           className="w-full rounded-xl border-2 border-[#8b6914]/60 p-5 sm:p-6 text-center animate-slide-in"
           style={{ background: "linear-gradient(165deg, #f5e6c8 0%, #ead5a8 55%, #ddc38d 100%)", boxShadow: "inset 0 0 40px rgba(139,105,20,0.25)" }}
           aria-live="polite"
         >
-          <p className="text-[#8b6914] text-xs font-fantasy tracking-widest uppercase">Loot drop · for your {statName}</p>
+          <p className="text-[#8b6914] text-xs font-display tracking-widest uppercase">Loot drop · for your {statName}</p>
           <p className="mt-2 text-4xl" aria-hidden="true">{item.icon}</p>
           <p className="sr-only">Chest opened.</p>
           <h3 className="mt-2 text-xl sm:text-2xl font-bold text-[#3a2c1a]">{item.title}</h3>
@@ -48,11 +48,11 @@ export default function LootDrop({ item, statName, onOpened }: { item: LootItem;
           <a
             href={item.url}
             download
-            className="inline-block mt-4 px-6 py-3 rounded-lg bg-[#8b6914] hover:bg-[#6f5310] text-[#fdf3dc] font-bold font-fantasy shadow-lg shadow-[#8b6914]/30 transition-all"
+            className="inline-block mt-4 px-6 py-3 rounded-lg bg-[#8b6914] hover:bg-[#6f5310] text-[#fdf3dc] font-bold font-display shadow-lg shadow-[#8b6914]/30 transition-all"
           >
             ⬇️ Download Your Loot (PDF)
           </a>
-          <p className="mt-2 text-[#7a5f30] text-xs font-fantasy">Yours to keep. Print it or save it to your phone.</p>
+          <p className="mt-2 text-[#7a5f30] text-xs font-display">Yours to keep. Print it or save it to your phone.</p>
         </div>
       )}
     </div>

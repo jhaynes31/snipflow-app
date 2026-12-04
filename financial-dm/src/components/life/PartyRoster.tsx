@@ -50,11 +50,11 @@ export default function PartyRoster({ party, onChange, onNext, onBack }: PartyRo
       >
         <div className="flex items-center justify-between text-[#8b6914] opacity-70 text-sm select-none">
           <span>❦</span>
-          <span className="font-fantasy tracking-widest text-xs uppercase">Thy Party</span>
+          <span className="font-display tracking-widest text-xs uppercase">Thy Party</span>
           <span>❦</span>
         </div>
         <h2 className="mt-3 text-xl sm:text-2xl font-bold text-[#3a2c1a] text-center leading-snug">Build your party</h2>
-        <p className="mt-2 text-sm italic text-[#7a5f30] text-center font-fantasy leading-relaxed">“{PARTY_PROMPT}”</p>
+        <p className="mt-2 text-sm italic text-[#7a5f30] text-center font-display leading-relaxed">“{PARTY_PROMPT}”</p>
 
         <div className="mt-5 grid grid-cols-1 gap-2.5" role="group" aria-label="Who depends on you">
           {PARTY_IDS.map((id) => {
@@ -114,12 +114,12 @@ export default function PartyRoster({ party, onChange, onNext, onBack }: PartyRo
         </div>
 
         {has("pets") && (
-          <p className="mt-3 text-sm text-[#7a5f30] italic font-fantasy text-center leading-relaxed" data-pets-line>
+          <p className="mt-3 text-sm text-[#7a5f30] italic font-display text-center leading-relaxed" data-pets-line>
             “{PETS_LINE}”
           </p>
         )}
         {solo && (
-          <p className="mt-3 text-sm text-[#7a5f30] italic font-fantasy text-center leading-relaxed">“{SOLO_LINE}”</p>
+          <p className="mt-3 text-sm text-[#7a5f30] italic font-display text-center leading-relaxed">“{SOLO_LINE}”</p>
         )}
 
         {has("kids") && !has("solo") && (
@@ -148,21 +148,21 @@ export default function PartyRoster({ party, onChange, onNext, onBack }: PartyRo
         )}
 
         <div className="mt-5 flex justify-between items-center">
-          <button type="button" onClick={onBack} className="px-4 py-2.5 rounded-lg font-fantasy text-sm text-[#7a5f30] hover:text-[#3a2c1a] transition-all">
+          <button type="button" onClick={onBack} className="px-4 py-2.5 rounded-lg font-display text-sm text-[#7a5f30] hover:text-[#3a2c1a] transition-all">
             ← Back
           </button>
           <button
             type="button"
             onClick={onNext}
             disabled={!canContinue}
-            className={`px-6 py-2.5 rounded-lg font-fantasy text-sm transition-all ${
+            className={`px-6 py-2.5 rounded-lg font-display text-sm transition-all ${
               canContinue ? "bg-[#8b6914] hover:bg-[#6f5310] text-[#fdf3dc] font-bold shadow-lg shadow-[#8b6914]/30" : "bg-[#c9b27e]/50 text-[#8a7a58] cursor-not-allowed"
             }`}
           >
             {PARTY_BUTTON} →
           </button>
         </div>
-        {needsYoungest && <p className="mt-2 text-xs text-[#7a5f30] text-right font-fantasy">Tell us your youngest's age to continue.</p>}
+        {needsYoungest && <p className="mt-2 text-xs text-[#7a5f30] text-right font-display">Tell us your youngest's age to continue.</p>}
       </div>
     </div>
   );

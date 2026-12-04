@@ -1,12 +1,10 @@
-import { GUIDE_SECTIONS } from "./questGuide";
-
 /**
  * The How To tab's list of topics: every guide John can pick from the
  * dropdown or find by searching, one topic on screen at a time. The words
- * themselves live with each guide; this is only the index.
+ * themselves live in components/admin/ToolGuide.tsx; this is only the index.
  */
 
-export type HowToGroup = "Quest Board" | "The DM Screen" | "Presenting" | "The Sparring Dummy" | "Recruits";
+export type HowToGroup = "Making content" | "Recording" | "Quizzes and leads" | "Settings";
 
 export interface HowToTopic {
   id: string;
@@ -16,28 +14,20 @@ export interface HowToTopic {
   keywords: string[];
 }
 
-export const HOW_TO_GROUPS: HowToGroup[] = ["Quest Board", "The DM Screen", "Presenting", "The Sparring Dummy", "Recruits"];
+export const HOW_TO_GROUPS: HowToGroup[] = ["Making content", "Recording", "Quizzes and leads", "Settings"];
 
-const questTopics: HowToTopic[] = [
-  { id: "quest-overview", group: "Quest Board", title: "How a quest works, start to finish", keywords: ["campaign", "loop", "overview", "posting", "booked calls"] },
-  ...GUIDE_SECTIONS.map((s, i) => ({ id: `quest-${s.id}`, group: "Quest Board" as const, title: `Step ${i + 1}: ${s.title}`, keywords: [s.where, ...s.steps.map((st) => st.do)] })),
-  { id: "quest-rules", group: "Quest Board", title: "House rules", keywords: ["rules", "never", "always", "compliance"] },
+export const HOW_TO_TOPICS: HowToTopic[] = [
+  { id: "content-overview", group: "Making content", title: "How a piece of content gets made", keywords: ["script", "carousel", "card", "topic", "pain point", "tone", "overview", "start"] },
+  { id: "content-topics", group: "Making content", title: "Picking a topic and a pain point", keywords: ["topic", "pain point", "fact", "edit the fact", "pick again", "pillar"] },
+  { id: "content-scripts", group: "Making content", title: "Scripts, hooks, and the prompter", keywords: ["script", "hook", "opener", "sign off", "prompter", "teleprompter", "run time", "minutes", "words"] },
+  { id: "content-carousels", group: "Making content", title: "Carousels and exporting slides", keywords: ["carousel", "slides", "export", "png", "zip", "1080", "caption", "hashtags"] },
+  { id: "content-saved", group: "Making content", title: "Saved work", keywords: ["saved", "library", "find", "old", "delete", "download"] },
+  { id: "record-studio", group: "Recording", title: "The Recording Studio", keywords: ["record", "camera", "microphone", "background", "take", "studio", "video"] },
+  { id: "record-broll", group: "Recording", title: "B roll and the clip library", keywords: ["b roll", "footage", "stock", "clips", "upload", "pexels", "pixabay"] },
+  { id: "quizzes-leads", group: "Quizzes and leads", title: "The quizzes and the Leads page", keywords: ["quiz", "money check up", "life insurance quiz", "lead", "status", "contacted", "email"] },
+  { id: "settings-brand", group: "Settings", title: "Changing the name, links, and fixed lines", keywords: ["brand", "name", "handle", "tagline", "tiktok", "youtube", "linkedin", "opener", "sign off", "domain", "colors"] },
+  { id: "settings-password", group: "Settings", title: "Password and email", keywords: ["password", "sign in", "email", "notifications", "smtp"] },
 ];
-
-const toolTopics: HowToTopic[] = [
-  { id: "screen-writing", group: "The DM Screen", title: "Writing a script", keywords: ["script", "section", "slide", "notes", "target minutes", "autosave", "saved", "create", "new script"] },
-  { id: "screen-format", group: "The DM Screen", title: "Bold, italic, and bullets", keywords: ["format", "formatting", "stars", "dash", "bullet", "preview", "markers"] },
-  { id: "screen-history", group: "The DM Screen", title: "History, duplicates, and archive", keywords: ["version", "restore", "undo", "lost", "copy", "short version", "default", "archive", "bring back", "delete"] },
-  { id: "screen-flags", group: "The DM Screen", title: "Warnings and Trust tags", keywords: ["flag", "warning", "guarantee", "income", "compliance", "trust fact", "presentation fact", "tag"] },
-  { id: "present", group: "Presenting", title: "Presenting from two monitors or the phone", keywords: ["present", "presenter", "second monitor", "window", "phone", "swipe", "tap", "resume", "refresh", "offline", "wake", "full screen", "iphone", "home screen", "dark", "light"] },
-  { id: "present-keys", group: "Presenting", title: "Keys and the remote", keywords: ["keys", "keyboard", "remote", "clicker", "arrow", "space", "page down", "page up", "timer", "text size", "escape", "list", "jump"] },
-  { id: "dummy-setup", group: "The Sparring Dummy", title: "Setting up a practice session", keywords: ["practice", "session", "persona", "invent a person", "temperament", "difficulty", "level", "objection", "presentation practice", "coverage", "recruiting"] },
-  { id: "dummy-during", group: "The Sparring Dummy", title: "During the session and the debrief", keywords: ["hint", "pause", "voice", "speak", "end", "outcome", "debrief", "flags", "scores", "try next"] },
-  { id: "dummy-rubric", group: "The Sparring Dummy", title: "Your rubric and past sessions", keywords: ["rubric", "what the debrief notices", "sessions", "share", "example", "history"] },
-  { id: "recruits", group: "Recruits", title: "Giving a recruit practice access", keywords: ["recruit", "guild", "practice link", "access", "private", "share with john", "take it back", "new link", "quest log"] },
-];
-
-export const HOW_TO_TOPICS: HowToTopic[] = [...questTopics, ...toolTopics];
 
 export function topicById(id: string | undefined): HowToTopic | undefined {
   return id ? HOW_TO_TOPICS.find((t) => t.id === id) : undefined;

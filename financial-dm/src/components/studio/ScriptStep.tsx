@@ -1,7 +1,7 @@
 import { STUDIO_SOURCES, estimateSeconds, fmtLength, scriptText, wordCount, type StudioScript, type VideoProject } from "~/lib/studio";
 
-const label = "block text-[#e0b45a] text-xs font-fantasy mb-1";
-const area = "w-full bg-[#0d1520]/60 border border-[#406080]/40 rounded-lg p-3 text-sm text-[#e0e0e0] font-fantasy leading-relaxed focus:outline-none focus:border-[#c08020] disabled:opacity-40";
+const label = "block text-[#e0b45a] text-xs font-display mb-1";
+const area = "w-full bg-[#0d1520]/60 border border-[#406080]/40 rounded-lg p-3 text-sm text-[#e0e0e0] font-display leading-relaxed focus:outline-none focus:border-[#c08020] disabled:opacity-40";
 
 /**
  * Step 1: the words. Pre-filled from the tool that opened the Studio; a
@@ -23,7 +23,7 @@ export default function ScriptStep({
   return (
     <section className="space-y-4" data-studio-script>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[#a0a0a0] text-xs font-fantasy">
+        <p className="text-[#a0a0a0] text-xs font-display">
           {src.icon} From the {src.label}
           {video.topic ? ` · 🏷️ ${video.topic}` : ""}
           {video.painPoint ? ` · 🎯 ${video.painPoint}` : ""}
@@ -34,7 +34,7 @@ export default function ScriptStep({
           onClick={() => onChange({ noScript: !video.noScript })}
           aria-pressed={video.noScript}
           data-studio-noscript
-          className={`px-3 py-1.5 rounded-lg border text-xs font-fantasy transition-all ${video.noScript ? "border-[#c08020] bg-[#c08020]/15 text-[#e8c884]" : "border-[#406080]/40 text-[#a0a0a0] hover:border-[#c08020]/50 hover:text-[#e0e0e0]"}`}
+          className={`px-3 py-1.5 rounded-lg border text-xs font-display transition-all ${video.noScript ? "border-[#c08020] bg-[#c08020]/15 text-[#e8c884]" : "border-[#406080]/40 text-[#a0a0a0] hover:border-[#c08020]/50 hover:text-[#e0e0e0]"}`}
         >
           {video.noScript ? "🎤 Freestyle: no prompter" : "○ Record without a prompter"}
         </button>
@@ -56,10 +56,10 @@ export default function ScriptStep({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[#606080] text-xs font-fantasy" data-studio-estimate>
+        <p className="text-[#606080] text-xs font-display" data-studio-estimate>
           {video.noScript ? "No prompter. You will record freestyle." : words ? `${words} words · about ${fmtLength(secs)} read aloud${secs > 60 ? " · over a minute, consider trimming" : ""}` : "No words yet. Paste a script or switch to freestyle."}
         </p>
-        <button type="button" onClick={onNext} className="px-5 py-2.5 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold font-fantasy text-sm" data-studio-next>
+        <button type="button" onClick={onNext} className="px-5 py-2.5 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold font-display text-sm" data-studio-next>
           Next: Record →
         </button>
       </div>

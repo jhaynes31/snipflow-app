@@ -28,7 +28,7 @@ export interface StudioBackground {
 /** What an entry point hands to the Studio. Nothing here is retyped later. */
 export interface StudioHandoff {
   source: StudioSource;
-  /** Guild recruiting videos are filed separately in the library. */
+  /** Older recruiting videos are filed on their own shelf in the library. */
   recruiting: boolean;
   title: string;
   topic: string;
@@ -71,7 +71,7 @@ export const STUDIO_STEPS: Array<{ id: StudioStep; label: string; blurb: string 
 export const STUDIO_SOURCES: Record<StudioSource, { label: string; icon: string }> = {
   script: { label: "Script forge", icon: "📜" },
   broll: { label: "B roll", icon: "🎞️" },
-  guild: { label: "Guild", icon: "🛡️" },
+  guild: { label: "Older recruiting video", icon: "📦" },
   freestyle: { label: "Freestyle", icon: "🎤" },
 };
 
@@ -149,7 +149,7 @@ export function fmtLength(sec: number | null | undefined): string {
 export interface LibraryFilter {
   status?: StudioStatus | "all";
   source?: StudioSource | "all";
-  /** "dm" hides Guild recruiting videos; "guild" shows only them. */
+  /** "dm" hides older recruiting videos; "guild" shows only them. */
   shelf?: "all" | "dm" | "guild";
   topic?: string;
   q?: string;

@@ -37,7 +37,7 @@ export default function TrapOrTreasure({ game, step, onGuess, onNext, onBack }: 
             <div key={c} className={`h-1.5 flex-1 rounded-full transition-all duration-300 ${i < step ? "bg-[#c83a3a]" : i === step ? "bg-[#c83a3a] animate-pulse" : "bg-[#204060]/40"}`} />
           ))}
         </div>
-        <p className="text-sm text-[#f0a0a0] font-fantasy tracking-wider uppercase">
+        <p className="text-sm text-[#f0a0a0] font-display tracking-wider uppercase">
           Trap or Treasure · Card {step + 1} of {CARDS_PER_GAME}
         </p>
       </div>
@@ -45,10 +45,10 @@ export default function TrapOrTreasure({ game, step, onGuess, onNext, onBack }: 
       <div className="w-full rounded-xl border-2 border-[#8b6914]/60 shadow-2xl shadow-black/40 p-5 sm:p-6" style={parchment} data-myth-card={id}>
         <div className="flex items-center justify-between text-[#8b6914] opacity-70 text-sm select-none">
           <span>❦</span>
-          <span className="font-fantasy tracking-widest text-xs uppercase">A rumor from the tavern</span>
+          <span className="font-display tracking-widest text-xs uppercase">A rumor from the tavern</span>
           <span>❦</span>
         </div>
-        {step === 0 && !revealed && <p className="mt-3 text-sm italic text-[#7a5f30] text-center font-fantasy leading-relaxed">“{MYTH_INTRO}”</p>}
+        {step === 0 && !revealed && <p className="mt-3 text-sm italic text-[#7a5f30] text-center font-display leading-relaxed">“{MYTH_INTRO}”</p>}
 
         <blockquote className="mt-4 text-xl sm:text-2xl font-bold text-[#3a2c1a] text-center leading-snug">“{card.statement}”</blockquote>
 
@@ -57,43 +57,43 @@ export default function TrapOrTreasure({ game, step, onGuess, onNext, onBack }: 
             <button
               type="button"
               onClick={() => onGuess(id, "trap")}
-              className="px-4 py-4 rounded-lg border-2 border-[#8b2020]/60 bg-[#fdf3dc]/70 text-[#8b2020] font-bold font-fantasy text-lg hover:bg-[#8b2020] hover:text-[#f5e6c8] transition-all"
+              className="px-4 py-4 rounded-lg border-2 border-[#8b2020]/60 bg-[#fdf3dc]/70 text-[#8b2020] font-bold font-display text-lg hover:bg-[#8b2020] hover:text-[#f5e6c8] transition-all"
             >
               🪤 Trap
             </button>
             <button
               type="button"
               onClick={() => onGuess(id, "treasure")}
-              className="px-4 py-4 rounded-lg border-2 border-[#3f6f2a]/60 bg-[#fdf3dc]/70 text-[#2f5a20] font-bold font-fantasy text-lg hover:bg-[#3f6f2a] hover:text-[#f5e6c8] transition-all"
+              className="px-4 py-4 rounded-lg border-2 border-[#3f6f2a]/60 bg-[#fdf3dc]/70 text-[#2f5a20] font-bold font-display text-lg hover:bg-[#3f6f2a] hover:text-[#f5e6c8] transition-all"
             >
               💎 Treasure
             </button>
           </div>
         ) : (
           <div className="mt-5 animate-slide-in" aria-live="polite" data-myth-result={correct ? "right" : "wrong"}>
-            <p className={`text-center font-fantasy text-lg font-bold ${card.answer === "trap" ? "text-[#8b2020]" : "text-[#2f5a20]"}`}>
+            <p className={`text-center font-display text-lg font-bold ${card.answer === "trap" ? "text-[#8b2020]" : "text-[#2f5a20]"}`}>
               {card.answer === "trap" ? "🪤 It's a trap." : "💎 It's treasure."}
             </p>
-            <p className="mt-1 text-center text-sm font-fantasy text-[#3a2c1a]">
+            <p className="mt-1 text-center text-sm font-display text-[#3a2c1a]">
               {correct ? "You called it. " : `You said ${guess}. `}
               <span className="italic text-[#7a5f30]">{feedbackLine(correct, step)}</span>
             </p>
             <div className="mt-4 rounded-lg bg-[#fff8e6]/70 border-l-4 border-[#c08020] px-4 py-3 text-sm text-[#3a2c1a] leading-relaxed">
-              <span className="font-fantasy text-[#8b6914]">John says: </span>
+              <span className="font-display text-[#8b6914]">John says: </span>
               {card.reveal}
             </div>
           </div>
         )}
 
         <div className="mt-5 flex justify-between items-center">
-          <button type="button" onClick={onBack} className="px-4 py-2.5 rounded-lg font-fantasy text-sm text-[#7a5f30] hover:text-[#3a2c1a] transition-all">
+          <button type="button" onClick={onBack} className="px-4 py-2.5 rounded-lg font-display text-sm text-[#7a5f30] hover:text-[#3a2c1a] transition-all">
             ← Back
           </button>
           {revealed && (
             <button
               type="button"
               onClick={onNext}
-              className="px-6 py-2.5 rounded-lg font-fantasy text-sm bg-[#8b6914] hover:bg-[#6f5310] text-[#fdf3dc] font-bold shadow-lg shadow-[#8b6914]/30 transition-all"
+              className="px-6 py-2.5 rounded-lg font-display text-sm bg-[#8b6914] hover:bg-[#6f5310] text-[#fdf3dc] font-bold shadow-lg shadow-[#8b6914]/30 transition-all"
             >
               {last ? "On to your armor →" : "Next card →"}
             </button>

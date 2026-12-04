@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "~/lib/brand";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { getAuthStatus, loginWithPassword } from "~/server/auth";
@@ -60,32 +61,32 @@ function LoginPage() {
       }}
     >
       <img
-        src="/logo.png"
-        alt="The Financial DM"
+        src="/john.jpg"
+        alt={BRAND_NAME}
         className="h-20 sm:h-24 mx-auto mb-4 drop-shadow-lg"
       />
       <div className="w-full max-w-sm rounded-xl border border-[#406080]/30 bg-[#111a28] p-6 space-y-4">
         <div className="text-center">
           <h1
-            className="text-2xl font-fantasy text-[#c08020]"
+            className="text-2xl font-display text-[#c08020]"
             style={{ textShadow: "0 0 20px rgba(192, 128, 32, 0.3)" }}
           >
-            🔐 The Tavern Back Room
+            Sign in
           </h1>
-          <p className="text-[#a0a0a0] text-xs font-fantasy mt-1">
-            John only. Enter the password to reach the dashboard and forges.
+          <p className="text-[#a0a0a0] text-xs font-display mt-1">
+            John only. Enter the password to reach the content tools.
           </p>
         </div>
 
         {status.authenticated ? (
           <div className="space-y-3 text-center">
-            <p className="text-[#e0e0e0] text-sm font-fantasy">
+            <p className="text-[#e0e0e0] text-sm font-display">
               You are already signed in.
             </p>
             <button
               type="button"
               onClick={() => navigate({ href: target })}
-              className="w-full px-4 py-3 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold font-fantasy transition-all"
+              className="w-full px-4 py-3 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold font-display transition-all"
             >
               Continue →
             </button>
@@ -93,13 +94,13 @@ function LoginPage() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3">
             {!status.configured && (
-              <div className="p-3 rounded-lg bg-red-900/20 border border-red-700/30 text-red-300 text-xs font-fantasy">
+              <div className="p-3 rounded-lg bg-red-900/20 border border-red-700/30 text-red-300 text-xs font-display">
                 Sign in is not configured. Set ADMIN_PASSWORD in the server
                 environment (see .env.example) and restart the site.
               </div>
             )}
             <label className="block">
-              <span className="text-[#a0a0a0] text-xs font-fantasy">Password</span>
+              <span className="text-[#a0a0a0] text-xs font-display">Password</span>
               <input
                 type="password"
                 autoComplete="current-password"
@@ -107,26 +108,26 @@ function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={!status.configured || submitting}
-                className="mt-1 w-full px-3 py-2 rounded-lg bg-[#0d1520]/60 border border-[#406080]/40 text-[#e0e0e0] text-sm font-fantasy focus:outline-none focus:border-[#c08020]/50 disabled:opacity-50"
+                className="mt-1 w-full px-3 py-2 rounded-lg bg-[#0d1520]/60 border border-[#406080]/40 text-[#e0e0e0] text-sm font-display focus:outline-none focus:border-[#c08020]/50 disabled:opacity-50"
               />
             </label>
             {error && (
-              <div className="p-3 rounded-lg bg-red-900/20 border border-red-700/30 text-red-300 text-xs font-fantasy">
+              <div className="p-3 rounded-lg bg-red-900/20 border border-red-700/30 text-red-300 text-xs font-display">
                 {error}
               </div>
             )}
             <button
               type="submit"
               disabled={!status.configured || submitting || !password}
-              className="w-full px-4 py-3 rounded-lg bg-[#c08020] hover:bg-[#a06a18] disabled:bg-[#406080]/30 disabled:text-[#606080] text-[#0d1520] font-bold font-fantasy transition-all"
+              className="w-full px-4 py-3 rounded-lg bg-[#c08020] hover:bg-[#a06a18] disabled:bg-[#406080]/30 disabled:text-[#606080] text-[#0d1520] font-bold font-display transition-all"
             >
               {submitting ? "Checking..." : "Enter"}
             </button>
             <details className="pt-1">
-              <summary className="cursor-pointer text-[#606080] hover:text-[#a0a0a0] text-xs font-fantasy text-center">
+              <summary className="cursor-pointer text-[#606080] hover:text-[#a0a0a0] text-xs font-display text-center">
                 Forgot the password?
               </summary>
-              <div className="mt-2 p-3 rounded-lg bg-[#0d1520]/60 border border-[#406080]/30 text-[#a0a0a0] text-xs font-fantasy leading-relaxed space-y-2">
+              <div className="mt-2 p-3 rounded-lg bg-[#0d1520]/60 border border-[#406080]/30 text-[#a0a0a0] text-xs font-display leading-relaxed space-y-2">
                 <p>There is no email reset, on purpose: the only way in is through the site's own settings.</p>
                 <ol className="list-decimal pl-4 space-y-1">
                   <li>Open the project in Vercel, then Settings, then Environment Variables.</li>
@@ -141,9 +142,9 @@ function LoginPage() {
       </div>
       <a
         href="/"
-        className="mt-8 text-[#606080] hover:text-[#a0a0a0] text-xs font-fantasy transition-colors"
+        className="mt-8 text-[#606080] hover:text-[#a0a0a0] text-xs font-display transition-colors"
       >
-        ⚔️ Return to Quest Board
+        ← Back to the site
       </a>
     </main>
   );

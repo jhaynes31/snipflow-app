@@ -54,7 +54,7 @@ export default function ArmorReveal({ armor, animate = false, onDone }: ArmorRev
     <div className="w-full flex flex-col items-center gap-4" onClick={animate && !shown ? finish : undefined} data-armor-reveal={shown ? "done" : "playing"}>
       {!armor.solo && (
         <div className="w-full rounded-xl border border-[#406080]/40 bg-[#0d1520]/90 px-4 py-4">
-          <div className="flex justify-between text-xs font-fantasy tracking-widest uppercase text-[#a0a0a0]">
+          <div className="flex justify-between text-xs font-display tracking-widest uppercase text-[#a0a0a0]">
             <span>Total damage</span>
             <span className="text-[#f5e6c8] tabular-nums">{approxDollars(armor.damage, 10_000)}</span>
           </div>
@@ -64,14 +64,14 @@ export default function ArmorReveal({ armor, animate = false, onDone }: ArmorRev
             aria-label={`Damage bar. Your shield covers ${Math.round(coveredPct)} percent. ${armor.gap > 0 ? `${GAP_LABEL}: ${spokenDollars(armor.gap)}.` : NO_GAP_LINE}`}
           >
             <div
-              className="h-full bg-gradient-to-r from-[#8b6914] to-[#c08020] flex items-center justify-end pr-2 text-[11px] font-fantasy text-[#0d1520] font-bold whitespace-nowrap"
+              className="h-full bg-gradient-to-r from-[#8b6914] to-[#c08020] flex items-center justify-end pr-2 text-[11px] font-display text-[#0d1520] font-bold whitespace-nowrap"
               style={{ width: `${slid ? coveredPct : 0}%`, transition: quiet ? "none" : `width ${SLIDE_MS}ms cubic-bezier(.2,.8,.2,1)` }}
               data-shield-pct={Math.round(coveredPct)}
             >
               {coveredPct >= 18 && <span>🛡️ Shield</span>}
             </div>
           </div>
-          <div className="mt-2 flex justify-between gap-3 text-xs font-fantasy">
+          <div className="mt-2 flex justify-between gap-3 text-xs font-display">
             <span className="text-[#e8c884]">🛡️ Shield {approxDollars(armor.shield)}</span>
             <span className="text-[#f0a0a0] text-right" data-gap={approxDollars(armor.gap)}>
               {armor.gap > 0 ? `${GAP_LABEL}: ${approxDollars(armor.gap)}` : NO_GAP_LINE}
@@ -81,20 +81,20 @@ export default function ArmorReveal({ armor, animate = false, onDone }: ArmorRev
       )}
 
       <div className={`w-full rounded-xl border-2 border-[#8b6914]/60 p-5 text-center transition-opacity duration-500 ${shown ? "opacity-100" : "opacity-0"}`} style={{ background: "linear-gradient(165deg, #f5e6c8 0%, #ead5a8 55%, #ddc38d 100%)" }} aria-hidden={!shown}>
-        <p className="font-fantasy tracking-widest text-xs uppercase text-[#8b6914]">Your Armor Class</p>
+        <p className="font-display tracking-widest text-xs uppercase text-[#8b6914]">Your Armor Class</p>
         <p className="text-4xl mt-1" aria-hidden="true">
           {TIER_ICON[armor.acTier]}
         </p>
-        <h2 className="text-2xl sm:text-3xl font-bold font-fantasy text-[#3a2c1a]" data-armor-tier={armor.acTier}>
+        <h2 className="text-2xl sm:text-3xl font-bold font-display text-[#3a2c1a]" data-armor-tier={armor.acTier}>
           {tierName}
         </h2>
-        <p className="mt-3 text-[#3a2c1a] font-fantasy leading-relaxed">“{TIER_COPY[armor.acTier]}”</p>
+        <p className="mt-3 text-[#3a2c1a] font-display leading-relaxed">“{TIER_COPY[armor.acTier]}”</p>
         {armor.cursed && (
-          <p className="mt-3 rounded-lg border border-[#8b2020]/40 bg-[#fdf3dc]/60 px-3 py-2 text-sm font-fantasy text-[#8b2020] leading-relaxed" data-cursed>
+          <p className="mt-3 rounded-lg border border-[#8b2020]/40 bg-[#fdf3dc]/60 px-3 py-2 text-sm font-display text-[#8b2020] leading-relaxed" data-cursed>
             ☠️ Cursed armor. “{CURSED_LINE}”
           </p>
         )}
-        <p className="mt-2 text-[#7a5f30] text-xs font-fantasy">John, The Financial DM</p>
+        <p className="mt-2 text-[#7a5f30] text-xs font-display">John, The Financial DM</p>
       </div>
       {shown && <span className="sr-only" aria-live="polite">{`Your Armor Class: ${tierName}.${armor.cursed ? " Cursed armor: most of it is work coverage." : ""}`}</span>}
     </div>

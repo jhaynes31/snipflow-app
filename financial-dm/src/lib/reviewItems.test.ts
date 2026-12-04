@@ -17,7 +17,7 @@ describe("settings review helpers", () => {
   });
 
   test("every review item points at a settings view", () => {
-    for (const r of REVIEW_ITEMS) expect(["quizzes", "loot", "flags", "platforms"]).toContain(r.view);
+    for (const r of REVIEW_ITEMS) expect(["brand", "quizzes", "loot", "flags", "email"]).toContain(r.view);
     expect(new Set(REVIEW_ITEMS.map((r) => r.key)).size).toBe(REVIEW_ITEMS.length);
   });
 });

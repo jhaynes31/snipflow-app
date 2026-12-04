@@ -9,25 +9,24 @@ describe("How To index", () => {
       expect(HOW_TO_GROUPS).toContain(t.group);
       expect(t.title.length).toBeGreaterThan(3);
     }
-    expect(HOW_TO_TOPICS.filter((t) => t.group === "Quest Board").length).toBeGreaterThanOrEqual(6);
+    expect(HOW_TO_TOPICS.filter((t) => t.group === "Making content").length).toBeGreaterThanOrEqual(4);
   });
 
   test("search matches titles, groups, and John's words; every typed word must hit", () => {
     expect(searchTopics("").length).toBe(HOW_TO_TOPICS.length);
-    expect(searchTopics("remote").map((t) => t.id)).toContain("present-keys");
-    expect(searchTopics("keys remote").map((t) => t.id)).toEqual(["present-keys"]);
-    expect(searchTopics("bold").map((t) => t.id)).toEqual(["screen-format"]);
-    expect(searchTopics("phone present").map((t) => t.id)).toContain("present");
-    expect(searchTopics("quest board").every((t) => t.group === "Quest Board")).toBe(true);
+    expect(searchTopics("export").map((t) => t.id)).toContain("content-carousels");
+    expect(searchTopics("camera record").map((t) => t.id)).toEqual(["record-studio"]);
+    expect(searchTopics("password").map((t) => t.id)).toEqual(["settings-password"]);
+    expect(searchTopics("making content").every((t) => t.group === "Making content")).toBe(true);
     expect(searchTopics("zzzz nothing").length).toBe(0);
   });
 
   test("lookup and neighbours", () => {
-    expect(topicById("recruits")?.group).toBe("Recruits");
+    expect(topicById("settings-brand")?.group).toBe("Settings");
     expect(topicById("nope")).toBeUndefined();
     const first = HOW_TO_TOPICS[0];
     expect(neighbours(first.id).prev).toBeUndefined();
     expect(neighbours(first.id).next?.id).toBe(HOW_TO_TOPICS[1].id);
-    expect(neighbours("recruits").next).toBeUndefined();
+    expect(neighbours(HOW_TO_TOPICS[HOW_TO_TOPICS.length - 1].id).next).toBeUndefined();
   });
 });

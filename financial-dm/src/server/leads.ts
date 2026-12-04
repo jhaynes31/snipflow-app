@@ -6,8 +6,6 @@ import { requireAdmin } from "~/server/auth";
 import { allowRequest, clientAddress } from "~/server/rateLimit.server";
 import { checkEmail, checkName, checkPhone } from "~/lib/contactValidation";
 import { verifyMailDomain } from "~/server/mailDomain.server";
-import { currentAttribution } from "~/server/attribution.server";
-import { ensureQuestTables } from "~/server/quests";
 import { isFoundVia, isLeadStatus, parseStatusHistory, type StatusChange } from "~/lib/attribution";
 import { friendlyError } from "~/server/publicError";
 
@@ -276,11 +274,8 @@ export const saveLead = createServerFn({ method: "POST" })
     if (!domainOk) return { ok: false, error: "That email's domain doesn't receive mail. Check the spelling after the @.", field: "email" };
     try {
       await ensureLeadsTable();
-      // Which campaign link, if any, brought this person here (Section 8.2).
-      // Read from the first-party cookie on the server, so it cannot be faked
-      // from the form. The visitor's own "where did you find John" answer is
-      // stored beside it; neither ever overwrites the other.
-      const attr = currentAttribution()?.tag ?? null;
+      // Campaign links were retired with the rebrand; the columns stay so old
+      // rows still read. Only the visitor's own "where did you find John" answer is kept.
       // Financial health quiz: the loot belongs to the person, not the run.
       // The same email or phone number gets the item it claimed first and no
       // second lead row; the existing row just counts the retake.
@@ -297,8 +292,8 @@ export const saveLead = createServerFn({ method: "POST" })
           const keep = prior[0].loot_id || data.loot_id || "";
           await sql()`
             UPDATE leads SET retakes = COALESCE(retakes, 0) + 1, loot_id = COALESCE(NULLIF(loot_id, ''), ${keep || null}),
-              quest_id = COALESCE(quest_id, ${attr?.questId ?? null}), series_id = COALESCE(series_id, ${attr?.seriesId ?? null}), slot_id = COALESCE(slot_id, ${attr?.slotId ?? null}),
-              campaign_slug = COALESCE(NULLIF(campaign_slug, ''), ${attr?.slug || null}), campaign_platform = COALESCE(NULLIF(campaign_platform, ''), ${attr?.platform || null}),
+              quest_id = COALESCE(quest_id, ${null}), series_id = COALESCE(series_id, ${null}), slot_id = COALESCE(slot_id, ${null}),
+              campaign_slug = COALESCE(NULLIF(campaign_slug, ''), ${null}), campaign_platform = COALESCE(NULLIF(campaign_platform, ''), ${null}),
               found_via = COALESCE(NULLIF(found_via, ''), ${data.found_via || null})
             WHERE id = ${prior[0].id}`;
           console.log("[leads] repeat financial health claim for lead", prior[0].id);
@@ -314,14 +309,14 @@ export const saveLead = createServerFn({ method: "POST" })
           typeof data.quiz_score === "number" && Number.isFinite(data.quiz_score) ? Math.round(data.quiz_score) : null
         }, ${data.character_tier || null}, ${data.character_class || null}, ${data.weakest_stat || null}, ${data.stats_json || null}, ${data.twist_answer || null}, ${data.twist_scenario || null}, ${data.save_event || null}, ${data.save_outcome || null}, ${data.loot_id || null},
           ${data.party || null}, ${data.youngest_age || null}, ${data.income_bracket || null}, ${data.mortgage_bracket || null}, ${data.debt_bracket || null}, ${data.education_choice || null}, ${data.employer_coverage || null}, ${data.personal_coverage || null}, ${data.est_damage ?? null}, ${data.est_shield ?? null}, ${data.est_gap ?? null}, ${data.armor_tier || null}, ${data.armor_cursed || null}, ${data.myth_json || null}, ${data.myth_score ?? null},
-          ${attr?.questId ?? null}, ${attr?.seriesId ?? null}, ${attr?.slotId ?? null}, ${attr?.slug || null}, ${attr?.platform || null}, ${data.found_via || null}, ${JSON.stringify([{ status: "New", at: new Date().toISOString() }])})
+          ${null}, ${null}, ${null}, ${null}, ${null}, ${data.found_via || null}, ${JSON.stringify([{ status: "New", at: new Date().toISOString() }])})
         RETURNING id
       `) as Array<{ id: number }>;
       await linkCharacterSheet(data, inserted[0]?.id ?? null);
       // John's heads-up. Never blocks or fails the lead; quietly skipped when email is not set up.
       await notifyJohn({
         template: "new_lead",
-        ...newLeadEmail({ id: Number(inserted[0]?.id ?? 0), name: data.name, phone: data.phone, email: data.email, quizLabel: quizTypeLabel(data.quiz_type ?? "insurance"), result: data.quiz_result || "", source: data.found_via || (attr?.slug ? `/${attr.slug}` : "") }),
+        ...newLeadEmail({ id: Number(inserted[0]?.id ?? 0), name: data.name, phone: data.phone, email: data.email, quizLabel: quizTypeLabel(data.quiz_type ?? "insurance"), result: data.quiz_result || "", source: data.found_via || "" }),
       });
       return { ok: true, lootId: data.loot_id || undefined, repeat: false };
     } catch (e) {
@@ -400,8 +395,7 @@ export const addLeadManually = createServerFn({ method: "POST" })
 
 export const getLeads = createServerFn().middleware([requireAdmin]).handler(async (): Promise<Lead[]> => {
   await ensureLeadsTable();
-  await ensureQuestTables();
-  const rows = await sql()`SELECT l.*, q.name AS quest_name FROM leads l LEFT JOIN quests q ON q.id = l.quest_id ORDER BY l.created_at DESC`;
+  const rows = await sql()`SELECT l.* FROM leads l ORDER BY l.created_at DESC`;
   return rows.map((r: Record<string, unknown>) => ({
     name: String(r.name ?? ""),
     email: String(r.email ?? ""),

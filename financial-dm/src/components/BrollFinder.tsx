@@ -44,7 +44,6 @@ export default function BrollFinder({ script }: { script: ScriptResult | null })
             fact: script.fact,
             painPoint: script.painPoint,
             tone: script.tone,
-            dndThemed: script.dndThemed,
             script: script.script,
             callToAction: script.callToAction,
             orientation,
@@ -112,7 +111,7 @@ export default function BrollFinder({ script }: { script: ScriptResult | null })
     <div className="space-y-6">
       <section className="rounded-xl border border-[#406080]/30 bg-[#111a28] p-5 space-y-4">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <h2 className="font-fantasy text-[#c08020] text-lg">Step 5: B Roll for this Script</h2>
+          <h2 className="font-display text-[#c08020] text-lg">Step 5: B roll for this script</h2>
           <div className="flex gap-2">
             {(["portrait", "landscape"] as const).map((o) => (
               <button
@@ -120,7 +119,7 @@ export default function BrollFinder({ script }: { script: ScriptResult | null })
                 type="button"
                 onClick={() => setOrientation(o)}
                 aria-pressed={orientation === o}
-                className={`px-3 py-1.5 rounded-lg border font-fantasy text-xs transition-all ${
+                className={`px-3 py-1.5 rounded-lg border font-display text-xs transition-all ${
                   orientation === o ? "bg-[#c08020]/20 border-[#c08020]/50 text-[#c08020]" : "bg-[#111a28] border-[#406080]/40 text-[#a0a0a0] hover:border-[#c08020]/50"
                 }`}
               >
@@ -129,12 +128,12 @@ export default function BrollFinder({ script }: { script: ScriptResult | null })
             ))}
           </div>
         </div>
-        <p className="text-[#a0a0a0] text-sm font-fantasy">
+        <p className="text-[#a0a0a0] text-sm font-display">
           Real clips from Pexels and Pixabay, free to use, matched to each line of the script in order. Hover to preview, download the ones you like, or save them to your library.
         </p>
 
         {!script ? (
-          <p className="text-center text-[#606080] text-sm font-fantasy py-4">Forge a script above and the footage appears here on its own.</p>
+          <p className="text-center text-[#606080] text-sm font-display py-4">Make a script above and the footage appears here on its own.</p>
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-2">
@@ -142,9 +141,9 @@ export default function BrollFinder({ script }: { script: ScriptResult | null })
                 type="button"
                 onClick={() => run(true)}
                 disabled={loading}
-                className="px-5 py-2.5 rounded-lg bg-[#c08020] text-[#0d1520] font-bold font-fantasy text-sm hover:bg-[#e0b45a] transition-all disabled:opacity-50"
+                className="px-5 py-2.5 rounded-lg bg-[#c08020] text-[#0d1520] font-bold font-display text-sm hover:bg-[#e0b45a] transition-all disabled:opacity-50"
               >
-                {loading ? "Pulling footage..." : ideas.length ? "🎲 Different Footage" : "🎬 Find B Roll"}
+                {loading ? "Pulling footage..." : ideas.length ? "↻ Different footage" : "Find b roll"}
               </button>
               <input
                 type="text"
@@ -152,26 +151,26 @@ export default function BrollFinder({ script }: { script: ScriptResult | null })
                 onChange={(e) => setCustom(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleCustom()}
                 placeholder="Or search for something specific, e.g. hand stacking coins"
-                className="flex-1 min-w-[14rem] bg-[#0d1520] border border-[#406080]/40 rounded-lg px-3 py-2 text-[#e0e0e0] font-fantasy text-sm focus:border-[#c08020] focus:outline-none"
+                className="flex-1 min-w-[14rem] bg-[#0d1520] border border-[#406080]/40 rounded-lg px-3 py-2 text-[#e0e0e0] font-display text-sm focus:border-[#c08020] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleCustom}
                 disabled={searching || !custom.trim()}
-                className="px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-sm font-fantasy disabled:opacity-50"
+                className="px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-sm font-display disabled:opacity-50"
               >
                 {searching ? "Searching..." : "🔍 Search"}
               </button>
             </div>
 
             {error && (
-              <div className={`text-center p-3 rounded-lg border text-sm font-fantasy ${stockEnabled ? "bg-red-900/20 border-red-700/30 text-red-300" : "bg-amber-900/20 border-amber-700/30 text-amber-200"}`}>
+              <div className={`text-center p-3 rounded-lg border text-sm font-display ${stockEnabled ? "bg-red-900/20 border-red-700/30 text-red-300" : "bg-amber-900/20 border-amber-700/30 text-amber-200"}`}>
                 {error}
               </div>
             )}
 
             {loading && ideas.length === 0 && (
-              <div className="flex items-center justify-center gap-2 py-6 text-[#a0a0a0] font-fantasy text-sm">
+              <div className="flex items-center justify-center gap-2 py-6 text-[#a0a0a0] font-display text-sm">
                 <span className="w-5 h-5 border-3 border-[#c08020] border-t-transparent rounded-full animate-spin" />
                 Reading the script and pulling clips for each line...
               </div>
@@ -179,7 +178,7 @@ export default function BrollFinder({ script }: { script: ScriptResult | null })
 
             {libraryMatches.length > 0 && (
               <div className="space-y-2">
-                <p className="text-[#e0b45a] font-fantasy text-sm">📁 From your library</p>
+                <p className="text-[#e0b45a] font-display text-sm">📁 From your library</p>
                 <ul className="grid gap-2 grid-cols-2 sm:grid-cols-4">
                   {libraryMatches.map((c) => (
                     <li key={c.id} className="rounded-lg border border-[#c08020]/30 bg-[#0d1520]/60 overflow-hidden">
@@ -191,8 +190,8 @@ export default function BrollFinder({ script }: { script: ScriptResult | null })
                         <div className="w-full aspect-[3/4] bg-[#204060]/30 flex items-center justify-center text-2xl">🔗</div>
                       )}
                       <div className="p-2">
-                        <p className="text-[#e0e0e0] text-xs font-fantasy truncate" title={c.name}>{c.name}</p>
-                        <a href={c.url} target="_blank" rel="noreferrer" className="text-[#c08020] text-xs font-fantasy hover:underline">⬇️ Open</a>
+                        <p className="text-[#e0e0e0] text-xs font-display truncate" title={c.name}>{c.name}</p>
+                        <a href={c.url} target="_blank" rel="noreferrer" className="text-[#c08020] text-xs font-display hover:underline">⬇️ Open</a>
                       </div>
                     </li>
                   ))}
@@ -204,17 +203,17 @@ export default function BrollFinder({ script }: { script: ScriptResult | null })
               {ideas.map((idea, i) => (
                 <li key={`${idea.query}-${i}`} className="space-y-2" data-idea>
                   <div className="flex items-start gap-3">
-                    <span className="shrink-0 w-7 h-7 rounded-full bg-[#c08020] text-[#0d1520] font-bold font-fantasy flex items-center justify-center text-xs">{i + 1}</span>
+                    <span className="shrink-0 w-7 h-7 rounded-full bg-[#c08020] text-[#0d1520] font-bold font-display flex items-center justify-center text-xs">{i + 1}</span>
                     <div className="min-w-0">
-                      {idea.beat && <p className="text-[#a0a0a0] text-sm font-fantasy italic">Under the line: “{idea.beat}”</p>}
-                      <p className="text-[#e0e0e0] text-sm font-fantasy">
+                      {idea.beat && <p className="text-[#a0a0a0] text-sm font-display italic">Under the line: “{idea.beat}”</p>}
+                      <p className="text-[#e0e0e0] text-sm font-display">
                         <span className="text-[#e0b45a]">🔍 {idea.query}</span>
                         {idea.why ? <span className="text-[#a0a0a0]"> · {idea.why}</span> : null}
                       </p>
                     </div>
                   </div>
                   {idea.clips.length === 0 ? (
-                    <p className="text-[#606080] text-xs font-fantasy pl-10">{stockEnabled ? "No clips came back for this search. Try different words in the search box above." : "Stock search is not switched on yet."}</p>
+                    <p className="text-[#606080] text-xs font-display pl-10">{stockEnabled ? "No clips came back for this search. Try different words in the search box above." : "Stock search is not switched on yet."}</p>
                   ) : (
                     <ul className="grid gap-2 grid-cols-2 sm:grid-cols-4 pl-10">
                       {idea.clips.map((st) => (
@@ -226,7 +225,7 @@ export default function BrollFinder({ script }: { script: ScriptResult | null })
               ))}
             </ol>
             {ideas.length > 0 && (
-              <p className="text-[#606080] text-xs font-fantasy">
+              <p className="text-[#606080] text-xs font-display">
                 Clips come from Pexels and Pixabay and are free to use in John's videos, no credit required. Download opens the full quality file; save your keepers to the library so they are one click away next time.
               </p>
             )}
@@ -261,26 +260,26 @@ function StockCard({ clip, saved, onSave }: { clip: StockClip; saved: boolean; o
         ) : (
           <video ref={videoRef} src={clip.previewUrl || clip.url} poster={clip.posterUrl} muted loop playsInline preload="none" className="w-full aspect-[3/4] object-cover bg-black" />
         )}
-        <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/60 text-white text-[10px] font-fantasy">
+        <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/60 text-white text-[10px] font-display">
           {clip.durationSec ? formatCue(clip.durationSec) : ""}{clip.height ? ` · ${clip.height}p` : ""}
         </span>
-        <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/60 text-[#e0b45a] text-[10px] font-fantasy capitalize">
+        <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/60 text-[#e0b45a] text-[10px] font-display capitalize">
           {clip.source}
         </span>
       </a>
       <div className="p-2 space-y-1">
-        <p className="text-[#e0e0e0] text-xs font-fantasy truncate" title={`${clip.name} · ${clip.credit}`}>{clip.name}</p>
+        <p className="text-[#e0e0e0] text-xs font-display truncate" title={`${clip.name} · ${clip.credit}`}>{clip.name}</p>
         <div className="flex gap-1">
           <a
             href={clip.url}
             download
             target="_blank"
             rel="noreferrer"
-            className="flex-1 text-center px-1.5 py-1 rounded bg-[#c08020] text-[#0d1520] text-[11px] font-fantasy font-bold hover:bg-[#e0b45a]"
+            className="flex-1 text-center px-1.5 py-1 rounded bg-[#c08020] text-[#0d1520] text-[11px] font-display font-bold hover:bg-[#e0b45a]"
           >
             ⬇️ Download
           </a>
-          <button type="button" onClick={onSave} disabled={saved} className="flex-1 px-1.5 py-1 rounded border border-[#406080]/40 text-[#a0a0a0] text-[11px] font-fantasy hover:border-[#c08020]/50 disabled:opacity-60">
+          <button type="button" onClick={onSave} disabled={saved} className="flex-1 px-1.5 py-1 rounded border border-[#406080]/40 text-[#a0a0a0] text-[11px] font-display hover:border-[#c08020]/50 disabled:opacity-60">
             {saved ? "✅ Saved" : "📁 Save"}
           </button>
         </div>

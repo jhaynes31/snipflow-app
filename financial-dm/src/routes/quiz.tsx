@@ -26,7 +26,6 @@ import { ARMOR_CONFIG } from "~/lib/armorConfig";
 import { EMPTY_PARTY, PARTY_IDS, TIER_NAME, computeArmor, partySummary, roundTo10k, type LifeAnswers, type PartyId } from "~/lib/armorEngine";
 import { YOUNGEST_OPTIONS, optionText, visibleQuestions, type LifeQuestion } from "~/lib/lifeQuestions";
 import { saveLead } from "~/server/leads";
-import { reportQuizEvent } from "~/lib/quizEvents";
 
 /**
  * The life insurance quiz, "loaded dice" version (Section 4):
@@ -223,7 +222,6 @@ function QuizPage() {
     if (!hydrated) return;
     if (["result", "loot", "share"].includes(state.phase)) {
       setSheet(recordArmorComplete(TIER_NAME[armor.acTier]));
-      reportQuizEvent("life_insurance", "quiz_complete");
     } else setSheet(readCharacterSheet());
   }, [hydrated, state.phase, armor.acTier]);
 
@@ -256,7 +254,6 @@ function QuizPage() {
     }
   };
   const startQuiz = () => {
-    reportQuizEvent("life_insurance", "quiz_start");
     update({ phase: "party" });
   };
   const skipIntro = () => startQuiz();
@@ -438,16 +435,16 @@ function QuizPage() {
         {!compactHeader && (
           <>
             <img src="/logo.png" alt="The Financial DM" className="h-40 sm:h-52 w-auto mx-auto mb-2 drop-shadow-lg" />
-            <p className="text-[#c9a25a] text-xs sm:text-sm font-fantasy tracking-wide -mt-1 mb-3">Protect what matters most, because life is unpredictable.</p>
+            <p className="text-[#c9a25a] text-xs sm:text-sm font-display tracking-wide -mt-1 mb-3">Protect what matters most, because life is unpredictable.</p>
           </>
         )}
         <h1
-          className={`font-fantasy text-[#c08020] tracking-wide ${compactHeader ? "text-xl sm:text-2xl" : "text-3xl sm:text-4xl"}`}
+          className={`font-display text-[#c08020] tracking-wide ${compactHeader ? "text-xl sm:text-2xl" : "text-3xl sm:text-4xl"}`}
           style={{ textShadow: "0 0 20px rgba(192, 128, 32, 0.3)" }}
         >
           ⚔️ Roll for Initiative ⚔️
         </h1>
-        {!compactHeader && <p className="text-[#a0a0a0] text-xs font-fantasy mt-1">The Financial DM</p>}
+        {!compactHeader && <p className="text-[#a0a0a0] text-xs font-display mt-1">The Financial DM</p>}
       </div>
 
       {/* Phase: the loaded opening roll (Section 5) */}
@@ -473,22 +470,22 @@ function QuizPage() {
             style={{ background: "linear-gradient(165deg, #f5e6c8 0%, #ead5a8 55%, #ddc38d 100%)" }}
             aria-hidden={!introDone}
           >
-            <p className="text-[#3a2c1a] font-fantasy leading-relaxed">“{state.introRoll === 1 ? LOADED_ROLL_1 : LOADED_ROLL_2}”</p>
-            <p className="mt-2 text-[#7a5f30] text-xs font-fantasy">John, The Financial DM</p>
+            <p className="text-[#3a2c1a] font-display leading-relaxed">“{state.introRoll === 1 ? LOADED_ROLL_1 : LOADED_ROLL_2}”</p>
+            <p className="mt-2 text-[#7a5f30] text-xs font-display">John, The Financial DM</p>
           </div>
 
           <button
             onClick={handleIntroButton}
             disabled={!introDone}
-            className="w-full max-w-xs px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] disabled:opacity-40 text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-fantasy tracking-wider"
+            className="w-full max-w-xs px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] disabled:opacity-40 text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-display tracking-wider"
           >
             🎲 {state.introRoll === 1 ? LOADED_ROLL_1_BUTTON : LOADED_ROLL_2_BUTTON}
           </button>
-          <button onClick={skipIntro} className="text-[#a0a0a0] hover:text-[#e0e0e0] text-sm font-fantasy underline underline-offset-4 transition-colors">
+          <button onClick={skipIntro} className="text-[#a0a0a0] hover:text-[#e0e0e0] text-sm font-display underline underline-offset-4 transition-colors">
             Skip intro
           </button>
 
-          <p className="text-[#606080] text-xs text-center max-w-xs font-fantasy leading-relaxed">{LOADED_TAGLINE}</p>
+          <p className="text-[#606080] text-xs text-center max-w-xs font-display leading-relaxed">{LOADED_TAGLINE}</p>
         </div>
       )}
 
@@ -554,7 +551,7 @@ function QuizPage() {
                   />
                 ))}
               </div>
-              <p className="text-sm text-[#a0a0a0] font-fantasy tracking-wider uppercase">
+              <p className="text-sm text-[#a0a0a0] font-display tracking-wider uppercase">
                 Question {questionNumber} of {totalQs}
               </p>
             </div>
@@ -562,11 +559,11 @@ function QuizPage() {
             <div className="w-full rounded-xl border-2 border-[#8b6914]/60 shadow-2xl shadow-black/40 p-5 sm:p-6" style={parchment}>
               <div className="flex items-center justify-between text-[#8b6914] opacity-70 text-sm select-none">
                 <span>❦</span>
-                <span className="font-fantasy tracking-widest text-xs uppercase">{q.label}</span>
+                <span className="font-display tracking-widest text-xs uppercase">{q.label}</span>
                 <span>❦</span>
               </div>
               <h2 className="mt-3 text-xl sm:text-2xl font-bold text-[#3a2c1a] text-center leading-snug">{q.question}</h2>
-              <p className="mt-2 text-sm italic text-[#7a5f30] text-center font-fantasy leading-relaxed">“{q.dm}”</p>
+              <p className="mt-2 text-sm italic text-[#7a5f30] text-center font-display leading-relaxed">“{q.dm}”</p>
 
               <div className="mt-5 flex flex-col gap-2.5" role="radiogroup" aria-label={q.question}>
                 {q.options.map((opt) => {
@@ -591,14 +588,14 @@ function QuizPage() {
               </div>
 
               <div className="mt-5 flex justify-between items-center">
-                <button type="button" onClick={handleBack} className="px-4 py-2.5 rounded-lg font-fantasy text-sm text-[#7a5f30] hover:text-[#3a2c1a] transition-all">
+                <button type="button" onClick={handleBack} className="px-4 py-2.5 rounded-lg font-display text-sm text-[#7a5f30] hover:text-[#3a2c1a] transition-all">
                   ← Back
                 </button>
                 <button
                   type="button"
                   onClick={handleNext}
                   disabled={!state.answers[q.key]}
-                  className={`px-6 py-2.5 rounded-lg font-fantasy text-sm transition-all ${
+                  className={`px-6 py-2.5 rounded-lg font-display text-sm transition-all ${
                     state.answers[q.key]
                       ? "bg-[#8b6914] hover:bg-[#6f5310] text-[#fdf3dc] font-bold shadow-lg shadow-[#8b6914]/30"
                       : "bg-[#c9b27e]/50 text-[#8a7a58] cursor-not-allowed"
@@ -617,8 +614,8 @@ function QuizPage() {
         <div className="flex flex-col items-center gap-5 w-full max-w-md mx-auto px-1 animate-slide-in">
           <PartyTable party={state.answers.party} compact />
           <div className="w-full rounded-xl border-2 border-[#8b6914]/60 p-4 text-center" style={parchment}>
-            <p className="text-[#3a2c1a] font-fantasy leading-relaxed text-sm">“{DAMAGE_INTRO}”</p>
-            <p className="mt-1 text-[#7a5f30] text-xs font-fantasy">John, The Financial DM</p>
+            <p className="text-[#3a2c1a] font-display leading-relaxed text-sm">“{DAMAGE_INTRO}”</p>
+            <p className="mt-1 text-[#7a5f30] text-xs font-display">John, The Financial DM</p>
           </div>
           <DamageRoll key={`damage-${armor.damage}`} dice={damageDice} total={armor.damage} startDone={resumedOn === "damage"} onComplete={() => setDamageDone(true)} />
           <button
@@ -627,7 +624,7 @@ function QuizPage() {
               update({ phase: "armor" });
             }}
             disabled={!damageDone}
-            className="w-full max-w-xs px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] disabled:opacity-40 text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-fantasy tracking-wider"
+            className="w-full max-w-xs px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] disabled:opacity-40 text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-display tracking-wider"
           >
             🛡️ {DAMAGE_BUTTON}
           </button>
@@ -642,7 +639,7 @@ function QuizPage() {
           <button
             onClick={() => update({ phase: "result" })}
             disabled={!armorDone}
-            className="w-full max-w-xs px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] disabled:opacity-40 text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-fantasy tracking-wider"
+            className="w-full max-w-xs px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] disabled:opacity-40 text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-display tracking-wider"
           >
             📜 {ARMOR_BUTTON}
           </button>
@@ -671,8 +668,8 @@ function QuizPage() {
       {/* Phase: Guardian's loot (Section 13) */}
       {state.phase === "loot" && (
         <div className="flex flex-col items-center gap-6 w-full max-w-md animate-slide-in">
-          <p className="text-sm text-[#e0b45a] font-fantasy tracking-wider uppercase">🎁 Loot drop</p>
-          <p className="text-[#e0e0e0] font-fantasy text-center max-w-sm leading-relaxed">“{LIFE_LOOT_LINE}”</p>
+          <p className="text-sm text-[#e0b45a] font-display tracking-wider uppercase">🎁 Loot drop</p>
+          <p className="text-[#e0e0e0] font-display text-center max-w-sm leading-relaxed">“{LIFE_LOOT_LINE}”</p>
           {(() => {
             const item = lifeLootById(state.lootId) ?? lifeLootById(armor.loot);
             return item ? <LifeLoot key={item.id} item={item} /> : <div className="h-40" />;
@@ -682,7 +679,7 @@ function QuizPage() {
               if (state.myths) update({ phase: "share" });
               else goToCalendly(contact?.name ?? state.contact?.name, contact?.email ?? state.contact?.email);
             }}
-            className="w-full max-w-xs px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-fantasy tracking-wider"
+            className="w-full max-w-xs px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-display tracking-wider"
           >
             {state.myths ? "📣 Brag About Your Cards →" : "🎲 Summon Thy DM"}
           </button>
@@ -692,29 +689,29 @@ function QuizPage() {
       {/* Phase: Trap or Treasure share card, then John's table (Section 14.1) */}
       {state.phase === "share" && state.myths && (
         <div className="flex flex-col items-center gap-6 w-full max-w-md animate-slide-in">
-          <p className="text-sm text-[#e0b45a] font-fantasy tracking-wider uppercase">📣 Your share card</p>
+          <p className="text-sm text-[#e0b45a] font-display tracking-wider uppercase">📣 Your share card</p>
           <div ref={shareBox} className="w-full max-w-[360px] aspect-square overflow-hidden rounded-xl shadow-2xl shadow-black/50" aria-hidden="true">
             <div style={{ width: 1080, height: 1080, transform: `scale(${shareBoxWidth / 1080})`, transformOrigin: "top left" }}>
               <LifeShareCard ref={shareRef} score={mythScore(state.myths)} />
             </div>
           </div>
-          <p className="text-[#e0e0e0] text-sm font-fantasy text-center leading-relaxed max-w-sm" data-share-text>
+          <p className="text-[#e0e0e0] text-sm font-display text-center leading-relaxed max-w-sm" data-share-text>
             {trapShareText(mythScore(state.myths))}
           </p>
           <button
             onClick={handleShare}
             disabled={shareStatus === "working"}
-            className="w-full max-w-xs px-6 py-3 rounded-lg bg-[#204060]/40 border border-[#406080]/50 text-[#e0e0e0] hover:bg-[#204060]/60 font-bold font-fantasy transition-all disabled:opacity-50"
+            className="w-full max-w-xs px-6 py-3 rounded-lg bg-[#204060]/40 border border-[#406080]/50 text-[#e0e0e0] hover:bg-[#204060]/60 font-bold font-display transition-all disabled:opacity-50"
           >
             {shareStatus === "working" ? "Rendering the card..." : shareStatus === "shared" ? "✅ Shared" : shareStatus === "downloaded" ? "✅ Saved to your device" : shareStatus === "error" ? "Could not render the card. Try again." : "📤 Share the Card"}
           </button>
           <button
             onClick={() => goToCalendly(contact?.name ?? state.contact?.name, contact?.email ?? state.contact?.email)}
-            className="w-full max-w-xs px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-fantasy tracking-wider"
+            className="w-full max-w-xs px-6 py-4 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold text-lg shadow-xl shadow-[#c08020]/20 transition-all font-display tracking-wider"
           >
             🎲 Summon Thy DM
           </button>
-          <p className="text-[#606080] text-xs text-center font-fantasy -mt-3">Opens John's calendar. A free chat, no pressure, about your next move.</p>
+          <p className="text-[#606080] text-xs text-center font-display -mt-3">Opens John's calendar. A free chat, no pressure, about your next move.</p>
         </div>
       )}
 

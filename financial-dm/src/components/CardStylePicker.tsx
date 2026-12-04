@@ -1,7 +1,7 @@
 import { THEME_BACKGROUNDS, THEME_BORDERS } from "~/lib/slideEditor";
 
 /**
- * Backdrop and border frame for a batch of social cards. Used by the forge
+ * Backdrop and border frame for a batch of social cards. Used by the tool
  * and by the saved library, always placed directly above the cards it
  * changes so John sees the result as he clicks.
  */
@@ -22,11 +22,11 @@ export default function CardStylePicker({
   status?: string;
 }) {
   const chip = (on: boolean) =>
-    `px-3 py-1.5 rounded-lg text-xs font-fantasy border ${on ? "bg-[#c08020] text-[#0d1520] border-[#c08020]" : "bg-[#204060]/30 border-[#406080]/30 text-[#a0a0a0] hover:border-[#c08020]/50"}`;
+    `px-3 py-1.5 rounded-lg text-xs font-display border ${on ? "bg-[#c08020] text-[#0d1520] border-[#c08020]" : "bg-[#204060]/30 border-[#406080]/30 text-[#a0a0a0] hover:border-[#c08020]/50"}`;
   return (
     <div className="space-y-3 p-4 rounded-lg border border-[#406080]/30 bg-[#111a28]" data-card-style>
       <div>
-        <p className="text-[#c08020] font-bold font-fantasy text-sm mb-2">🖼️ Card Backdrop</p>
+        <p className="text-[#c08020] font-bold font-display text-sm mb-2">🖼️ Card Backdrop</p>
         <div className="flex flex-wrap gap-2 justify-center">
           <button type="button" onClick={() => onBackground(undefined)} className={chip(!themeBackground)} aria-pressed={!themeBackground} data-card-backdrop="classic">
             Classic
@@ -39,7 +39,7 @@ export default function CardStylePicker({
         </div>
       </div>
       <div>
-        <p className="text-[#c08020] font-bold font-fantasy text-sm mb-2">🪞 Border Frame</p>
+        <p className="text-[#c08020] font-bold font-display text-sm mb-2">🪞 Border Frame</p>
         <div className="flex flex-wrap gap-2 justify-center">
           <button type="button" onClick={() => onBorder(undefined)} className={chip(!themeBorder)} aria-pressed={!themeBorder} data-card-border="none">
             None
@@ -51,7 +51,7 @@ export default function CardStylePicker({
           ))}
         </div>
       </div>
-      <p className="text-center text-[#606080] text-xs font-fantasy">
+      <p className="text-center text-[#606080] text-xs font-display">
         {note}
         {status ? <span className="ml-2 text-[#7fd08a]" data-card-style-status>{status}</span> : null}
       </p>

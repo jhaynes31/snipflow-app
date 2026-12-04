@@ -7,7 +7,7 @@ import StepBar from "./StepBar";
 import { errorText } from "~/lib/errorText";
 
 const card = "rounded-xl border border-[#406080]/30 bg-[#111a28]";
-const btnGhost = "px-3 py-1.5 rounded-lg border border-[#406080]/40 text-[#a0a0a0] hover:text-[#e0e0e0] hover:border-[#c08020]/50 font-fantasy text-xs disabled:opacity-50";
+const btnGhost = "px-3 py-1.5 rounded-lg border border-[#406080]/40 text-[#a0a0a0] hover:text-[#e0e0e0] hover:border-[#c08020]/50 font-display text-xs disabled:opacity-50";
 
 type SaveState = "saved" | "dirty" | "saving" | "error" | "conflict";
 
@@ -115,15 +115,15 @@ export default function StudioShell({ id }: { id: number }) {
   if (video === undefined && error)
     return (
       <div className={`${card} p-6 text-center space-y-3`} data-studio-load-error>
-        <p className="text-red-300 font-fantasy text-sm">Could not open this video. Refresh to try again.</p>
+        <p className="text-red-300 font-display text-sm">Could not open this video. Refresh to try again.</p>
         <Link {...studioLink()} className={btnGhost}>← Video Library</Link>
       </div>
     );
-  if (video === undefined) return <p className="text-[#a0a0a0] font-fantasy text-sm py-10 text-center">Opening the Studio...</p>;
+  if (video === undefined) return <p className="text-[#a0a0a0] font-display text-sm py-10 text-center">Opening the Studio...</p>;
   if (video === null)
     return (
       <div className={`${card} p-6 text-center space-y-3`}>
-        <p className="text-[#e0e0e0] font-fantasy">That video is not in the library any more.</p>
+        <p className="text-[#e0e0e0] font-display">That video is not in the library any more.</p>
         <Link {...studioLink()} className={btnGhost}>← Video Library</Link>
       </div>
     );
@@ -141,11 +141,11 @@ export default function StudioShell({ id }: { id: number }) {
             onChange={(e) => queue({ title: e.target.value })}
             onBlur={() => void flush()}
             aria-label="Video title"
-            className="min-w-0 flex-1 bg-transparent border-b border-transparent hover:border-[#406080]/50 focus:border-[#c08020] focus:outline-none text-[#e8c884] font-fantasy text-lg px-1"
+            className="min-w-0 flex-1 bg-transparent border-b border-transparent hover:border-[#406080]/50 focus:border-[#c08020] focus:outline-none text-[#e8c884] font-display text-lg px-1"
             data-studio-title
           />
         </div>
-        <div className="flex items-center gap-2 text-xs font-fantasy">
+        <div className="flex items-center gap-2 text-xs font-display">
           {video.recruiting && <span className="px-2 py-0.5 rounded bg-[#2e7d4f]/25 border border-[#2e7d4f]/50 text-[#9be3b6]" data-studio-recruiting>🛡️ Guild recruiting</span>}
           <span className="px-2 py-0.5 rounded bg-[#204060]/30 text-[#a0a0a0]">{src.icon} {src.label}</span>
           <span className={`px-2 py-0.5 rounded ${saveState === "error" ? "bg-red-900/30 text-red-300" : saveState === "conflict" ? "bg-[#c08020]/20 text-[#e8c884]" : "bg-[#204060]/30 text-[#a0a0a0]"}`} data-studio-save={saveState}>{saveLabel}</span>
@@ -153,14 +153,14 @@ export default function StudioShell({ id }: { id: number }) {
       </div>
 
       <StepBar current={video.step} onSelect={go} />
-      {error && <p className="text-red-300 text-sm font-fantasy" data-studio-error>{error}</p>}
+      {error && <p className="text-red-300 text-sm font-display" data-studio-error>{error}</p>}
 
       <div className={`${card} p-5`}>
         {video.step === "script" && <ScriptStep video={video} onChange={(p) => queue(p)} onNext={() => go("record")} />}
         {video.step === "record" && (
           <ComingNext
             title="Record"
-            lines={["Camera and microphone pickers, a 9:16 preview with a grid, and a mic level meter.", "Your background: blur, the tavern, the branded backdrop, your own picture, or a green screen.", "A 3, 2, 1 countdown, the prompter under the camera, and as many takes as you like."]}
+            lines={["Camera and microphone pickers, a 9:16 preview with a grid, and a mic level meter.", "Your background: blur, the branded backdrop, your own picture, or a green screen.", "A 3, 2, 1 countdown, the prompter under the camera, and as many takes as you like."]}
             back={() => go("script")}
             next={() => go("edit")}
           />
@@ -182,13 +182,13 @@ export default function StudioShell({ id }: { id: number }) {
 function ComingNext({ title, lines, back, next }: { title: string; lines: string[]; back: () => void; next: () => void }) {
   return (
     <section className="space-y-4" data-studio-placeholder={title.toLowerCase()}>
-      <h3 className="font-fantasy text-[#c08020] text-lg">{title}: coming in the next checkpoint</h3>
-      <ul className="list-disc pl-5 space-y-1 text-[#a0a0a0] text-sm font-fantasy">
+      <h3 className="font-display text-[#c08020] text-lg">{title}: coming in the next checkpoint</h3>
+      <ul className="list-disc pl-5 space-y-1 text-[#a0a0a0] text-sm font-display">
         {lines.map((l) => (
           <li key={l}>{l}</li>
         ))}
       </ul>
-      <p className="text-[#606080] text-xs font-fantasy">Your script and choices are saved, so nothing here needs redoing when this step opens.</p>
+      <p className="text-[#606080] text-xs font-display">Your script and choices are saved, so nothing here needs redoing when this step opens.</p>
       <div className="flex justify-between">
         <button type="button" onClick={back} className={btnGhost}>← Back</button>
         <button type="button" onClick={next} className={btnGhost}>Skip ahead →</button>
@@ -200,8 +200,8 @@ function ComingNext({ title, lines, back, next }: { title: string; lines: string
 function SaveStep({ video, onStatus, back }: { video: VideoProject; onStatus: (s: StudioStatus) => void; back: () => void }) {
   return (
     <section className="space-y-4" data-studio-save-step>
-      <h3 className="font-fantasy text-[#c08020] text-lg">Save</h3>
-      <p className="text-[#a0a0a0] text-sm font-fantasy">
+      <h3 className="font-display text-[#c08020] text-lg">Save</h3>
+      <p className="text-[#a0a0a0] text-sm font-display">
         This video lives in the Video Library under <span className="text-[#e0e0e0]">{video.title}</span>
         {video.durationSec ? ` · ${fmtLength(video.durationSec)}` : ""}. Download and share arrive with the export checkpoint; the status is yours to set now.
       </p>
@@ -209,17 +209,17 @@ function SaveStep({ video, onStatus, back }: { video: VideoProject; onStatus: (s
         {(Object.keys(STUDIO_STATUSES) as StudioStatus[]).map((s) => {
           const sel = video.status === s;
           return (
-            <button key={s} type="button" onClick={() => onStatus(s)} aria-pressed={sel} data-studio-status={s} title={STUDIO_STATUSES[s].blurb} className={`px-3 py-1.5 rounded-lg border text-sm font-fantasy transition-all ${sel ? "border-[#c08020] bg-[#c08020]/15 text-[#e8c884]" : "border-[#406080]/40 text-[#a0a0a0] hover:border-[#c08020]/50 hover:text-[#e0e0e0]"}`}>
+            <button key={s} type="button" onClick={() => onStatus(s)} aria-pressed={sel} data-studio-status={s} title={STUDIO_STATUSES[s].blurb} className={`px-3 py-1.5 rounded-lg border text-sm font-display transition-all ${sel ? "border-[#c08020] bg-[#c08020]/15 text-[#e8c884]" : "border-[#406080]/40 text-[#a0a0a0] hover:border-[#c08020]/50 hover:text-[#e0e0e0]"}`}>
               {STUDIO_STATUSES[s].label}
             </button>
           );
         })}
       </div>
-      <p className="text-[#606080] text-xs font-fantasy">{STUDIO_STATUSES[video.status].blurb}</p>
+      <p className="text-[#606080] text-xs font-display">{STUDIO_STATUSES[video.status].blurb}</p>
       {/* PLACEHOLDER: a future "Send to scheduler" button goes here (spec, Export). Posting and scheduling are out of scope for now. */}
       <div className="flex justify-between">
         <button type="button" onClick={back} className={btnGhost}>← Back</button>
-        <Link {...studioLink()} className="px-4 py-2 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold font-fantasy text-sm" data-studio-to-library>Open the Video Library</Link>
+        <Link {...studioLink()} className="px-4 py-2 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold font-display text-sm" data-studio-to-library>Open the Video Library</Link>
       </div>
     </section>
   );

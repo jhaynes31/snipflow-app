@@ -45,7 +45,6 @@ export interface ScriptTextParts {
   title: string;
   topic: string;
   tone: string;
-  dndThemed: boolean;
   hookType?: string;
   targetViewer?: string;
   painPoint?: string;
@@ -72,7 +71,6 @@ export function buildScriptText({
   title,
   topic,
   tone,
-  dndThemed,
   hookType,
   targetViewer,
   painPoint,
@@ -84,7 +82,6 @@ export function buildScriptText({
 }: ScriptTextParts): string {
   const metaLines = [`Topic: ${topic}`, `Tone: ${tone}`];
   if (painPoint) metaLines.push(`Pain point: ${painPoint}`);
-  if (dndThemed) metaLines.push("D&D theme: Yes");
   if (hookType) metaLines.push(`Hook type: ${HOOK_TYPE_LABELS[hookType] ?? hookType}`);
   if (targetViewer) metaLines.push(`Target viewer: ${targetViewer}`);
   const parts: string[] = [title, "", metaLines.join("  |  ")];

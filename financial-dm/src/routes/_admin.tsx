@@ -37,7 +37,7 @@ export const Route = createFileRoute("/_admin")({
 
 /**
  * Every private page gets the same navigation bar, so one login reaches the
- * leads, the Quest Board, every forge, both quizzes, the guide, the password
+ * content tools, the Studio, the leads, both quizzes, the guide, the password
  * page, and sign out.
  */
 function AdminLayout() {

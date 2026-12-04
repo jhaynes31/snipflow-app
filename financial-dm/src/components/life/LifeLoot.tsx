@@ -33,14 +33,14 @@ export default function LifeLoot({ item }: { item: LifeLootItem }) {
       >
         <TreasureChest open={open} className="w-44 h-40 sm:w-56 sm:h-48" />
       </button>
-      {!open && <p className="text-[#a0a0a0] font-fantasy text-sm animate-pulse">Something's in there... (tap to open)</p>}
+      {!open && <p className="text-[#a0a0a0] font-display text-sm animate-pulse">Something's in there... (tap to open)</p>}
       {open && (
         <div
           className="w-full rounded-xl border-2 border-[#8b6914]/60 p-5 sm:p-6 text-center animate-slide-in"
           style={{ background: "linear-gradient(165deg, #f5e6c8 0%, #ead5a8 55%, #ddc38d 100%)", boxShadow: "inset 0 0 40px rgba(139,105,20,0.25)" }}
           aria-live="polite"
         >
-          <p className="text-[#8b6914] text-xs font-fantasy tracking-widest uppercase">Guardian's loot</p>
+          <p className="text-[#8b6914] text-xs font-display tracking-widest uppercase">Guardian's loot</p>
           <p className="mt-2 text-4xl" aria-hidden="true">
             {item.icon}
           </p>
@@ -52,15 +52,15 @@ export default function LifeLoot({ item }: { item: LifeLootItem }) {
               href={item.pageUrl}
               target="_blank"
               rel="noopener"
-              className="px-5 py-3 rounded-lg bg-[#8b6914] hover:bg-[#6f5310] text-[#fdf3dc] font-bold font-fantasy shadow-lg shadow-[#8b6914]/30 transition-all"
+              className="px-5 py-3 rounded-lg bg-[#8b6914] hover:bg-[#6f5310] text-[#fdf3dc] font-bold font-display shadow-lg shadow-[#8b6914]/30 transition-all"
             >
               📜 Open Your Loot
             </a>
-            <a href={item.url} download className="px-5 py-3 rounded-lg border-2 border-[#8b6914]/60 text-[#3a2c1a] hover:bg-[#fdf3dc] font-bold font-fantasy transition-all">
+            <a href={item.url} download className="px-5 py-3 rounded-lg border-2 border-[#8b6914]/60 text-[#3a2c1a] hover:bg-[#fdf3dc] font-bold font-display transition-all">
               ⬇️ Download the PDF
             </a>
           </div>
-          <p className="mt-2 text-[#7a5f30] text-xs font-fantasy">Yours to keep. Print it or save it to your phone.</p>
+          <p className="mt-2 text-[#7a5f30] text-xs font-display">Yours to keep. Print it or save it to your phone.</p>
         </div>
       )}
     </div>

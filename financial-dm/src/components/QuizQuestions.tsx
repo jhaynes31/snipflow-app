@@ -137,7 +137,7 @@ export default function QuizQuestions({
             />
           ))}
         </div>
-        <p className="text-sm text-[#a0a0a0] font-fantasy tracking-wider uppercase">
+        <p className="text-sm text-[#a0a0a0] font-display tracking-wider uppercase">
           Question {questionIndex + 1} of {QUESTIONS.length}
         </p>
       </div>
@@ -154,7 +154,7 @@ export default function QuizQuestions({
       >
         <div className="flex items-center justify-between text-[#8b6914] opacity-70 text-sm select-none">
           <span>❦</span>
-          <span className="font-fantasy tracking-widest text-xs uppercase">
+          <span className="font-display tracking-widest text-xs uppercase">
             {q.label}
           </span>
           <span>❦</span>
@@ -163,7 +163,7 @@ export default function QuizQuestions({
         <h2 className="mt-3 text-xl sm:text-2xl font-bold text-[#3a2c1a] text-center leading-snug">
           {q.question}
         </h2>
-        <p className="mt-2 text-sm italic text-[#7a5f30] text-center font-fantasy leading-relaxed">
+        <p className="mt-2 text-sm italic text-[#7a5f30] text-center font-display leading-relaxed">
           “{q.dm}”
         </p>
 
@@ -193,7 +193,7 @@ export default function QuizQuestions({
           <button
             onClick={onNext}
             disabled={!selected}
-            className={`px-6 py-2.5 rounded-lg font-fantasy text-sm transition-all ${
+            className={`px-6 py-2.5 rounded-lg font-display text-sm transition-all ${
               selected
                 ? "bg-[#8b6914] hover:bg-[#6f5310] text-[#fdf3dc] font-bold shadow-lg shadow-[#8b6914]/30"
                 : "bg-[#c9b27e]/50 text-[#8a7a58] cursor-not-allowed"

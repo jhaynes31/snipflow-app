@@ -278,7 +278,7 @@ export default function CharacterSheet({ answers, onCTA }: CharacterSheetProps) 
 
   return (
     <div className="flex flex-col items-center gap-6 w-full max-w-md mx-auto px-4">
-      <h2 className="text-2xl sm:text-3xl font-fantasy text-[#e0e0e0] text-center">
+      <h2 className="text-2xl sm:text-3xl font-display text-[#e0e0e0] text-center">
         Thy Character Awaits!
       </h2>
 
@@ -295,32 +295,32 @@ export default function CharacterSheet({ answers, onCTA }: CharacterSheetProps) 
           style={{ background: "linear-gradient(180deg, #162030 0%, #0d1520 100%)" }}
         >
           <span className="text-2xl">⚔️</span>
-          <h3 className="text-xl font-fantasy text-[#c08020] mt-1">Character Sheet</h3>
+          <h3 className="text-xl font-display text-[#c08020] mt-1">Character Sheet</h3>
         </div>
 
         {/* Stats */}
         <div className="px-6 py-5 space-y-4">
           <div className="flex items-baseline gap-3">
-            <span className="text-sm font-bold text-amber-900/70 uppercase tracking-wider w-16 font-fantasy">
+            <span className="text-sm font-bold text-amber-900/70 uppercase tracking-wider w-16 font-display">
               Class
             </span>
-            <span className="text-lg font-bold text-amber-950 font-fantasy">
+            <span className="text-lg font-bold text-amber-950 font-display">
               {char.className}
             </span>
           </div>
           <div className="flex items-baseline gap-3">
-            <span className="text-sm font-bold text-amber-900/70 uppercase tracking-wider w-16 font-fantasy">
+            <span className="text-sm font-bold text-amber-900/70 uppercase tracking-wider w-16 font-display">
               Level
             </span>
-            <span className="text-lg font-bold text-amber-950 font-fantasy">
+            <span className="text-lg font-bold text-amber-950 font-display">
               {char.level}
             </span>
           </div>
           <div className="flex items-baseline gap-3">
-            <span className="text-sm font-bold text-amber-900/70 uppercase tracking-wider w-16 font-fantasy">
+            <span className="text-sm font-bold text-amber-900/70 uppercase tracking-wider w-16 font-display">
               Quest
             </span>
-            <span className="text-lg font-bold text-amber-950 font-fantasy">{char.quest}</span>
+            <span className="text-lg font-bold text-amber-950 font-display">{char.quest}</span>
           </div>
 
           <hr className="border-amber-800/30" />
@@ -341,7 +341,7 @@ export default function CharacterSheet({ answers, onCTA }: CharacterSheetProps) 
           className="px-6 py-3 text-center border-t-2 border-[#406080]/40"
           style={{ background: "linear-gradient(0deg, #162030 0%, #0d1520 100%)" }}
         >
-          <span className="text-xs text-[#a0a0a0] font-fantasy tracking-wider">
+          <span className="text-xs text-[#a0a0a0] font-display tracking-wider">
             The Financial DM
           </span>
         </div>
@@ -358,7 +358,7 @@ export default function CharacterSheet({ answers, onCTA }: CharacterSheetProps) 
           className="px-4 py-3 text-center border-b border-[#406080]/30"
           style={{ background: "linear-gradient(180deg, #162030 0%, #0d1520 100%)" }}
         >
-          <h4 className="text-sm font-fantasy text-[#c08020] tracking-wider">
+          <h4 className="text-sm font-display text-[#c08020] tracking-wider">
             🗡️ {char.className}'s Wisdom
           </h4>
         </div>
@@ -376,13 +376,13 @@ export default function CharacterSheet({ answers, onCTA }: CharacterSheetProps) 
       <div className="flex flex-col sm:flex-row gap-3 w-full">
         <button
           onClick={handleShare}
-          className="flex-1 px-4 py-3 rounded-lg border-2 border-[#406080]/60 text-[#e0e0e0] hover:bg-[#204060]/30 hover:border-[#c08020] transition-all font-fantasy text-sm"
+          className="flex-1 px-4 py-3 rounded-lg border-2 border-[#406080]/60 text-[#e0e0e0] hover:bg-[#204060]/30 hover:border-[#c08020] transition-all font-display text-sm"
         >
           🏴 Share Your Result
         </button>
         <button
           onClick={onCTA}
-          className="flex-1 px-4 py-3 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold shadow-lg shadow-[#c08020]/20 transition-all font-fantasy text-sm"
+          className="flex-1 px-4 py-3 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold shadow-lg shadow-[#c08020]/20 transition-all font-display text-sm"
         >
           🎲 Talk to Your Financial DM
         </button>

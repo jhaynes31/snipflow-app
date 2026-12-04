@@ -88,7 +88,6 @@ export function buildCarouselText(
   title: string,
   topic: string,
   tone: string,
-  dndThemed: boolean,
   caption: string,
   callToAction: string,
   hashtags: string[],
@@ -98,7 +97,6 @@ export function buildCarouselText(
   const slides = deckSummaries(deck);
   const metaLines = [`Topic: ${topic}`, `Tone: ${tone}`];
   if (painPoint) metaLines.push(`Pain point: ${painPoint}`);
-  if (dndThemed) metaLines.push("D&D theme: Yes");
   const parts: string[] = [title, "", metaLines.join("  |  "), ""];
   slides.forEach((s, i) => {
     parts.push(`Slide ${i + 1}`);

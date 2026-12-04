@@ -15,7 +15,7 @@ import {
 import { slugify } from "~/lib/scriptUtils";
 import BrollShotList from "~/components/generator/BrollShotList";
 
-/** The finished script the planner works from: a fresh forge or a saved one. */
+/** The finished script the planner works from: a fresh one or a saved one. */
 export interface BrollScriptSource {
   scriptId?: number;
   title: string;
@@ -23,7 +23,6 @@ export interface BrollScriptSource {
   fact: string;
   painPoint: string;
   tone: string;
-  dndThemed: boolean;
   hook: string;
   script: string;
   callToAction: string;
@@ -37,8 +36,8 @@ export interface BrollScriptSource {
  */
 export default function BrollPlanner({
   source,
-  heading = "Step 5: Plan the B Roll",
-  emptyHint = "Forge a script above and the planner unlocks.",
+  heading = "Step 5: Plan the b roll",
+  emptyHint = "Make a script above and the planner unlocks.",
   clips = [],
   style: styleProp,
   onStyle,
@@ -53,7 +52,7 @@ export default function BrollPlanner({
   /** Controlled shooting style (the picker then lives in the parent). */
   style?: BrollStyle;
   onStyle?: (style: BrollStyle) => void;
-  /** Plan as soon as a script arrives, for the one click forge. */
+  /** Plan as soon as a script arrives, for the one click flow. */
   autoPlan?: boolean;
   /** A stock find was saved to the library from a shot. */
   onClipSaved?: (clip: ClipSummary) => void;
@@ -69,7 +68,7 @@ export default function BrollPlanner({
   const [copied, setCopied] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
 
-  // A different script (or a re rolled hook) means the old plan no longer
+  // A different script (or a changed hook) means the old plan no longer
   // lines up, so clear it rather than show stale cues.
   const scriptKey = source ? `${source.scriptId ?? ""}|${source.script}` : "";
   useEffect(() => {
@@ -123,7 +122,7 @@ export default function BrollPlanner({
     return { source: "broll", recruiting: false, title: plan.title, topic: plan.topic, painPoint: plan.painPoint, tone: plan.tone, script: { hook: plan.hook, body: stripLeadingHook(plan.script, plan.hook), cta: plan.callToAction }, scriptId: plan.scriptId ?? null, brollId: id, shots: plan.shots };
   }, [plan, ensureSavedPlan]);
 
-  // One click forge: the parent hands us a fresh script and we plan it at once.
+  // One click flow: the parent hands us a fresh script and we plan it at once.
   const generateRef = useRef(handleGenerate);
   generateRef.current = handleGenerate;
   useEffect(() => {
@@ -171,18 +170,18 @@ export default function BrollPlanner({
 
   return (
     <section className="rounded-xl border border-[#406080]/30 bg-[#111a28] p-5 space-y-4">
-      <h2 className="font-fantasy text-[#c08020] text-lg">{heading}</h2>
-      <p className="text-[#a0a0a0] text-sm font-fantasy">
+      <h2 className="font-display text-[#c08020] text-lg">{heading}</h2>
+      <p className="text-[#a0a0a0] text-sm font-display">
         A shot list for the footage that plays while the voice over runs: what
         to film or find under each line, where it comes from, the on screen
-        text in the bartender's voice, and a rough cue in seconds.
+        text in John's voice, and a rough cue in seconds.
       </p>
 
       {!source ? (
-        <p className="text-center text-[#606080] text-sm font-fantasy py-4">{emptyHint}</p>
+        <p className="text-center text-[#606080] text-sm font-display py-4">{emptyHint}</p>
       ) : (
         <>
-          <p className="text-[#a0a0a0] text-xs font-fantasy text-center">
+          <p className="text-[#a0a0a0] text-xs font-display text-center">
             📜 {source.title || "untitled script"} · 🏷️ {source.topic}
             {source.painPoint ? ` · 🎯 ${source.painPoint}` : ""} · Tone: {source.tone}
           </p>
@@ -190,7 +189,7 @@ export default function BrollPlanner({
           {/* Shooting style (hidden when the parent owns it) */}
           {!styleProp && (
           <div className="space-y-2">
-            <p className="text-[#e0e0e0] font-fantasy text-sm text-center">How are you shooting this one?</p>
+            <p className="text-[#e0e0e0] font-display text-sm text-center">How are you shooting this one?</p>
             <div className="flex flex-wrap gap-2 justify-center">
               {BROLL_STYLES.map((s) => (
                 <button
@@ -199,7 +198,7 @@ export default function BrollPlanner({
                   onClick={() => setStyle(s)}
                   aria-pressed={style === s}
                   title={BROLL_STYLE_META[s].hint}
-                  className={`px-4 py-2 rounded-lg font-fantasy text-sm transition-all border ${
+                  className={`px-4 py-2 rounded-lg font-display text-sm transition-all border ${
                     style === s
                       ? "bg-[#c08020] text-[#0d1520] border-[#c08020] shadow-lg shadow-[#c08020]/20"
                       : "bg-[#111a28] text-[#a0a0a0] border-[#406080]/40 hover:border-[#c08020]/50 hover:text-[#e0e0e0]"
@@ -209,7 +208,7 @@ export default function BrollPlanner({
                 </button>
               ))}
             </div>
-            <p className="text-center text-[#606080] text-xs font-fantasy">{BROLL_STYLE_META[style].hint}</p>
+            <p className="text-center text-[#606080] text-xs font-display">{BROLL_STYLE_META[style].hint}</p>
           </div>
           )}
 
@@ -218,7 +217,7 @@ export default function BrollPlanner({
               type="button"
               onClick={handleGenerate}
               disabled={loading}
-              className="px-8 py-4 rounded-lg bg-[#c08020] text-[#0d1520] font-bold font-fantasy text-lg hover:bg-[#e0b45a] transition-all shadow-lg shadow-[#c08020]/20 disabled:opacity-50"
+              className="px-8 py-4 rounded-lg bg-[#c08020] text-[#0d1520] font-bold font-display text-lg hover:bg-[#e0b45a] transition-all shadow-lg shadow-[#c08020]/20 disabled:opacity-50"
             >
               {loading ? (
                 <span className="flex items-center gap-2">
@@ -226,15 +225,15 @@ export default function BrollPlanner({
                   Storyboarding...
                 </span>
               ) : plan ? (
-                "🔄 Plan the B Roll Again"
+                "↻ Plan the b roll again"
               ) : (
-                "🎬 Plan the B Roll"
+                "Plan the b roll"
               )}
             </button>
           </div>
 
           {error && (
-            <div className="text-center p-3 rounded-lg bg-red-900/20 border border-red-700/30 text-red-300 text-sm font-fantasy">
+            <div className="text-center p-3 rounded-lg bg-red-900/20 border border-red-700/30 text-red-300 text-sm font-display">
               {error}
             </div>
           )}
@@ -243,8 +242,8 @@ export default function BrollPlanner({
             <div className="p-5 rounded-xl border border-[#c08020]/30 bg-[#0d1520]/60 text-[#e0e0e0] space-y-4">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div>
-                  <h3 className="font-fantasy text-[#c08020] text-xl">🎬 Shot list</h3>
-                  <p className="text-[#a0a0a0] text-xs font-fantasy mt-1">
+                  <h3 className="font-display text-[#c08020] text-xl">🎬 Shot list</h3>
+                  <p className="text-[#a0a0a0] text-xs font-display mt-1">
                     {plan.shots.length} shots · runtime about {formatCue(plan.totalSeconds)} · Style:{" "}
                     {BROLL_STYLE_META[plan.style].label}
                   </p>
@@ -254,21 +253,21 @@ export default function BrollPlanner({
                     type="button"
                     onClick={handleSave}
                     disabled={saving}
-                    className="px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#c08020]/20 hover:border-[#c08020]/50 transition-all text-sm font-fantasy disabled:opacity-50"
+                    className="px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#c08020]/20 hover:border-[#c08020]/50 transition-all text-sm font-display disabled:opacity-50"
                   >
                     {saving ? "💾 Saving..." : saved ? "✅ Saved!" : "💾 Save Shot List"}
                   </button>
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-sm font-fantasy"
+                    className="px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-sm font-display"
                   >
                     {copied ? "✅ Copied!" : "📋 Copy"}
                   </button>
                   <button
                     type="button"
                     onClick={handleDownload}
-                    className="px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-sm font-fantasy"
+                    className="px-4 py-2 rounded-lg bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] hover:bg-[#204060]/50 transition-all text-sm font-display"
                   >
                     {downloaded ? "✅ Downloaded!" : "⬇️ Download"}
                   </button>
@@ -286,7 +285,7 @@ export default function BrollPlanner({
                 }}
               />
 
-              <p className="text-[#606080] text-xs font-fantasy">
+              <p className="text-[#606080] text-xs font-display">
                 Cues are estimates from a normal speaking pace, so treat them as
                 a guide. Edits here are kept when you save.
               </p>

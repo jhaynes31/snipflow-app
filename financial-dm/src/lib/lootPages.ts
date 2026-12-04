@@ -1,4 +1,4 @@
-import { JOHN_TITLE_LINE } from "./johnTitles";
+import { BRAND_NAME, BRAND_TAGLINE, SOCIAL_LINKS } from "./brand";
 /**
  * Loot pages: each downloadable item as content, rendered by one template
  * (components/loot/LootPage.tsx) as a web page at /loot/<id> and printed to
@@ -6,7 +6,7 @@ import { JOHN_TITLE_LINE } from "./johnTitles";
  *
  * Rules (loot pages spec, Section 2): only the allowed facts listed per item
  * may appear; nothing a reader types is ever collected; no sensitive fields;
- * warm and practical; John's titles are exactly JOHN_TITLES;
+ * warm and practical; John is named exactly as the brand file names him;
  * the disclaimer is a per-item field. All copy is a DRAFT for John's review.
  */
 
@@ -45,17 +45,18 @@ export interface LootPageContent {
   pageLimit: 1 | 2;
 }
 
-export const BOOKING_URL = "https://calendly.com/thefinancialdm-proton/30min";
+/** Where a guide points at the end: the channel, not a booking page (no sales call to action for now). */
+export const BOOKING_URL = SOCIAL_LINKS.tiktok.url;
 
 const FOOTER = {
-  brand: "The Financial DM",
+  brand: BRAND_NAME,
   agent: "John",
-  agentTitle: JOHN_TITLE_LINE,
+  agentTitle: BRAND_TAGLINE,
   // DRAFT for John's approval (loot pages spec, Section 2.6).
   disclaimer: "For educational purposes only. Not a quote, a recommendation, or legal or tax advice. Coverage details vary by policy and employer.",
 };
 
-const CTA = { text: "Want help with this? Grab a seat at John's table.", url: BOOKING_URL };
+const CTA = { text: "Want more of this? John breaks one money idea down every day.", url: BOOKING_URL };
 
 export const LOOT_PAGES: LootPageContent[] = [
   {

@@ -63,7 +63,7 @@ export default function BrollShotList({
   };
 
   const inputClass =
-    "w-full bg-[#0d1520] border border-[#406080]/40 rounded-lg px-3 py-2 text-[#e0e0e0] font-fantasy text-sm focus:border-[#c08020] focus:outline-none";
+    "w-full bg-[#0d1520] border border-[#406080]/40 rounded-lg px-3 py-2 text-[#e0e0e0] font-display text-sm focus:border-[#c08020] focus:outline-none";
 
   return (
     <div className="space-y-3">
@@ -73,7 +73,7 @@ export default function BrollShotList({
           type="button"
           onClick={() => setFilter("all")}
           aria-pressed={filter === "all"}
-          className={`px-3 py-1.5 rounded-lg border font-fantasy text-xs transition-all ${
+          className={`px-3 py-1.5 rounded-lg border font-display text-xs transition-all ${
             filter === "all"
               ? "bg-[#c08020]/20 border-[#c08020]/50 text-[#c08020]"
               : "bg-[#111a28] border-[#406080]/40 text-[#a0a0a0] hover:border-[#c08020]/50"
@@ -91,7 +91,7 @@ export default function BrollShotList({
               aria-pressed={filter === src}
               disabled={counts[src] === 0}
               title={meta.hint}
-              className={`px-3 py-1.5 rounded-lg border font-fantasy text-xs transition-all disabled:opacity-40 ${
+              className={`px-3 py-1.5 rounded-lg border font-display text-xs transition-all disabled:opacity-40 ${
                 filter === src
                   ? "bg-[#c08020]/20 border-[#c08020]/50 text-[#c08020]"
                   : "bg-[#111a28] border-[#406080]/40 text-[#a0a0a0] hover:border-[#c08020]/50"
@@ -104,7 +104,7 @@ export default function BrollShotList({
       </div>
 
       {visible.length === 0 && (
-        <p className="text-[#606080] text-sm font-fantasy">No shots use that source in this plan.</p>
+        <p className="text-[#606080] text-sm font-display">No shots use that source in this plan.</p>
       )}
 
       <ol className="space-y-3">
@@ -120,20 +120,20 @@ export default function BrollShotList({
             >
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-3 flex-wrap">
-                  <span className="w-8 h-8 rounded-full bg-[#c08020] text-[#0d1520] font-bold font-fantasy flex items-center justify-center text-sm">
+                  <span className="w-8 h-8 rounded-full bg-[#c08020] text-[#0d1520] font-bold font-display flex items-center justify-center text-sm">
                     {s.order}
                   </span>
-                  <span className="text-[#e0b45a] font-fantasy text-sm" title="Rough cue into the video">
+                  <span className="text-[#e0b45a] font-display text-sm" title="Rough cue into the video">
                     ⏱️ {cueRange(s)}
                   </span>
                 </div>
                 {onChange ? (
-                  <label className="flex items-center gap-2 text-xs font-fantasy text-[#a0a0a0]">
+                  <label className="flex items-center gap-2 text-xs font-display text-[#a0a0a0]">
                     Source
                     <select
                       value={s.source}
                       onChange={(e) => update(s.order, { source: e.target.value as BrollSource })}
-                      className="bg-[#0d1520] border border-[#406080]/40 rounded-lg px-2 py-1 text-[#e0e0e0] font-fantasy text-xs focus:border-[#c08020] focus:outline-none"
+                      className="bg-[#0d1520] border border-[#406080]/40 rounded-lg px-2 py-1 text-[#e0e0e0] font-display text-xs focus:border-[#c08020] focus:outline-none"
                     >
                       {BROLL_SOURCES.map((src) => (
                         <option key={src} value={src}>
@@ -143,13 +143,13 @@ export default function BrollShotList({
                     </select>
                   </label>
                 ) : (
-                  <span className="px-2 py-1 rounded bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] text-xs font-fantasy">
+                  <span className="px-2 py-1 rounded bg-[#204060]/30 border border-[#406080]/30 text-[#e0e0e0] text-xs font-display">
                     {meta.icon} {meta.label}
                   </span>
                 )}
               </div>
 
-              <p className="text-[#a0a0a0] text-sm font-fantasy italic border-l-2 border-[#406080]/50 pl-3">
+              <p className="text-[#a0a0a0] text-sm font-display italic border-l-2 border-[#406080]/50 pl-3">
                 Under the line: “{s.beat}”
               </p>
 
@@ -164,15 +164,15 @@ export default function BrollShotList({
                   <div className="min-w-0 flex-1">
                     {s.clipUrl ? (
                       <>
-                        <p className="text-[#e0e0e0] text-sm font-fantasy truncate">{s.clipId ? "📁" : "🎞️"} {s.clipName || "Attached clip"}</p>
+                        <p className="text-[#e0e0e0] text-sm font-display truncate">{s.clipId ? "📁" : "🎞️"} {s.clipName || "Attached clip"}</p>
                         {s.clipUrl && (
-                          <a href={s.clipUrl} target="_blank" rel="noreferrer" className="text-[#c08020] text-xs font-fantasy hover:underline">
+                          <a href={s.clipUrl} target="_blank" rel="noreferrer" className="text-[#c08020] text-xs font-display hover:underline">
                             ▶ Open clip
                           </a>
                         )}
                       </>
                     ) : (
-                      <p className="text-[#606080] text-xs font-fantasy">No footage attached yet. Pick one of your clips or find a free stock clip.</p>
+                      <p className="text-[#606080] text-xs font-display">No footage attached yet. Pick one of your clips or find a free stock clip.</p>
                     )}
                   </div>
                   {onChange && clips.length > 0 && (
@@ -185,7 +185,7 @@ export default function BrollShotList({
                     <button
                       type="button"
                       onClick={() => attach(s.order, null)}
-                      className="px-2 py-1 rounded border border-[#406080]/40 text-[#a0a0a0] text-xs font-fantasy hover:border-red-400/60 hover:text-red-300"
+                      className="px-2 py-1 rounded border border-[#406080]/40 text-[#a0a0a0] text-xs font-display hover:border-red-400/60 hover:text-red-300"
                     >
                       ✕ Remove
                     </button>
@@ -195,7 +195,7 @@ export default function BrollShotList({
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <p className="text-[#c08020] font-bold font-fantasy text-xs mb-1">🎬 What to shoot or find</p>
+                  <p className="text-[#c08020] font-bold font-display text-xs mb-1">🎬 What to shoot or find</p>
                   {onChange ? (
                     <textarea
                       value={s.shot}
@@ -204,11 +204,11 @@ export default function BrollShotList({
                       className={inputClass}
                     />
                   ) : (
-                    <p className="text-[#e0e0e0] text-sm font-fantasy leading-relaxed">{s.shot}</p>
+                    <p className="text-[#e0e0e0] text-sm font-display leading-relaxed">{s.shot}</p>
                   )}
                 </div>
                 <div>
-                  <p className="text-[#c08020] font-bold font-fantasy text-xs mb-1">
+                  <p className="text-[#c08020] font-bold font-display text-xs mb-1">
                     🔤 On screen text{" "}
                     <span className={tooLong ? "text-red-300" : "text-[#606080]"}>
                       ({words}/{WORD_LIMIT} words)
@@ -222,9 +222,9 @@ export default function BrollShotList({
                       className={`${inputClass} ${tooLong ? "border-red-400/60" : ""}`}
                     />
                   ) : (
-                    <p className="text-[#e0e0e0] text-base font-fantasy">{s.onScreenText}</p>
+                    <p className="text-[#e0e0e0] text-base font-display">{s.onScreenText}</p>
                   )}
-                  <p className="text-[#c08020] font-bold font-fantasy text-xs mt-3 mb-1">📝 Notes</p>
+                  <p className="text-[#c08020] font-bold font-display text-xs mt-3 mb-1">📝 Notes</p>
                   {onChange ? (
                     <input
                       type="text"
@@ -234,7 +234,7 @@ export default function BrollShotList({
                       className={inputClass}
                     />
                   ) : (
-                    <p className="text-[#a0a0a0] text-sm font-fantasy">{s.notes || "none"}</p>
+                    <p className="text-[#a0a0a0] text-sm font-display">{s.notes || "none"}</p>
                   )}
                 </div>
               </div>
@@ -260,7 +260,7 @@ function ClipPicker({ clips, shot, onPick }: { clips: ClipSummary[]; shot: Broll
         if (c) onPick(c);
       }}
       aria-label="Pick a clip from the library"
-      className="bg-[#0d1520] border border-[#c08020]/50 rounded-lg px-2 py-1 text-[#c08020] font-fantasy text-xs focus:outline-none max-w-[14rem]"
+      className="bg-[#0d1520] border border-[#c08020]/50 rounded-lg px-2 py-1 text-[#c08020] font-display text-xs focus:outline-none max-w-[14rem]"
     >
       <option value="">📁 {shot.clipId ? "Swap clip" : "Pick a clip"}</option>
       {best.length > 0 && (
@@ -325,7 +325,7 @@ function StockFinder({ shot, onPick, onSaved }: { shot: BrollShot; onPick: (clip
         <button
           type="button"
           onClick={openAndSearch}
-          className="px-3 py-1 rounded-lg border border-[#406080]/40 text-[#a0a0a0] text-xs font-fantasy hover:border-[#c08020]/50 hover:text-[#e0e0e0]"
+          className="px-3 py-1 rounded-lg border border-[#406080]/40 text-[#a0a0a0] text-xs font-display hover:border-[#c08020]/50 hover:text-[#e0e0e0]"
         >
           🎞️ Find free stock
         </button>
@@ -338,16 +338,16 @@ function StockFinder({ shot, onPick, onSaved }: { shot: BrollShot; onPick: (clip
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && search(query)}
               placeholder="Describe the footage, e.g. opening a paycheck envelope"
-              className="flex-1 bg-[#0d1520] border border-[#406080]/40 rounded-lg px-3 py-1.5 text-[#e0e0e0] font-fantasy text-xs focus:border-[#c08020] focus:outline-none"
+              className="flex-1 bg-[#0d1520] border border-[#406080]/40 rounded-lg px-3 py-1.5 text-[#e0e0e0] font-display text-xs focus:border-[#c08020] focus:outline-none"
             />
-            <button type="button" onClick={() => search(query)} disabled={loading} className="px-3 py-1.5 rounded-lg bg-[#c08020]/20 border border-[#c08020]/50 text-[#c08020] text-xs font-fantasy disabled:opacity-50">
+            <button type="button" onClick={() => search(query)} disabled={loading} className="px-3 py-1.5 rounded-lg bg-[#c08020]/20 border border-[#c08020]/50 text-[#c08020] text-xs font-display disabled:opacity-50">
               {loading ? "Searching..." : "Search"}
             </button>
-            <button type="button" onClick={() => setOpen(false)} className="px-2 py-1.5 rounded-lg border border-[#406080]/40 text-[#a0a0a0] text-xs font-fantasy">
+            <button type="button" onClick={() => setOpen(false)} className="px-2 py-1.5 rounded-lg border border-[#406080]/40 text-[#a0a0a0] text-xs font-display">
               ✕
             </button>
           </div>
-          {error && <p className="text-amber-300/90 text-xs font-fantasy">{error}</p>}
+          {error && <p className="text-amber-300/90 text-xs font-display">{error}</p>}
           {results.length > 0 && (
             <ul className="grid gap-2 grid-cols-3">
               {results.map((st) => (
@@ -356,10 +356,10 @@ function StockFinder({ shot, onPick, onSaved }: { shot: BrollShot; onPick: (clip
                     {st.posterUrl ? <img src={st.posterUrl} alt="" className="w-full aspect-[3/4] object-cover" /> : <div className="w-full aspect-[3/4] bg-[#204060]/40" />}
                   </a>
                   <div className="p-1.5 space-y-1">
-                    <p className="text-[#e0e0e0] text-[11px] font-fantasy truncate" title={st.name}>{st.name}{st.durationSec ? ` · ${formatCue(st.durationSec)}` : ""}</p>
+                    <p className="text-[#e0e0e0] text-[11px] font-display truncate" title={st.name}>{st.name}{st.durationSec ? ` · ${formatCue(st.durationSec)}` : ""}</p>
                     <div className="flex gap-1">
-                      <button type="button" onClick={() => onPick(st)} className="flex-1 px-1.5 py-1 rounded bg-[#c08020] text-[#0d1520] text-[11px] font-fantasy font-bold">Use</button>
-                      <button type="button" onClick={() => saveToLibrary(st)} disabled={savedIds.has(st.id)} className="flex-1 px-1.5 py-1 rounded border border-[#406080]/40 text-[#a0a0a0] text-[11px] font-fantasy disabled:opacity-60">
+                      <button type="button" onClick={() => onPick(st)} className="flex-1 px-1.5 py-1 rounded bg-[#c08020] text-[#0d1520] text-[11px] font-display font-bold">Use</button>
+                      <button type="button" onClick={() => saveToLibrary(st)} disabled={savedIds.has(st.id)} className="flex-1 px-1.5 py-1 rounded border border-[#406080]/40 text-[#a0a0a0] text-[11px] font-display disabled:opacity-60">
                         {savedIds.has(st.id) ? "Saved" : "+ Library"}
                       </button>
                     </div>
@@ -368,7 +368,7 @@ function StockFinder({ shot, onPick, onSaved }: { shot: BrollShot; onPick: (clip
               ))}
             </ul>
           )}
-          {!loading && !error && results.length === 0 && <p className="text-[#606080] text-xs font-fantasy">No results yet. Try a few plain words about what should be on screen.</p>}
+          {!loading && !error && results.length === 0 && <p className="text-[#606080] text-xs font-display">No results yet. Try a few plain words about what should be on screen.</p>}
         </div>
       )}
     </div>

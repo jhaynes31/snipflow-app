@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { BRAND_NAME, BRAND_TAGLINE } from "~/lib/brand";
 import { requireAdmin } from "~/server/auth";
 import { PERSONA_BLOCK, callClaude, cleanText, normalizeTone, parseJsonReply } from "./contentVoice";
 import { topicPromptLines } from "./topics";
@@ -27,7 +28,6 @@ export interface BrollFindInput {
   fact: string;
   painPoint: string;
   tone: string;
-  dndThemed: boolean;
   /** The generated script the footage must follow, hook first. */
   script: string;
   callToAction: string;
@@ -43,8 +43,8 @@ export interface BrollFindResult {
   error?: string;
 }
 
-function buildIdeasPrompt(tone: string, dndThemed: boolean): string {
-  return `You are choosing b roll (the footage shown while the voice over plays) for a short ${dndThemed ? "lightly Dungeons and Dragons flavored " : ""}social video by John, a licensed life insurance agent and the creator of "The Financial DM". John has written the script below and will record it as voice over. The tone of the video is "${tone}".
+function buildIdeasPrompt(tone: string): string {
+  return `You are choosing b roll (the footage shown while the voice over plays) for a short social video by ${BRAND_NAME}, the creator of "${BRAND_TAGLINE}". John has written the script below and will record it as voice over. The tone of the video is "${tone}".
 
 ${PERSONA_BLOCK}
 
@@ -81,7 +81,7 @@ CALL TO ACTION (spoken last): ${cleanText(data.callToAction)}${exclude.length ? 
 
     const text = await callClaude({
       tag: "brollFinder",
-      system: buildIdeasPrompt(tone, Boolean(data.dndThemed)),
+      system: buildIdeasPrompt(tone),
       user,
       maxTokens: 900,
     });

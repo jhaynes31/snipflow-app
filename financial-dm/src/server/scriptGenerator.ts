@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { BRAND_NAME, BRAND_TAGLINE } from "~/lib/brand";
 import { sql } from "~/db";
 import { requireAdmin } from "~/server/auth";
 import {
@@ -16,8 +17,6 @@ import {
   parseJsonReply,
 } from "./contentVoice";
 import { topicPromptLines } from "./topics";
-import { campaignPromptBlock } from "~/server/campaign";
-import { ensureCtaLine, ensureSpokenEnding, type CampaignContext } from "~/lib/campaign";
 
 import { composeScript, normalizeHookType } from "~/lib/scriptUtils";
 import { friendlyError } from "~/server/publicError";
@@ -34,12 +33,9 @@ export interface ScriptInput {
   /** The viewer situation this video speaks to (see topics.ts). */
   painPoint: string;
   tone: string;
-  dndThemed: boolean;
   hookType: string;
   targetViewer: string;
   payoff: string;
-  /** Optional campaign brief context (Quest Board). Without it nothing changes. */
-  campaign?: CampaignContext;
 }
 
 export interface HookOption {
@@ -53,7 +49,6 @@ export interface ScriptResult {
   fact: string;
   painPoint: string;
   tone: string;
-  dndThemed: boolean;
   /** Mechanism of the currently selected hook. */
   hookType: string;
   targetViewer: string;
@@ -88,7 +83,6 @@ export interface SavedScript {
   hashtags: string[];
   topic: string;
   tone: string;
-  dndThemed: boolean;
   fact: string;
   painPoint: string;
   kind: "script";
@@ -147,14 +141,14 @@ const HOOK_OPTIONS_BLOCK = `HOOK OPTIONS (required): Produce THREE hook options 
 
 const SCRIPT_REQUIREMENTS = `REQUIREMENTS:
 - TITLE: a short, catchy title for the post (a few words).
-- SCRIPT: the full roughly 150 to 180 word script, about one minute read aloud, spoken by the bartender directly to the viewer. OPEN with hooks[0] verbatim as the first spoken line. Speak to the pain point early so the viewer feels seen, teach the key point clearly using the supporting fact, and keep it engaging and honest. Also return "scriptBody": the exact same script with that first hook line removed, so any hook option can be placed in front of it.
+- SCRIPT: the full roughly 150 to 180 word script, about one minute read aloud, spoken by John directly to the viewer. OPEN with hooks[0] verbatim as the first spoken line. Speak to the pain point early so the viewer feels seen, teach the key point clearly using the supporting fact, and keep it engaging and honest. Also return "scriptBody": the exact same script with that first hook line removed, so any hook option can be placed in front of it.
 - The script must NOT contain the call to action; that is chosen separately from the options below and John may leave it out, so the script has to land on its own.
 - All pieces must read as ONE cohesive posting set for the same video: same voice, same tone, same single topic, fact, and pain point.`;
 
-function buildScriptSystemPrompt(tone: string, dndThemed: boolean): string {
-  return `You are writing a complete posting package for John, a licensed life insurance agent and the creator of the brand "The Financial DM". John records short, roughly one minute long videos about financial literacy and life planning. Everything you write is spoken or posted by the character described below.
+function buildScriptSystemPrompt(tone: string): string {
+  return `You are writing a complete posting package for ${BRAND_NAME}, the creator of "${BRAND_TAGLINE}". John records short videos (1 to 3 minutes) that break money down for beginners. Everything you write is spoken or posted by the character described below.
 
-${buildVoiceBlock({ tone, dndThemed, medium: "script" })}
+${buildVoiceBlock({ tone, medium: "script" })}
 
 Write a complete, cohesive posting package for the given topic, using the supporting fact as the talking point and the pain point as the viewer's situation to speak to. The package includes the video script plus three hook options, the call to action, caption options, and hashtags, all derived from the same topic, fact, pain point, and tone so they read as one coherent set for the same video.
 
@@ -179,10 +173,10 @@ Respond with valid JSON only, with no other text and no markdown fences. Use exa
 { "title": "Catchy title here", "hooks": [ { "hook": "First hook, under 12 words, using the chosen hook_type", "hookType": "mechanism used" }, { "hook": "Second hook, a different mechanism", "hookType": "mechanism used" }, { "hook": "Third hook, a third mechanism", "hookType": "mechanism used" } ], "script": "The full 150 to 180 word script here, opening with hooks[0] as the first line", "scriptBody": "The same script with the opening hook line removed", "callToActions": ["Call to action option one", "Call to action option two", "Call to action option three"], "captions": ["Caption option one", "Caption option two", "Caption option three"], "hashtags": ["#HashtagOne", "#HashtagTwo", "#HashtagThree"] }`;
 }
 
-function buildHooksOnlySystemPrompt(tone: string, dndThemed: boolean): string {
-  return `You are writing replacement hooks for an existing one minute video script by John, a licensed life insurance agent and the creator of the brand "The Financial DM". The script, call to action, caption, and hashtags are FIXED and must not be rewritten. Your only job is three new opening hooks that could each replace the first spoken line of that script.
+function buildHooksOnlySystemPrompt(tone: string): string {
+  return `You are writing replacement hooks for an existing one minute video script by ${BRAND_NAME}, the creator of "${BRAND_TAGLINE}". The script, call to action, caption, and hashtags are FIXED and must not be rewritten. Your only job is three new opening hooks that could each replace the first spoken line of that script.
 
-${buildVoiceBlock({ tone, dndThemed, medium: "script" })}
+${buildVoiceBlock({ tone, medium: "script" })}
 
 ${HOOK_RULE_BLOCK}
 
@@ -276,7 +270,6 @@ export const generateScript = createServerFn({ method: "POST" })
   .validator((d: ScriptInput) => d)
   .handler(async ({ data }): Promise<ScriptResult | null> => {
     const tone = normalizeTone(data.tone);
-    const dndThemed = Boolean(data.dndThemed);
     // The payoff is internal only: if John did not type one, fall back to the
     // supporting fact so the model still knows what the video delivers.
     const payoff = (data.payoff || "").trim() || data.fact;
@@ -284,8 +277,8 @@ export const generateScript = createServerFn({ method: "POST" })
 
     const text = await callClaude({
       tag: "scriptGenerator",
-      system: buildScriptSystemPrompt(tone, dndThemed),
-      user: [scriptUserContent({ ...data, painPoint, payoff }), campaignPromptBlock(data.campaign, "script")].filter(Boolean).join("\n\n"),
+      system: buildScriptSystemPrompt(tone),
+      user: [scriptUserContent({ ...data, painPoint, payoff })].join("\n\n"),
       maxTokens: 1800,
     });
     const parsed = parseJsonReply<{
@@ -302,21 +295,19 @@ export const generateScript = createServerFn({ method: "POST" })
       hashtags?: unknown;
     }>(text, "scriptGenerator");
     if (!parsed) return null;
-    const callToActions = normalizeCaptions(parsed.callToActions, parsed.callToAction).map((c) => ensureCtaLine(c, data.campaign));
+    const callToActions = normalizeCaptions(parsed.callToActions, parsed.callToAction);
 
     const hooks = parseHooks(parsed.hooks, data.hookType, parsed.hook, parsed.used_hook_type);
     const hook = hooks[0]?.text ?? "";
     const rawScript = cleanText(parsed.script);
-    // With a campaign brief the spoken script always ends with the tease (middle parts) and the CTA line.
-    const scriptBody = ensureSpokenEnding(cleanText(parsed.scriptBody) || stripLeadingHook(rawScript, hook), data.campaign);
-    const captions = normalizeCaptions(parsed.captions, parsed.caption).map((c) => ensureCtaLine(c, data.campaign));
+    const scriptBody = cleanText(parsed.scriptBody) || stripLeadingHook(rawScript, hook);
+    const captions = normalizeCaptions(parsed.captions, parsed.caption);
 
     return {
       topic: data.topic,
       fact: data.fact,
       painPoint,
       tone,
-      dndThemed,
       hookType: hooks[0]?.hookType || normalizeHookType(data.hookType) || "mix",
       targetViewer: data.targetViewer,
       payoff,
@@ -338,7 +329,6 @@ export interface RegenerateHooksInput {
   fact: string;
   painPoint: string;
   tone: string;
-  dndThemed: boolean;
   hookType: string;
   targetViewer: string;
   payoff: string;
@@ -371,7 +361,7 @@ ${previous.length ? previous.map((h) => `- ${h}`).join("\n") : "- none yet"}`;
 
     const text = await callClaude({
       tag: "scriptGenerator.hooks",
-      system: buildHooksOnlySystemPrompt(tone, Boolean(data.dndThemed)),
+      system: buildHooksOnlySystemPrompt(tone),
       user,
       maxTokens: 600,
     });
@@ -390,7 +380,6 @@ export interface RegenerateSectionInput {
   part: ScriptPart;
   /** The package as it stands on screen. Everything but `part` is held fixed. */
   result: ScriptResult;
-  campaign?: CampaignContext;
 }
 
 const PART_LABEL: Record<ScriptPart, string> = { title: "title", script: "script", callToAction: "call to action options", captions: "caption options", hashtags: "hashtags" };
@@ -401,7 +390,7 @@ function partRequirement(part: ScriptPart): string {
       return `- TITLE: a short, catchy title for the post (a few words). It must be clearly different from the current title, not a light rewording.
 Respond with valid JSON only, with no other text and no markdown fences: { "title": "..." }`;
     case "script":
-      return `- SCRIPT: a fresh full roughly 150 to 180 word script, about one minute read aloud, spoken by the bartender directly to the viewer. OPEN with the FIXED HOOK verbatim as the first spoken line. Speak to the pain point early so the viewer feels seen, teach the key point clearly using the supporting fact, and keep it engaging and honest. Take a different structure or angle from the current script, not a paraphrase of it. Also return "scriptBody": the exact same script with that first hook line removed.
+      return `- SCRIPT: a fresh full roughly 150 to 180 word script, about one minute read aloud, spoken by John directly to the viewer. OPEN with the FIXED HOOK verbatim as the first spoken line. Speak to the pain point early so the viewer feels seen, teach the key point clearly using the supporting fact, and keep it engaging and honest. Take a different structure or angle from the current script, not a paraphrase of it. Also return "scriptBody": the exact same script with that first hook line removed.
 - The call to action, captions, and hashtags are fixed and must still fit; do not restate the call to action inside the script.
 Respond with valid JSON only, with no other text and no markdown fences: { "script": "full script opening with the fixed hook", "scriptBody": "the same script without the hook line" }`;
     case "callToAction":
@@ -419,11 +408,11 @@ Respond with valid JSON only, with no other text and no markdown fences: { "hash
   }
 }
 
-function buildSectionSystemPrompt(part: ScriptPart, tone: string, dndThemed: boolean): string {
+function buildSectionSystemPrompt(part: ScriptPart, tone: string): string {
   return `SCRIPT FORGE · section: ${part}
-You are rewriting ONE part of an existing posting package for John, a licensed life insurance agent and the creator of the brand "The Financial DM". John records short, roughly one minute long videos about financial literacy and life planning. Every other part of the package is FIXED and shown to you so the new ${PART_LABEL[part]} still reads as one cohesive set with the same voice, tone, topic, fact, and pain point. Do not rewrite anything except the ${PART_LABEL[part]}.
+You are rewriting ONE part of an existing posting package for ${BRAND_NAME}, the creator of "${BRAND_TAGLINE}". John records short videos (1 to 3 minutes) that break money down for beginners. Every other part of the package is FIXED and shown to you so the new ${PART_LABEL[part]} still reads as one cohesive set with the same voice, tone, topic, fact, and pain point. Do not rewrite anything except the ${PART_LABEL[part]}.
 
-${buildVoiceBlock({ tone, dndThemed, medium: "script" })}
+${buildVoiceBlock({ tone, medium: "script" })}
 
 ${partRequirement(part)}
 
@@ -441,7 +430,6 @@ export const regenerateSection = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Partial<ScriptResult> | null> => {
     const r = data.result;
     const tone = normalizeTone(r.tone);
-    const dndThemed = Boolean(r.dndThemed);
     const payoff = (r.payoff || "").trim() || r.fact;
     const current: Record<ScriptPart, string> = {
       title: cleanText(r.title) || "untitled",
@@ -459,12 +447,11 @@ export const regenerateSection = createServerFn({ method: "POST" })
       `FIXED HOOK (the script's first spoken line):\n${cleanText(r.hook)}`,
       fixed,
       `CURRENT ${PART_LABEL[data.part].toUpperCase()} (replace this with something different):\n${current[data.part]}`,
-      campaignPromptBlock(data.campaign, "script"),
     ].filter(Boolean).join("\n\n");
 
     const text = await callClaude({
       tag: `scriptGenerator.${data.part}`,
-      system: buildSectionSystemPrompt(data.part, tone, dndThemed),
+      system: buildSectionSystemPrompt(data.part, tone),
       user,
       maxTokens: data.part === "script" ? 1200 : 500,
     });
@@ -479,15 +466,15 @@ export const regenerateSection = createServerFn({ method: "POST" })
       case "script": {
         const hook = cleanText(r.hook);
         const rawScript = cleanText(parsed.script);
-        const scriptBody = ensureSpokenEnding(cleanText(parsed.scriptBody) || stripLeadingHook(rawScript, hook), data.campaign);
+        const scriptBody = cleanText(parsed.scriptBody) || stripLeadingHook(rawScript, hook);
         return scriptBody ? { scriptBody, script: composeScript(hook, scriptBody) } : null;
       }
       case "callToAction": {
-        const callToActions = normalizeCaptions(parsed.callToActions, parsed.callToAction).map((c) => ensureCtaLine(c, data.campaign));
+        const callToActions = normalizeCaptions(parsed.callToActions, parsed.callToAction);
         return callToActions.length ? { callToActions, callToAction: callToActions[0] } : null;
       }
       case "captions": {
-        const captions = normalizeCaptions(parsed.captions, parsed.caption).map((c) => ensureCtaLine(c, data.campaign));
+        const captions = normalizeCaptions(parsed.captions, parsed.caption);
         return captions.length ? { captions, caption: captions[0] } : null;
       }
       case "hashtags": {
@@ -543,7 +530,7 @@ export const saveScript = createServerFn({ method: "POST" })
       await ensureScriptsTable();
       const result = await sql()`
         INSERT INTO saved_scripts (title, hook, script, call_to_action, caption, hashtags, topic, tone, dnd_themed, fact, kind, hook_type, target_viewer, payoff, pain_point)
-        VALUES (${data.title}, ${data.hook}, ${data.script}, ${data.callToAction}, ${data.caption}, ${(data.hashtags || []).join(" ")}, ${data.topic}, ${data.tone}, ${data.dndThemed}, ${data.fact}, 'script', ${data.hookType}, ${data.targetViewer}, ${data.payoff}, ${data.painPoint || ""})
+        VALUES (${data.title}, ${data.hook}, ${data.script}, ${data.callToAction}, ${data.caption}, ${(data.hashtags || []).join(" ")}, ${data.topic}, ${data.tone}, ${false}, ${data.fact}, 'script', ${data.hookType}, ${data.targetViewer}, ${data.payoff}, ${data.painPoint || ""})
         RETURNING id
       `;
       return { ok: true, id: Number(result[0]?.id) };
@@ -570,7 +557,6 @@ export const getSavedScripts = createServerFn()
       hashtags: (String(r.hashtags ?? "") || "").split(/\s+/).filter(Boolean),
       topic: String(r.topic ?? ""),
       tone: String(r.tone ?? ""),
-      dndThemed: Boolean(r.dnd_themed),
       fact: String(r.fact ?? ""),
       painPoint: String(r.pain_point ?? ""),
       kind: "script" as const,

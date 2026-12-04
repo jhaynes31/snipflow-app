@@ -122,7 +122,7 @@ export default function SlideEditorPanel({
     <button
       type="button"
       onClick={() => setTab(id)}
-      className={`px-3 py-1.5 rounded-lg text-xs font-fantasy transition-all ${
+      className={`px-3 py-1.5 rounded-lg text-xs font-display transition-all ${
         tab === id ? "bg-[#c08020] text-[#0d1520] font-bold" : "text-[#a0a0a0] hover:text-[#e0e0e0] hover:bg-[#204060]/30"
       }`}
       aria-pressed={tab === id}
@@ -185,7 +185,7 @@ export default function SlideEditorPanel({
       >
         {/* Header: what is being edited, the tabs, apply to all, done */}
         <div className="shrink-0 border-b border-[#406080]/30 px-3 py-2 flex flex-wrap items-center gap-2">
-          <span className="text-[#c08020] font-bold font-fantasy text-sm mr-1">
+          <span className="text-[#c08020] font-bold font-display text-sm mr-1">
             ✏️ Slide {slideNumber} of {slideCount}
           </span>
           <div className="flex items-center gap-2 ml-auto lg:order-1">
@@ -201,7 +201,7 @@ export default function SlideEditorPanel({
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold text-xs font-fantasy"
+              className="px-3 py-1.5 rounded-lg bg-[#c08020] hover:bg-[#a06a18] text-[#0d1520] font-bold text-xs font-display"
               data-editor-done
             >
               ✅ Done
@@ -215,7 +215,7 @@ export default function SlideEditorPanel({
           <button
             type="button"
             onClick={applyAll}
-            className="px-3 py-1.5 rounded-lg border border-[#c08020]/40 text-[#c08020] hover:bg-[#c08020]/15 transition-all text-xs font-fantasy lg:order-3 lg:w-full"
+            className="px-3 py-1.5 rounded-lg border border-[#c08020]/40 text-[#c08020] hover:bg-[#c08020]/15 transition-all text-xs font-display lg:order-3 lg:w-full"
             title="Copy this slide's background, scene, and border to every slide"
             data-apply-all
           >
@@ -229,11 +229,11 @@ export default function SlideEditorPanel({
             <div className="space-y-4">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-[#a0a0a0] text-[11px] font-fantasy uppercase tracking-wider">Plain colors</p>
+                  <p className="text-[#a0a0a0] text-[11px] font-display uppercase tracking-wider">Plain colors</p>
                   <button
                     type="button"
                     onClick={() => fileRef.current?.click()}
-                    className="px-2.5 py-1 rounded-lg border border-[#c08020]/40 text-[#c08020] hover:bg-[#c08020]/15 transition-all text-[11px] font-fantasy"
+                    className="px-2.5 py-1 rounded-lg border border-[#c08020]/40 text-[#c08020] hover:bg-[#c08020]/15 transition-all text-[11px] font-display"
                   >
                     ⬆️ Upload your own
                   </button>
@@ -253,7 +253,7 @@ export default function SlideEditorPanel({
                         data-plain-bg={bg.id}
                         aria-pressed={active}
                       >
-                        <span className={`text-[8px] font-fantasy px-0.5 rounded leading-tight ${bg.light ? "text-[#1d2733]" : "text-[#e0e0e0]"}`}>{bg.label}</span>
+                        <span className={`text-[8px] font-display px-0.5 rounded leading-tight ${bg.light ? "text-[#1d2733]" : "text-[#e0e0e0]"}`}>{bg.label}</span>
                       </button>
                     );
                   })}
@@ -269,7 +269,7 @@ export default function SlideEditorPanel({
                         title={cb.label}
                         aria-pressed={active}
                       >
-                        <span className="text-[8px] font-fantasy px-0.5 rounded text-[#e0e0e0] bg-black/50 leading-tight">{cb.label}</span>
+                        <span className="text-[8px] font-display px-0.5 rounded text-[#e0e0e0] bg-black/50 leading-tight">{cb.label}</span>
                       </button>
                     );
                   })}
@@ -277,7 +277,7 @@ export default function SlideEditorPanel({
               </div>
 
               <div>
-                <p className="text-[#a0a0a0] text-[11px] font-fantasy uppercase tracking-wider mb-2">D&D scenes</p>
+                <p className="text-[#a0a0a0] text-[11px] font-display uppercase tracking-wider mb-2">D&D scenes</p>
                 <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-4 gap-1.5">
                   {THEME_BACKGROUNDS.map((tb) => {
                     const active = slide.themeBackground === tb.id;
@@ -292,7 +292,7 @@ export default function SlideEditorPanel({
                         data-scene-bg={tb.id}
                         aria-pressed={active}
                       >
-                        <span className="text-[8px] font-fantasy px-0.5 bg-black/55 text-[#e0e0e0] w-full text-center truncate leading-tight">{tb.label}</span>
+                        <span className="text-[8px] font-display px-0.5 bg-black/55 text-[#e0e0e0] w-full text-center truncate leading-tight">{tb.label}</span>
                       </button>
                     );
                   })}
@@ -306,7 +306,7 @@ export default function SlideEditorPanel({
               <button
                 type="button"
                 onClick={() => onSelectThemeBorder(undefined)}
-                className={`aspect-square rounded-lg border flex items-center justify-center transition-all text-[10px] font-fantasy px-1 ${
+                className={`aspect-square rounded-lg border flex items-center justify-center transition-all text-[10px] font-display px-1 ${
                   !slide.themeBorder ? "border-[#c08020] ring-2 ring-[#c08020] text-[#c08020]" : "border-[#406080]/40 text-[#a0a0a0] hover:border-[#c08020]/60"
                 }`}
                 title="No decorative border"
@@ -328,7 +328,7 @@ export default function SlideEditorPanel({
                     data-border={tb.id}
                     aria-pressed={active}
                   >
-                    <span className="text-[8px] font-fantasy px-0.5 bg-black/55 text-[#e0e0e0] w-full text-center truncate leading-tight">{tb.label}</span>
+                    <span className="text-[8px] font-display px-0.5 bg-black/55 text-[#e0e0e0] w-full text-center truncate leading-tight">{tb.label}</span>
                   </button>
                 );
               })}
@@ -338,9 +338,9 @@ export default function SlideEditorPanel({
           {tab === "text" && (
             <div>
               <div className="rounded-lg border border-[#406080]/25 bg-[#0d1520]/50 p-3 mb-3" data-slide-color>
-                <p className="text-[#a0a0a0] text-[11px] font-fantasy uppercase tracking-wider mb-2">Text color for this slide</p>
+                <p className="text-[#a0a0a0] text-[11px] font-display uppercase tracking-wider mb-2">Text color for this slide</p>
                 {swatches(slideColor, onColorAll, (el) => (customColorRef.current = el))}
-                <p className="text-[#606080] text-[11px] font-fantasy mt-2">
+                <p className="text-[#606080] text-[11px] font-display mt-2">
                   Auto picks light or dark text for the background. Pick a swatch when it's hard to read, or 🎨 for any color.
                 </p>
                 <button
@@ -350,18 +350,18 @@ export default function SlideEditorPanel({
                     setColoredAll(true);
                     setTimeout(() => setColoredAll(false), 1500);
                   }}
-                  className="mt-2 px-3 py-1.5 rounded-lg border border-[#c08020]/40 text-[#c08020] hover:bg-[#c08020]/15 transition-all text-xs font-fantasy"
+                  className="mt-2 px-3 py-1.5 rounded-lg border border-[#c08020]/40 text-[#c08020] hover:bg-[#c08020]/15 transition-all text-xs font-display"
                   data-color-all-slides
                 >
                   {coloredAll ? "✅ Applied to all slides" : "🎨 Use this text color on all slides"}
                 </button>
               </div>
               <div className="flex items-center justify-between mb-2">
-                <p className="text-[#a0a0a0] text-[11px] font-fantasy uppercase tracking-wider">Text on this slide</p>
+                <p className="text-[#a0a0a0] text-[11px] font-display uppercase tracking-wider">Text on this slide</p>
                 <button
                   type="button"
                   onClick={onAddCustom}
-                  className="px-3 py-1.5 rounded-lg bg-[#c08020]/15 border border-[#c08020]/40 text-[#c08020] hover:bg-[#c08020]/25 transition-all text-xs font-fantasy"
+                  className="px-3 py-1.5 rounded-lg bg-[#c08020]/15 border border-[#c08020]/40 text-[#c08020] hover:bg-[#c08020]/25 transition-all text-xs font-display"
                 >
                   ➕ Add Custom Text
                 </button>
@@ -370,12 +370,12 @@ export default function SlideEditorPanel({
                 {slide.elements.map((el, i) => (
                   <div key={el.id} className="rounded-lg border border-[#406080]/25 bg-[#0d1520]/50 p-3 space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[#a0a0a0] text-[10px] font-fantasy uppercase tracking-wider">
+                      <span className="text-[#a0a0a0] text-[10px] font-display uppercase tracking-wider">
                         {el.role === "custom" ? "Custom text" : el.role === "brand" ? "Brand line" : el.role === "tag" ? "Slide tag" : el.role === "heading" ? "Heading" : "Body"}
                         {el.role === "body" ? ` (line ${i + 1})` : ""}
                       </span>
                       {el.role === "custom" && (
-                        <button type="button" onClick={() => onRemoveElement(el.id)} className="text-red-400/70 hover:text-red-400 text-xs font-fantasy" title="Remove this text">
+                        <button type="button" onClick={() => onRemoveElement(el.id)} className="text-red-400/70 hover:text-red-400 text-xs font-display" title="Remove this text">
                           🗑️ Remove
                         </button>
                       )}
@@ -384,17 +384,17 @@ export default function SlideEditorPanel({
                       value={el.text}
                       onChange={(e) => onUpdateElement(el.id, { text: e.target.value })}
                       rows={2}
-                      className="w-full px-3 py-2 rounded-lg bg-[#111a28] border border-[#406080]/40 text-[#e0e0e0] placeholder-[#606080] text-sm font-fantasy focus:outline-none focus:border-[#c08020]/50 resize-none"
+                      className="w-full px-3 py-2 rounded-lg bg-[#111a28] border border-[#406080]/40 text-[#e0e0e0] placeholder-[#606080] text-sm font-display focus:outline-none focus:border-[#c08020]/50 resize-none"
                       placeholder="Type the text for this slide..."
                     />
                     <div className="flex items-center gap-2" data-element-color={el.id}>
-                      <span className="text-[#606080] text-[11px] font-fantasy shrink-0">Color</span>
+                      <span className="text-[#606080] text-[11px] font-display shrink-0">Color</span>
                       <span className="w-4 h-4 rounded-full border border-[#406080]/60 shrink-0" style={{ background: elementColor(el, slide.background, slide.themeBackground) }} aria-hidden="true" />
                       {swatches(el.color, (c) => onUpdateElement(el.id, { color: c }), (node) => (elementColorRefs.current[el.id] = node), "w-5 h-5")}
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
                       <div className="flex items-center gap-1">
-                        <span className="text-[#606080] text-[11px] font-fantasy mr-1">Align</span>
+                        <span className="text-[#606080] text-[11px] font-display mr-1">Align</span>
                         {ALIGN_OPTIONS.map((opt) => (
                           <button
                             key={opt.value}
@@ -410,7 +410,7 @@ export default function SlideEditorPanel({
                         ))}
                       </div>
                       <div className="flex items-center gap-1">
-                        <span className="text-[#606080] text-[11px] font-fantasy mr-1">Position</span>
+                        <span className="text-[#606080] text-[11px] font-display mr-1">Position</span>
                         {POSITION_OPTIONS.map((opt) => (
                           <button
                             key={opt.value}

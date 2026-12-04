@@ -1,10 +1,10 @@
 /**
- * One-time sign-offs on copy and numbers that live in code files
- * (Tavern Keeper's Morning spec, Section 6.3). Each points at the Settings
- * view that shows the values read-only, where John marks it reviewed.
+ * One-time sign-offs on copy and numbers that live in code files. Each
+ * points at the Settings view that shows the values read-only, where John
+ * marks it reviewed.
  * None block anything; they are reminders, not gates.
  */
-export type SettingsViewId = "quizzes" | "loot" | "flags" | "platforms" | "email";
+export type SettingsViewId = "brand" | "quizzes" | "loot" | "flags" | "email";
 
 export interface ReviewItem {
   key: string;
@@ -15,13 +15,14 @@ export interface ReviewItem {
 
 export const REVIEW_ITEMS: ReviewItem[] = [
   { key: "quiz_life_copy", label: "Life Insurance Quiz: estimate values, tier copy, and myth card reveals", tool: "Quizzes", view: "quizzes" },
-  { key: "quiz_wealth_copy", label: "Wealth Check: class, tier, and stat copy", tool: "Quizzes", view: "quizzes" },
-  { key: "loot_armor", label: "Armor loot pages", tool: "Loot", view: "loot" },
-  { key: "loot_wealth_guides", label: "Wealth Check loot guides (the ten PDFs)", tool: "Loot", view: "loot" },
-  { key: "flag_words", label: "Compliance and flag word lists", tool: "Content Forge", view: "flags" },
+  { key: "quiz_wealth_copy", label: "Money Check-Up: result copy", tool: "Quizzes", view: "quizzes" },
+  { key: "brand_values", label: "Brand settings: name, handle, links, opener, sign off", tool: "Settings", view: "brand" },
+  { key: "loot_armor", label: "Life Insurance Quiz guide pages", tool: "Guides", view: "loot" },
+  { key: "loot_wealth_guides", label: "Money Check-Up free guides (the ten PDFs)", tool: "Guides", view: "loot" },
+  { key: "flag_words", label: "Flag word list", tool: "Content", view: "flags" },
 ];
 
-/** Section 7: values that still look like placeholders get flagged. */
+/** Values that still look like placeholders get flagged. */
 export function looksLikePlaceholder(value: unknown): boolean {
   if (typeof value !== "string") return false;
   const v = value.trim();

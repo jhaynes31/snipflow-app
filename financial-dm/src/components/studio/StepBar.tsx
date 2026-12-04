@@ -17,7 +17,7 @@ export default function StepBar({ current, onSelect }: { current: StudioStep; on
               data-studio-step={s.id}
               data-state={here ? "current" : done ? "done" : "todo"}
               title={s.blurb}
-              className={`w-full h-full px-2 py-2 rounded-lg border text-left transition-all font-fantasy ${
+              className={`w-full h-full px-2 py-2 rounded-lg border text-left transition-all font-display ${
                 here ? "border-[#c08020] bg-[#c08020]/15 text-[#e8c884]" : done ? "border-[#406080]/40 bg-[#0d1520]/50 text-[#e0e0e0] hover:border-[#c08020]/50" : "border-[#406080]/30 bg-[#0d1520]/30 text-[#a0a0a0] hover:border-[#c08020]/40"
               }`}
             >

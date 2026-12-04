@@ -24,7 +24,7 @@ export default function LeadModal({ isOpen, onSubmit, onClose }: LeadModalProps)
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  // "Where did you find John?" Optional, never scored (Quest Board spec, Section 8.3).
+  // "Where did you find John?" Optional, never scored .
   const [foundVia, setFoundVia] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [suggestion, setSuggestion] = useState<string | null>(null);
@@ -131,17 +131,17 @@ export default function LeadModal({ isOpen, onSubmit, onClose }: LeadModalProps)
           className="px-5 py-4 text-center border-b border-[#406080]/40"
           style={{ background: "linear-gradient(180deg, #162030 0%, #0d1520 100%)" }}
         >
-          <h3 id={ids.title} className="text-lg font-fantasy text-[#c08020]">
-            Summon Thy DM
+          <h3 id={ids.title} className="text-lg font-display text-[#c08020]">
+            Get your results
           </h3>
           <p className="text-xs text-[#a0a0a0] mt-1">
-            Enter thy details to book a council with John
+            Leave your details and John will send your results and a free guide.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="px-5 py-5 space-y-4" noValidate>
           <div>
-            <label htmlFor={ids.name} className="block text-sm font-fantasy text-[#a0a0a0] mb-1">
+            <label htmlFor={ids.name} className="block text-sm font-display text-[#a0a0a0] mb-1">
               Name *
             </label>
             <input
@@ -157,14 +157,14 @@ export default function LeadModal({ isOpen, onSubmit, onClose }: LeadModalProps)
               className={inputClass}
             />
             {errors.name && (
-              <p role="alert" className="text-red-400 text-xs mt-1 font-fantasy">
+              <p role="alert" className="text-red-400 text-xs mt-1 font-display">
                 {errors.name}
               </p>
             )}
           </div>
 
           <div>
-            <label htmlFor={ids.email} className="block text-sm font-fantasy text-[#a0a0a0] mb-1">
+            <label htmlFor={ids.email} className="block text-sm font-display text-[#a0a0a0] mb-1">
               Email *
             </label>
             <input
@@ -180,7 +180,7 @@ export default function LeadModal({ isOpen, onSubmit, onClose }: LeadModalProps)
               className={inputClass}
             />
             {errors.email && (
-              <p role="alert" className="text-red-400 text-xs mt-1 font-fantasy">
+              <p role="alert" className="text-red-400 text-xs mt-1 font-display">
                 {errors.email}
                 {suggestion && (
                   <>
@@ -199,7 +199,7 @@ export default function LeadModal({ isOpen, onSubmit, onClose }: LeadModalProps)
           </div>
 
           <div>
-            <label htmlFor={ids.phone} className="block text-sm font-fantasy text-[#a0a0a0] mb-1">
+            <label htmlFor={ids.phone} className="block text-sm font-display text-[#a0a0a0] mb-1">
               Phone *
             </label>
             <input
@@ -215,14 +215,14 @@ export default function LeadModal({ isOpen, onSubmit, onClose }: LeadModalProps)
               className={inputClass}
             />
             {errors.phone && (
-              <p role="alert" className="text-red-400 text-xs mt-1 font-fantasy">
+              <p role="alert" className="text-red-400 text-xs mt-1 font-display">
                 {errors.phone}
               </p>
             )}
           </div>
 
           <div>
-            <label htmlFor={ids.foundVia} className="block text-sm font-fantasy text-[#a0a0a0] mb-1">
+            <label htmlFor={ids.foundVia} className="block text-sm font-display text-[#a0a0a0] mb-1">
               Where did you find John? <span className="text-[#606080]">(optional)</span>
             </label>
             <select
@@ -243,7 +243,7 @@ export default function LeadModal({ isOpen, onSubmit, onClose }: LeadModalProps)
           </div>
 
           {errors.form && (
-            <p role="alert" className="text-red-400 text-xs font-fantasy text-center">
+            <p role="alert" className="text-red-400 text-xs font-display text-center">
               {errors.form}
             </p>
           )}
@@ -253,7 +253,7 @@ export default function LeadModal({ isOpen, onSubmit, onClose }: LeadModalProps)
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="flex-1 px-4 py-2.5 rounded-lg border border-[#406080]/50 text-[#a0a0a0] hover:text-[#e0e0e0] hover:border-[#406080]/60 transition-all font-fantasy text-sm"
+              className="flex-1 px-4 py-2.5 rounded-lg border border-[#406080]/50 text-[#a0a0a0] hover:text-[#e0e0e0] hover:border-[#406080]/60 transition-all font-display text-sm"
             >
               Cancel
             </button>
@@ -261,9 +261,9 @@ export default function LeadModal({ isOpen, onSubmit, onClose }: LeadModalProps)
               type="submit"
               disabled={submitting}
               aria-busy={submitting}
-              className="flex-1 px-4 py-2.5 rounded-lg bg-[#c08020] hover:bg-[#a06a18] disabled:opacity-60 disabled:cursor-wait text-[#0d1520] font-bold shadow-lg shadow-[#c08020]/20 transition-all font-fantasy text-sm"
+              className="flex-1 px-4 py-2.5 rounded-lg bg-[#c08020] hover:bg-[#a06a18] disabled:opacity-60 disabled:cursor-wait text-[#0d1520] font-bold shadow-lg shadow-[#c08020]/20 transition-all font-display text-sm"
             >
-              {submitting ? "Checking…" : "Roll for Initiative!"}
+              {submitting ? "Checking…" : "Show my results"}
             </button>
           </div>
         </form>

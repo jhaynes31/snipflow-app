@@ -193,15 +193,15 @@ export default function ClipLibrary({
   };
 
   const inputClass =
-    "w-full bg-[#0d1520] border border-[#406080]/40 rounded-lg px-3 py-2 text-[#e0e0e0] font-fantasy text-sm focus:border-[#c08020] focus:outline-none";
+    "w-full bg-[#0d1520] border border-[#406080]/40 rounded-lg px-3 py-2 text-[#e0e0e0] font-display text-sm focus:border-[#c08020] focus:outline-none";
 
   return (
     <section className="rounded-xl border border-[#406080]/30 bg-[#111a28] p-5 space-y-4">
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="w-full flex items-center justify-between gap-2 text-left">
-        <h2 className="font-fantasy text-[#c08020] text-lg">📁 Your Clip Library ({clips.length})</h2>
-        <span className="text-[#a0a0a0] text-xs font-fantasy">{open ? "Hide ▲" : "Show ▼"}</span>
+        <h2 className="font-display text-[#c08020] text-lg">📁 Your Clip Library ({clips.length})</h2>
+        <span className="text-[#a0a0a0] text-xs font-display">{open ? "Hide ▲" : "Show ▼"}</span>
       </button>
-      <p className="text-[#a0a0a0] text-sm font-fantasy">
+      <p className="text-[#a0a0a0] text-sm font-display">
         Footage John already has. Every shot list can point at these clips, and the
         planner reaches for them before suggesting stock.
       </p>
@@ -217,7 +217,7 @@ export default function ClipLibrary({
                   type="button"
                   onClick={() => setMode(m)}
                   aria-pressed={mode === m}
-                  className={`px-3 py-1.5 rounded-lg border font-fantasy text-xs transition-all ${
+                  className={`px-3 py-1.5 rounded-lg border font-display text-xs transition-all ${
                     mode === m ? "bg-[#c08020]/20 border-[#c08020]/50 text-[#c08020]" : "bg-[#111a28] border-[#406080]/40 text-[#a0a0a0] hover:border-[#c08020]/50"
                   }`}
                 >
@@ -226,31 +226,31 @@ export default function ClipLibrary({
               ))}
             </div>
             {mode === "upload" && !uploadsEnabled && (
-              <p className="text-amber-300/90 text-xs font-fantasy">
+              <p className="text-amber-300/90 text-xs font-display">
                 Uploads switch on once a Blob store is connected to the Vercel project (Storage tab, Create, Blob). Until then, add clips as links.
               </p>
             )}
             {mode === "bulk" ? (
               <div className="space-y-2">
-                <p className="text-[#a0a0a0] text-xs font-fantasy">
+                <p className="text-[#a0a0a0] text-xs font-display">
                   One clip per line: <span className="text-[#e0e0e0]">name | link | tags</span>. Tags are optional. Google Drive share links work; set the file to "Anyone with the link".
                 </p>
                 <textarea
                   value={bulk}
                   onChange={(e) => setBulk(e.target.value)}
                   rows={6}
-                  placeholder={"Kitchen paycheck envelope | https://drive.google.com/file/d/... | paycheck, kitchen\nTavern corner wide shot | https://drive.google.com/file/d/... | tavern, john"}
+                  placeholder={"Kitchen paycheck envelope | https://drive.google.com/file/d/... | paycheck, kitchen\nKitchen table wide shot | https://drive.google.com/file/d/... | tavern, john"}
                   className={inputClass}
                 />
                 <button
                   type="button"
                   onClick={handleBulk}
                   disabled={busy || !bulk.trim()}
-                  className="px-5 py-2.5 rounded-lg bg-[#c08020] text-[#0d1520] font-bold font-fantasy text-sm hover:bg-[#e0b45a] transition-all disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-lg bg-[#c08020] text-[#0d1520] font-bold font-display text-sm hover:bg-[#e0b45a] transition-all disabled:opacity-50"
                 >
                   {busy ? "Adding..." : "➕ Add all to Library"}
                 </button>
-                {bulkReport && <p className="text-[#a0a0a0] text-xs font-fantasy whitespace-pre-wrap">{bulkReport}</p>}
+                {bulkReport && <p className="text-[#a0a0a0] text-xs font-display whitespace-pre-wrap">{bulkReport}</p>}
               </div>
             ) : mode === "upload" ? (
               <input
@@ -259,7 +259,7 @@ export default function ClipLibrary({
                 accept="video/mp4,video/quicktime,video/webm,video/x-m4v"
                 onChange={(e) => onPickFile(e.target.files?.[0] ?? null)}
                 disabled={!uploadsEnabled || busy}
-                className="block w-full text-[#a0a0a0] text-xs font-fantasy file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-[#c08020] file:text-[#0d1520] file:font-fantasy file:text-xs disabled:opacity-50"
+                className="block w-full text-[#a0a0a0] text-xs font-display file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-[#c08020] file:text-[#0d1520] file:font-display file:text-xs disabled:opacity-50"
               />
             ) : (
               <input type="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://... (Drive, Dropbox, YouTube, or any video link)" className={inputClass} />
@@ -275,7 +275,7 @@ export default function ClipLibrary({
                 type="button"
                 onClick={handleAdd}
                 disabled={busy || (mode === "upload" && !uploadsEnabled)}
-                className="px-5 py-2.5 rounded-lg bg-[#c08020] text-[#0d1520] font-bold font-fantasy text-sm hover:bg-[#e0b45a] transition-all disabled:opacity-50"
+                className="px-5 py-2.5 rounded-lg bg-[#c08020] text-[#0d1520] font-bold font-display text-sm hover:bg-[#e0b45a] transition-all disabled:opacity-50"
               >
                 {busy ? (progress !== null ? `Uploading ${progress}%` : "Saving...") : mode === "upload" ? "⬆️ Upload to Library" : "➕ Add to Library"}
               </button>
@@ -286,12 +286,12 @@ export default function ClipLibrary({
               )}
             </div>
             </>)}
-            {error && <p className="text-red-300 text-xs font-fantasy">{error}</p>}
+            {error && <p className="text-red-300 text-xs font-display">{error}</p>}
           </div>
 
           {/* The clips */}
           {clips.length === 0 ? (
-            <p className="text-center text-[#606080] text-sm font-fantasy py-2">No clips yet. Add the footage John shoots most, like his tavern corner, a paycheck, or a bank app.</p>
+            <p className="text-center text-[#606080] text-sm font-display py-2">No clips yet. Add the footage John shoots most, like his desk, a paycheck, or a bank app.</p>
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {clips.map((c) => (
@@ -304,19 +304,19 @@ export default function ClipLibrary({
                     </a>
                   )}
                   <div className="p-3 space-y-1">
-                    <p className="text-[#e0e0e0] font-fantasy text-sm truncate" title={c.name}>
+                    <p className="text-[#e0e0e0] font-display text-sm truncate" title={c.name}>
                       {c.name}
                       {c.durationSec ? <span className="text-[#606080] text-xs"> · {formatCue(c.durationSec)}</span> : null}
                     </p>
                     {editingId === c.id ? (
                       <div className="flex gap-1">
                         <input type="text" value={editTags} onChange={(e) => setEditTags(e.target.value)} className={inputClass} placeholder="tags, comma separated" />
-                        <button type="button" onClick={() => handleSaveTags(c)} className="px-2 rounded bg-[#c08020]/20 border border-[#c08020]/50 text-[#c08020] text-xs font-fantasy">Save</button>
+                        <button type="button" onClick={() => handleSaveTags(c)} className="px-2 rounded bg-[#c08020]/20 border border-[#c08020]/50 text-[#c08020] text-xs font-display">Save</button>
                       </div>
                     ) : (
-                      <p className="text-[#a0a0a0] text-xs font-fantasy truncate">{c.tags.length ? c.tags.map((t) => `#${t}`).join(" ") : "no tags yet"}</p>
+                      <p className="text-[#a0a0a0] text-xs font-display truncate">{c.tags.length ? c.tags.map((t) => `#${t}`).join(" ") : "no tags yet"}</p>
                     )}
-                    {c.description && <p className="text-[#606080] text-xs font-fantasy line-clamp-2">{c.description}</p>}
+                    {c.description && <p className="text-[#606080] text-xs font-display line-clamp-2">{c.description}</p>}
                     <div className="flex gap-2 pt-1">
                       <button
                         type="button"
@@ -324,11 +324,11 @@ export default function ClipLibrary({
                           setEditingId(c.id);
                           setEditTags(c.tags.join(", "));
                         }}
-                        className="text-[#a0a0a0] hover:text-[#c08020] text-xs font-fantasy"
+                        className="text-[#a0a0a0] hover:text-[#c08020] text-xs font-display"
                       >
                         ✏️ Tags
                       </button>
-                      <button type="button" onClick={() => handleDelete(c)} disabled={deletingId === c.id} className="text-[#a0a0a0] hover:text-red-300 text-xs font-fantasy disabled:opacity-50">
+                      <button type="button" onClick={() => handleDelete(c)} disabled={deletingId === c.id} className="text-[#a0a0a0] hover:text-red-300 text-xs font-display disabled:opacity-50">
                         🗑️ Remove
                       </button>
                     </div>

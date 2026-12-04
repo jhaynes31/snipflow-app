@@ -19,8 +19,8 @@ function StudioPage() {
     <div className="max-w-5xl mx-auto space-y-4">
       {!video && (
         <header className="text-center space-y-1">
-          <h1 className="font-fantasy text-2xl text-[#c08020]">🎬 The Recording Studio</h1>
-          <p className="text-[#a0a0a0] text-sm font-fantasy">Script → Record → Edit → Save, without leaving the tavern.</p>
+          <h1 className="font-display text-2xl text-[#c08020]">🎬 The Recording Studio</h1>
+          <p className="text-[#a0a0a0] text-sm font-display">Script → Record → Edit → Save, all in one place.</p>
         </header>
       )}
       {video ? <StudioShell key={video} id={video} /> : <VideoLibrary />}
