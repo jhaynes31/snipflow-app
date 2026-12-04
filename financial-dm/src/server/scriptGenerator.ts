@@ -375,7 +375,11 @@ export function stripLeadingHook(script: string, hook: string): string {
 export const generateScript = createServerFn({ method: "POST" })
   .middleware([requireAdmin])
   .validator((d: ScriptInput) => d)
-  .handler(async ({ data }): Promise<ScriptResult | null> => {
+  .handler(async ({ data }): Promise<ScriptResult | null> => generateScriptCore(data));
+
+/** The script tool's one AI call, also used by the Week Planner. Server only. */
+export async function generateScriptCore(data: ScriptInput): Promise<ScriptResult | null> {
+  {
     const tone = normalizeTone(data.tone);
     const format = normalizeFormat(data.format);
     const series = normalizeSeries(data.series);
@@ -444,7 +448,8 @@ export const generateScript = createServerFn({ method: "POST" })
       captions,
       hashtags: normalizeHashtags(parsed.hashtags),
     };
-  });
+  }
+}
 
 export interface RegenerateHooksInput {
   topic: string;
@@ -677,19 +682,25 @@ export const saveScript = createServerFn({ method: "POST" })
   .validator((d: ScriptResult) => d)
   .handler(async ({ data }): Promise<{ ok: boolean; id?: number; error?: string }> => {
     try {
-      await ensureScriptsTable();
-      // The body alone is stored; the full script is recomposed from the hook, the fixed lines, and the body on read.
-      const extra: ScriptExtra = { length: normalizeLength(data.length), viewerQuestion: data.viewerQuestion || "", voiceover: data.voiceover || [], outline: data.outline || [] };
-      const result = await sql()`
-        INSERT INTO saved_scripts (title, hook, script, call_to_action, caption, hashtags, topic, tone, dnd_themed, fact, kind, hook_type, target_viewer, payoff, pain_point, format, series, extra)
-        VALUES (${data.title}, ${data.hook}, ${data.scriptBody || data.script}, ${data.callToAction}, ${data.caption}, ${(data.hashtags || []).join(" ")}, ${data.topic}, ${data.tone}, ${false}, ${data.fact}, 'script', ${data.hookType}, ${data.targetViewer}, ${data.payoff}, ${data.painPoint || ""}, ${normalizeFormat(data.format)}, ${normalizeSeries(data.series)}, ${JSON.stringify(extra)})
-        RETURNING id
-      `;
-      return { ok: true, id: Number(result[0]?.id) };
+      const id = await insertSavedScript(data);
+      return { ok: true, id };
     } catch (e) {
       return { ok: false, error: friendlyError("scriptGenerator", e) };
     }
   });
+
+/** Store a script and return its id. Shared with the Week Planner. Server only. */
+export async function insertSavedScript(data: ScriptResult): Promise<number> {
+  await ensureScriptsTable();
+  // The body alone is stored; the full script is recomposed from the hook, the fixed lines, and the body on read.
+  const extra: ScriptExtra = { length: normalizeLength(data.length), viewerQuestion: data.viewerQuestion || "", voiceover: data.voiceover || [], outline: data.outline || [] };
+  const result = await sql()`
+    INSERT INTO saved_scripts (title, hook, script, call_to_action, caption, hashtags, topic, tone, dnd_themed, fact, kind, hook_type, target_viewer, payoff, pain_point, format, series, extra)
+    VALUES (${data.title}, ${data.hook}, ${data.scriptBody || data.script}, ${data.callToAction}, ${data.caption}, ${(data.hashtags || []).join(" ")}, ${data.topic}, ${data.tone}, ${false}, ${data.fact}, 'script', ${data.hookType}, ${data.targetViewer}, ${data.payoff}, ${data.painPoint || ""}, ${normalizeFormat(data.format)}, ${normalizeSeries(data.series)}, ${JSON.stringify(extra)})
+    RETURNING id
+  `;
+  return Number(result[0]?.id);
+}
 
 /** List saved scripts, newest first. */
 export const getSavedScripts = createServerFn()
@@ -699,7 +710,25 @@ export const getSavedScripts = createServerFn()
     const rows = await sql()`
       SELECT * FROM saved_scripts ORDER BY created_at DESC
     `;
-    return rows.map((r: Record<string, unknown>) => {
+    return rows.map(rowToSavedScript);
+  });
+
+/** Saved scripts by id, for the Week Planner. Server only. */
+export async function savedScriptsById(ids: number[]): Promise<Map<number, SavedScript>> {
+  const out = new Map<number, SavedScript>();
+  if (!ids.length) return out;
+  await ensureScriptsTable();
+  const rows = (await sql()`SELECT * FROM saved_scripts WHERE id = ANY(${ids})`) as Array<Record<string, unknown>>;
+  for (const r of rows) {
+    const s = rowToSavedScript(r);
+    out.set(s.id, s);
+  }
+  return out;
+}
+
+export function rowToSavedScript(r: Record<string, unknown>): SavedScript {
+  {
+    {
       const extra = parseExtra(r.extra);
       const hook = String(r.hook ?? "");
       const format = normalizeFormat(r.format);
@@ -731,8 +760,9 @@ export const getSavedScripts = createServerFn()
         runTimeSeconds: runTime(format, length, composeFullScript({ hook, body })),
         createdAt: String(r.created_at),
       };
-    });
-  });
+    }
+  }
+}
 
 /** Delete a saved script by id. */
 export const deleteScript = createServerFn({ method: "POST" })

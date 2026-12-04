@@ -24,7 +24,7 @@ export interface AdminTab {
 /** One place that says what exists. Flip a flag and the shell and Home follow. */
 export const TOOLS_BUILT = {
   /** The Week Planner (rebrand spec, Phase 4). */
-  planner: false,
+  planner: true,
   forge: true,
   /** The Recording Studio (recording studio spec). */
   studio: true,

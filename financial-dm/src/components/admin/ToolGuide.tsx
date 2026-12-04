@@ -27,6 +27,42 @@ function Steps({ title, intro, steps, tip }: { title: string; intro?: string; st
 }
 
 export const TOOL_TOPICS: Record<string, () => ReactNode> = {
+  "plan-week": () => (
+    <Steps
+      title="Planning a week in one press"
+      intro="The Week Planner lays out ten videos a day (five talking to camera, three with voiceover, two free flowing) and one or two carousels a day, spread across the pillars and series."
+      steps={[
+        "Open Week Planner. Use the arrows to reach the week you want, pick a tone, and press Plan this week.",
+        "Every day gets its topics, facts, formats, and series. Insurance stays a small share of the week, and no topic shows up twice on the same day.",
+        "Tap any item to change its format, series, length, or tone, fix the topic or fact, or press Swap topic for a fresh one.",
+        "Press Write the day (or Write everything still missing) to write the scripts and carousels. Each one lands in the saved libraries too.",
+        "For an Ask John video, add a video to the day, set its series to Ask John, and type the viewer's question in their words. Never type their name.",
+      ]}
+      tip="The bank holds a few hundred topic and fact pairs, so topics come back during a week with a different fact and angle. Add topics in the project folder (src/server/seed-facts.ts) to widen it."
+    />
+  ),
+  "plan-film": () => (
+    <Steps
+      title="Filming from the queue"
+      steps={[
+        "Open the Filming queue tab and pick the day. The videos are grouped by format so the setup only changes three times.",
+        "Change your shirt (or the background) each time the list says Shirt 1, Shirt 2, and so on. Same-day posts should not look like one sitting.",
+        "Press Start the prompter queue to read the scripts one after another. Between scripts it pauses and shows what is next.",
+        "A script read to the end is marked Filmed. You can also press Filmed on any row, or print the list and take it to the camera.",
+      ]}
+    />
+  ),
+  "plan-post": () => (
+    <Steps
+      title="Posting from the kit"
+      steps={[
+        "Open the Posting kit tab and pick the day.",
+        "Each piece has copy buttons: the TikTok caption, the YouTube title, the YouTube description (with the links and the education disclaimer), and the tags.",
+        "Paste them into TikTok or YouTube, then set the status to Posted to TikTok or Posted to YouTube so the week shows what is done.",
+      ]}
+      tip="The posting kit never books a call or sells anything: it asks people to follow, comment, or share."
+    />
+  ),
   "content-overview": () => (
     <Steps
       title="How a piece of content gets made"

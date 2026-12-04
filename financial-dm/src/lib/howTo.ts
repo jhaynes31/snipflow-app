@@ -4,7 +4,7 @@
  * themselves live in components/admin/ToolGuide.tsx; this is only the index.
  */
 
-export type HowToGroup = "Making content" | "Recording" | "Quizzes and leads" | "Settings";
+export type HowToGroup = "Planning the week" | "Making content" | "Recording" | "Quizzes and leads" | "Settings";
 
 export interface HowToTopic {
   id: string;
@@ -14,9 +14,12 @@ export interface HowToTopic {
   keywords: string[];
 }
 
-export const HOW_TO_GROUPS: HowToGroup[] = ["Making content", "Recording", "Quizzes and leads", "Settings"];
+export const HOW_TO_GROUPS: HowToGroup[] = ["Planning the week", "Making content", "Recording", "Quizzes and leads", "Settings"];
 
 export const HOW_TO_TOPICS: HowToTopic[] = [
+  { id: "plan-week", group: "Planning the week", title: "Planning a week in one press", keywords: ["plan", "week", "planner", "ten videos", "carousels", "swap", "pillar", "series", "90 days", "repeat"] },
+  { id: "plan-film", group: "Planning the week", title: "Filming from the queue", keywords: ["film", "queue", "shirt", "prompter", "teleprompter", "print", "filmed", "status"] },
+  { id: "plan-post", group: "Planning the week", title: "Posting from the kit", keywords: ["post", "tiktok", "youtube", "caption", "title", "description", "hashtags", "disclaimer", "status", "posted"] },
   { id: "content-overview", group: "Making content", title: "How a piece of content gets made", keywords: ["script", "carousel", "card", "topic", "pain point", "tone", "overview", "start"] },
   { id: "content-topics", group: "Making content", title: "Picking a topic and a pain point", keywords: ["topic", "pain point", "fact", "edit the fact", "pick again", "pillar"] },
   { id: "content-scripts", group: "Making content", title: "Scripts, hooks, and the prompter", keywords: ["script", "hook", "opener", "sign off", "prompter", "teleprompter", "run time", "minutes", "words"] },

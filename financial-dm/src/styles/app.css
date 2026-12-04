@@ -135,3 +135,10 @@
     padding-right: 388px;
   }
 }
+
+/* Printing the filming queue: only the sheet, in black on white. */
+@media print {
+  .no-print, [data-admin-nav], [data-admin-bottom-nav] { display: none !important; }
+  body { background: #fff !important; }
+  .print-sheet, .print-sheet * { color: #000 !important; background: transparent !important; border-color: #bbb !important; box-shadow: none !important; }
+}

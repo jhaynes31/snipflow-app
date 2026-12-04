@@ -122,7 +122,11 @@ Respond with valid JSON only, with no other text and no markdown fences. Use exa
 export const generateCarousel = createServerFn({ method: "POST" })
   .middleware([requireAdmin])
   .validator((d: CarouselInput) => d)
-  .handler(async ({ data }): Promise<CarouselResult | null> => {
+  .handler(async ({ data }): Promise<CarouselResult | null> => generateCarouselCore(data));
+
+/** The carousel tool's one AI call, also used by the Week Planner. Server only. */
+export async function generateCarouselCore(data: CarouselInput): Promise<CarouselResult | null> {
+  {
     const tone = normalizeTone(data.tone);
     const series = normalizeSeries(data.series);
     const painPoint = cleanText(data.painPoint);
@@ -182,7 +186,8 @@ export const generateCarousel = createServerFn({ method: "POST" })
       hashtags: normalizeHashtags(parsed.hashtags),
       slides,
     };
-  });
+  }
+}
 
 // ── Saved Carousel Library (database) ──────────────────────────────
 
@@ -220,17 +225,42 @@ export const saveCarousel = createServerFn({ method: "POST" })
   .validator((d: SaveCarouselInput) => d)
   .handler(async ({ data }): Promise<{ ok: boolean; id?: number; error?: string }> => {
     try {
-      await ensureCarouselsTable();
-      const result = await sql()`
-        INSERT INTO saved_carousels (title, caption, call_to_action, hashtags, topic, tone, dnd_themed, fact, slides, pain_point, series)
-        VALUES (${data.title}, ${data.caption}, ${data.callToAction}, ${(data.hashtags || []).join(" ")}, ${data.topic}, ${data.tone}, ${false}, ${data.fact}, ${serializeDeck(data.deck)}, ${data.painPoint || ""}, ${normalizeSeries(data.series)})
-        RETURNING id
-      `;
-      return { ok: true, id: Number(result[0]?.id) };
+      const id = await insertSavedCarousel(data);
+      return { ok: true, id };
     } catch (e) {
       return { ok: false, error: friendlyError("carouselGenerator", e) };
     }
   });
+
+/** Store a carousel and return its id. Shared with the Week Planner. Server only. */
+export async function insertSavedCarousel(data: SaveCarouselInput): Promise<number> {
+  await ensureCarouselsTable();
+  const result = await sql()`
+    INSERT INTO saved_carousels (title, caption, call_to_action, hashtags, topic, tone, dnd_themed, fact, slides, pain_point, series)
+    VALUES (${data.title}, ${data.caption}, ${data.callToAction}, ${(data.hashtags || []).join(" ")}, ${data.topic}, ${data.tone}, ${false}, ${data.fact}, ${serializeDeck(data.deck)}, ${data.painPoint || ""}, ${normalizeSeries(data.series)})
+    RETURNING id
+  `;
+  return Number(result[0]?.id);
+}
+
+/** Saved carousels by id, as the planner shows them. Server only. */
+export async function savedCarouselsById(ids: number[]): Promise<Map<number, { id: number; title: string; caption: string; callToAction: string; hashtags: string[]; slideCount: number }>> {
+  const out = new Map<number, { id: number; title: string; caption: string; callToAction: string; hashtags: string[]; slideCount: number }>();
+  if (!ids.length) return out;
+  await ensureCarouselsTable();
+  const rows = (await sql()`SELECT id, title, caption, call_to_action, hashtags, slides FROM saved_carousels WHERE id = ANY(${ids})`) as Array<Record<string, unknown>>;
+  for (const r of rows) {
+    let slideCount = 0;
+    try {
+      const deck = JSON.parse(String(r.slides ?? "[]"));
+      slideCount = Array.isArray(deck) ? deck.length : 0;
+    } catch {
+      slideCount = 0;
+    }
+    out.set(Number(r.id), { id: Number(r.id), title: String(r.title ?? ""), caption: String(r.caption ?? ""), callToAction: String(r.call_to_action ?? ""), hashtags: String(r.hashtags ?? "").split(/\s+/).filter(Boolean), slideCount });
+  }
+  return out;
+}
 
 /** List saved carousels, newest first. */
 export const getSavedCarousels = createServerFn()

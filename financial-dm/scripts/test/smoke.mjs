@@ -43,7 +43,7 @@ async function check(path, name, mustHave = []) {
   await page.waitForTimeout(300);
   const text = await page.innerText("body");
   const bad = OLD_WORDS.filter((w) => text.includes(w));
-  const missing = mustHave.filter((w) => !text.includes(w));
+  const missing = mustHave.filter((w) => !text.toLowerCase().includes(w.toLowerCase()));
   await page.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
   report(path, bad.length === 0 && missing.length === 0, [bad.length ? `old words ${JSON.stringify(bad)}` : "", missing.length ? `missing ${JSON.stringify(missing)}` : ""].filter(Boolean).join(" "));
 }
@@ -54,7 +54,7 @@ await check("/login", "login", ["Sign in"]);
 await page.fill('input[type="password"]', password);
 await page.click('button[type="submit"]');
 await page.waitForURL(/\/admin/, { timeout: 20000 }).catch(() => report("login", false, "no redirect to /admin"));
-await check("/admin", "home", ["John", "Quick actions"]);
+await check("/admin", "home", ["John", "Quick actions", "Plan my week"]);
 
 // The script tool: pillar pick, topic, pain point, each format.
 await check("/admin/forge?tab=script&view=forge", "forge-script", ["Pick a topic", "Set the tone", "Format, series, and length"]);
@@ -137,6 +137,67 @@ await page.waitForTimeout(500);
   report("save carousel", (await page.innerText("[data-save-carousel]")).includes("Saved"));
 }
 await check("/admin/forge?tab=carousel&view=saved", "saved-carousels", ["Myth or Math", "saved carousel"]);
+// The Week Planner: plan a week, write one day, film from the queue, post from the kit.
+await check("/admin/planner?week=2026-03-02", "planner-empty", ["Week Planner", "Plan this week", "Mar 2 to Mar 8, 2026"]);
+page.once("dialog", (d) => d.accept());
+await page.click("[data-plan-week]");
+await page.waitForSelector("[data-review-grid]", { timeout: 60000 });
+await page.waitForFunction(() => !document.querySelector("[data-plan-week]")?.textContent?.includes("Planning"), null, { timeout: 60000 });
+await page.waitForTimeout(500);
+{
+  const videos = await page.locator('[data-plan-item][data-kind="video"]').count();
+  const carousels = await page.locator('[data-plan-item][data-kind="carousel"]').count();
+  const summary = await page.innerText("[data-week-summary]");
+  await page.screenshot({ path: `${shots}/planner-grid.png`, fullPage: true });
+  report("week planned", videos === 70 && carousels === 14 && summary.includes("70 videos"), `${videos} videos, ${carousels} carousels`);
+  let dup = 0;
+  for (let d = 0; d < 7; d++) {
+    const topics = await page.locator(`[data-day-card="${d}"] [data-plan-item] button > div:first-child > span:nth-child(2)`).allInnerTexts();
+    if (new Set(topics).size !== topics.length) dup += 1;
+  }
+  report("no topic twice in a day", dup === 0, dup ? `${dup} days with a repeat` : "");
+  await page.locator('[data-day-card="0"] [data-plan-item][data-kind="video"] > button').first().click();
+  await page.click("[data-make-item]");
+  await page.waitForSelector("[data-item-script]", { timeout: 60000 });
+  const ed = await page.innerText("[data-item-editor]");
+  report("script written from the plan", ["Hook:", "⏱", "Rewrite the script", "TikTok caption"].every((w) => ed.toUpperCase().includes(w.toUpperCase())));
+  const before = await page.locator('[data-day-card="0"] [data-plan-item]').first().innerText();
+  page.once("dialog", (d) => d.accept());
+  await page.click("[data-swap-item]");
+  await page.waitForTimeout(1500);
+  const after = await page.locator('[data-day-card="0"] [data-plan-item]').first().innerText();
+  report("swap topic", before.split("\n")[1] !== after.split("\n")[1] && after.includes("no script yet"), `${before.split("\n")[1]} → ${after.split("\n")[1]}`);
+  await page.locator('[data-day-card="0"] [data-plan-item][data-kind="carousel"] > button').first().click();
+  await page.click("[data-make-item]");
+  await page.waitForSelector("[data-item-carousel]", { timeout: 60000 });
+  report("carousel made from the plan", (await page.innerText("[data-item-carousel]")).includes("slides"));
+  await page.click('[data-write-day="1"]');
+  await page.waitForFunction(() => document.querySelector('[data-day-card="1"]')?.textContent?.includes("all written"), null, { timeout: 180000 });
+  report("a whole day written", true);
+}
+await check("/admin/planner?week=2026-03-02&view=film&day=1", "planner-film", ["Filming queue", "Shirt 1", "Shirt 4", "Talking to camera", "Start the prompter queue (10)"]);
+{
+  const groups = await page.locator("[data-queue-group]").count();
+  report("queue grouped by format", groups === 3 && (await page.locator("[data-queue-item]").count()) === 10, `${groups} groups`);
+  await page.click("[data-start-queue]");
+  await page.waitForTimeout(1500);
+  const prompterOpen = (await page.locator("text=1 of 10").count()) > 0;
+  await page.screenshot({ path: `${shots}/planner-prompter.png` });
+  report("prompter queue opens", prompterOpen);
+  await page.goto(base + "/admin/planner?week=2026-03-02&view=film&day=1", { waitUntil: "networkidle" });
+  await page.locator("[data-mark-filmed]").first().click();
+  await page.waitForTimeout(800);
+  report("mark filmed", (await page.locator('[data-status="filmed"]').count()) >= 1);
+}
+await check("/admin/planner?week=2026-03-02&view=post&day=1", "planner-post", ["YouTube description", "Education, not personal financial advice", "Posted to TikTok"]);
+{
+  await page.locator("[data-post-status]").first().selectOption("posted_tiktok");
+  await page.waitForTimeout(800);
+  await page.goto(base + "/admin/planner?week=2026-03-02&view=post&day=1", { waitUntil: "networkidle" });
+  report("status saved", (await page.locator("[data-post-status]").first().inputValue()) === "posted_tiktok");
+}
+await check("/admin/how-to?topic=plan-week", "howto-plan", ["Planning a week"]);
+
 await check("/admin/forge?tab=card&view=forge", "forge-card", ["Social cards"]);
 await check("/admin/forge?tab=broll&view=forge", "forge-broll", ["B roll"]);
 await check("/admin/studio", "studio", ["Studio"]);
