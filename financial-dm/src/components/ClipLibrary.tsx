@@ -239,7 +239,7 @@ export default function ClipLibrary({
                   value={bulk}
                   onChange={(e) => setBulk(e.target.value)}
                   rows={6}
-                  placeholder={"Kitchen paycheck envelope | https://drive.google.com/file/d/... | paycheck, kitchen\nKitchen table wide shot | https://drive.google.com/file/d/... | tavern, john"}
+                  placeholder={"Kitchen paycheck envelope | https://drive.google.com/file/d/... | paycheck, kitchen\nKitchen table wide shot | https://drive.google.com/file/d/... | kitchen, john"}
                   className={inputClass}
                 />
                 <button

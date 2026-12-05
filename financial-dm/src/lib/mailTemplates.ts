@@ -45,5 +45,5 @@ export function newLeadEmail(l: NewLeadNotice): MailBody {
 
 /** For the Settings view: what each template is, when it goes out, and a sample. */
 export const MAIL_TEMPLATES = [
-  { id: "new_lead", name: "New lead", to: "John", when: "Someone finishes a quiz and leaves their details.", sample: () => newLeadEmail({ id: 1, name: "Sam Rivera", phone: "316-555-0100", email: "sam@example.com", quizLabel: "Life Insurance Quiz", result: "Gold", source: "TikTok" }) },
+  { id: "new_lead", name: "New lead", to: "John", when: "Someone finishes a quiz and leaves their details.", sample: () => newLeadEmail({ id: 1, name: "Sam Rivera", phone: "316-555-0100", email: "sam@example.com", quizLabel: "Life Insurance Check", result: "Gold", source: "TikTok" }) },
 ] as const;

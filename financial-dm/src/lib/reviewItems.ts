@@ -4,7 +4,7 @@
  * marks it reviewed.
  * None block anything; they are reminders, not gates.
  */
-export type SettingsViewId = "brand" | "quizzes" | "loot" | "flags" | "email";
+export type SettingsViewId = "brand" | "quizzes" | "guides" | "flags" | "email";
 
 export interface ReviewItem {
   key: string;
@@ -14,11 +14,11 @@ export interface ReviewItem {
 }
 
 export const REVIEW_ITEMS: ReviewItem[] = [
-  { key: "quiz_life_copy", label: "Life Insurance Quiz: estimate values, tier copy, and myth card reveals", tool: "Quizzes", view: "quizzes" },
+  { key: "quiz_life_copy", label: "Life Insurance Check: estimate values and result copy", tool: "Quizzes", view: "quizzes" },
   { key: "quiz_wealth_copy", label: "Money Check-Up: result copy", tool: "Quizzes", view: "quizzes" },
   { key: "brand_values", label: "Brand settings: name, handle, links, opener, sign off", tool: "Settings", view: "brand" },
-  { key: "loot_armor", label: "Life Insurance Quiz guide pages", tool: "Guides", view: "loot" },
-  { key: "loot_wealth_guides", label: "Money Check-Up free guides (the ten PDFs)", tool: "Guides", view: "loot" },
+  { key: "guides_life", label: "Life Insurance Check guides (three)", tool: "Guides", view: "guides" },
+  { key: "guides_money", label: "Money Check-Up guides (six)", tool: "Guides", view: "guides" },
   { key: "flag_words", label: "Flag word list", tool: "Content", view: "flags" },
 ];
 

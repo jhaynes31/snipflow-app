@@ -32,13 +32,13 @@ const EMAIL_RE = /^[a-z0-9](?:[a-z0-9._%+-]{0,62}[a-z0-9])?@(?:[a-z0-9](?:[a-z0-
 export function checkEmail(raw: string): CheckResult {
   const value = (raw || "").trim().toLowerCase();
   if (!value) return { ok: false, message: "We need thy email!" };
-  if (!value.includes("@")) return { ok: false, message: "An email needs an @ in it, adventurer." };
+  if (!value.includes("@")) return { ok: false, message: "An email needs an @ in it." };
   if (!EMAIL_RE.test(value) || value.includes("..")) return { ok: false, message: "That doesn't look like a real email address. Check for typos." };
   const domain = value.split("@")[1];
   const fix = TYPO_FIXES[domain];
   if (fix) return { ok: false, message: `Did you mean ${value.split("@")[0]}@${fix}?`, suggestion: `${value.split("@")[0]}@${fix}` };
   if (BLOCKED_DOMAINS.has(domain) || /^(test|fake|none|asdf|abc|qwerty|noemail|na|no)\d*@/.test(value)) {
-    return { ok: false, message: "We need a real inbox so John can send your loot. Throwaway and placeholder addresses don't count." };
+    return { ok: false, message: "We need a real inbox so John can send your guide. Throwaway and placeholder addresses don't count." };
   }
   return { ok: true, value };
 }
@@ -65,7 +65,7 @@ export function checkPhone(raw: string): CheckResult {
 export function checkName(raw: string): CheckResult {
   const value = (raw || "").trim().replace(/\s+/g, " ");
   if (!value) return { ok: false, message: "Thy name is required!" };
-  if (value.length < 2 || !/[a-z]/i.test(value)) return { ok: false, message: "Please enter your name, adventurer." };
+  if (value.length < 2 || !/[a-z]/i.test(value)) return { ok: false, message: "Please enter your name." };
   if (/^(test|asdf|qwerty|none|na|n\/a|abc|xxx+|aaa+)$/i.test(value)) return { ok: false, message: "A real name, please. John likes to know who's at the bar." };
   return { ok: true, value };
 }

@@ -23,6 +23,8 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
 }
 
 export async function verifyMailDomain(domain: string): Promise<boolean> {
+  // The local test rig (scripts/test) has no DNS at all; it switches the check off. Never set this in Vercel.
+  if (process.env.MAIL_DOMAIN_CHECK === "off") return true;
   const key = domain.toLowerCase();
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.ok;

@@ -47,7 +47,7 @@ function QuizzesPage() {
         </div>
         <section className={`${card} p-4`}>
           <h2 className="font-display text-[#c8a24b] text-sm">Sending people to a quiz</h2>
-          <p className="text-[#9aa3b2] text-xs mt-1">Put the quiz address in your TikTok and YouTube bios: {origin}{QUIZZES.financial.path} for the Money Check-Up and {origin}{QUIZZES.life_insurance.path} for the Life Insurance Quiz.</p>
+          <p className="text-[#9aa3b2] text-xs mt-1">Put the quiz address in your TikTok and YouTube bios: {origin}{QUIZZES.financial.path} for the Money Check-Up and {origin}{QUIZZES.life_insurance.path} for the Life Insurance Check.</p>
         </section>
       </div>
     </main>

@@ -27,7 +27,7 @@ export const HOW_TO_TOPICS: HowToTopic[] = [
   { id: "content-saved", group: "Making content", title: "Saved work", keywords: ["saved", "library", "find", "old", "delete", "download"] },
   { id: "record-studio", group: "Recording", title: "The Recording Studio", keywords: ["record", "camera", "microphone", "background", "take", "studio", "video"] },
   { id: "record-broll", group: "Recording", title: "B roll and the clip library", keywords: ["b roll", "footage", "stock", "clips", "upload", "pexels", "pixabay"] },
-  { id: "quizzes-leads", group: "Quizzes and leads", title: "The quizzes and the Leads page", keywords: ["quiz", "money check up", "life insurance quiz", "lead", "status", "contacted", "email"] },
+  { id: "quizzes-leads", group: "Quizzes and leads", title: "The quizzes and the Leads page", keywords: ["quiz", "money check up", "life insurance check", "lead", "status", "contacted", "email"] },
   { id: "settings-brand", group: "Settings", title: "Changing the name, links, and fixed lines", keywords: ["brand", "name", "handle", "tagline", "tiktok", "youtube", "linkedin", "opener", "sign off", "domain", "colors"] },
   { id: "settings-password", group: "Settings", title: "Password and email", keywords: ["password", "sign in", "email", "notifications", "smtp"] },
 ];

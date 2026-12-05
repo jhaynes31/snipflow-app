@@ -132,7 +132,7 @@ function DashboardPage() {
     if (!lead.quiz_result) return "—";
     const base = lead.quiz_score === null || lead.quiz_score === undefined ? lead.quiz_result : `${lead.quiz_result} (${lead.quiz_score}/100)`;
     // The other quiz's tier, copied over when the same person did both.
-    const other = lead.quiz_type === "financial-health" ? lead.armor_tier && `AC: ${lead.armor_tier}` : lead.character_tier && `Sheet: ${lead.character_tier}`;
+    const other = lead.quiz_type === "financial-health" ? lead.armor_tier && `Coverage: ${lead.armor_tier}` : lead.character_tier && `Money Check-Up: ${lead.character_tier}`;
     return other ? `${base} · ${other}` : base;
   };
 
@@ -347,7 +347,7 @@ function DashboardPage() {
         {loading && leads.length === 0 && !error && (
           <div className="flex flex-col items-center gap-3 py-16">
             <div className="w-10 h-10 border-3 border-[#c08020] border-t-transparent rounded-full animate-spin" />
-            <p className="text-[#a0a0a0] font-display text-sm">Scrying for adventurers...</p>
+            <p className="text-[#a0a0a0] font-display text-sm">Loading leads...</p>
           </div>
         )}
 

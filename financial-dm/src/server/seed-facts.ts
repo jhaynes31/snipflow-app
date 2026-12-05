@@ -1296,7 +1296,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
       "Traditional means you skip the tax now and pay it when you take the money out in retirement; Roth means you pay the tax now and take it out tax free later.",
       "The employer match in a 401(k) is extra pay that only shows up if you contribute, which is why collecting the full match comes first.",
       "Money taken out before age 59 and a half usually costs income tax plus a 10% penalty, with a few exceptions, so retirement money is not the emergency fund.",
-      "When you leave a job the 401(k) is still yours; you can leave it, move it to the new job, or roll it into an IRA, and cashing it out is the expensive choice.",
+      "When you leave a job the 401(k) is still yours; you can leave it, move it to the new job, or move it into an IRA, and cashing it out is the expensive choice.",
       "Vesting means some of the employer match is only fully yours after a set number of years, which is worth knowing before you quit.",
       "Both account types have yearly contribution limits that the IRS raises over time.",
     ],
@@ -1313,7 +1313,7 @@ export const TOPIC_BANK: Record<string, TopicEntry> = {
     moves: [
       "Find out your match formula and contribute to that line first. It is the only guaranteed return in investing.",
       "Starting out and in a low tax bracket? Many people lean Roth so the tax is paid while the rate is low. Ask a tax professional if you are unsure; the point is to pick one and start.",
-      "Left a job? Log in to the old plan and write down the balance. Then decide: leave it, move it, or roll it. Never cash it out for spending money.",
+      "Left a job? Log in to the old plan and write down the balance. Then decide: leave it where it is, or move it to the new plan or an IRA. Never cash it out for spending money.",
       "Check your vesting schedule before you quit. Leaving a month early can forfeit match money.",
       "Keep a separate cash cushion so a car repair never comes out of the retirement account with a penalty attached.",
     ],

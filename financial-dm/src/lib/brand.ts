@@ -81,7 +81,7 @@ export const FLAG_WORDS = ["guaranteed", "risk-free", "best rate", "free money",
 /** The two public quizzes, by id. */
 export const QUIZZES = {
   financial: { label: "Money Check-Up", path: "/wealth-check" },
-  life_insurance: { label: "Life Insurance Quiz", path: "/quiz" },
+  life_insurance: { label: "Life Insurance Check", path: "/quiz" },
 } as const;
 export type QuizId = keyof typeof QUIZZES;
 

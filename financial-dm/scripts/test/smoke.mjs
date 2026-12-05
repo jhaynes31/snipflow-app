@@ -32,7 +32,7 @@ page.on("pageerror", (e) => problems.push(`page error on ${page.url()}: ${e.mess
 page.on("response", (r) => {
   if (r.status() >= 400 && !r.url().endsWith("/nope-404")) problems.push(`${r.status()} ${r.url()}`);
 });
-const OLD_WORDS = ["Something went wrong", "Financial DM", "tavern", "Tavern", "Quest Board", "Guild", "Roll for", "bartender"];
+const OLD_WORDS = ["Something went wrong", "Financial DM", "tavern", "Tavern", "Quest Board", "Guild", "Roll for", "bartender", "loot", "Loot", "armor", "Armor", "dice", "adventurer", "Summon"];
 let failures = 0;
 const report = (name, ok, note = "") => {
   if (!ok) failures += 1;
@@ -208,8 +208,76 @@ await check("/admin/how-to?topic=content-scripts", "howto-topic", ["I'm John"]);
 await check("/admin/settings", "settings", ["Brand"]);
 await check("/admin/settings?view=brand", "settings-brand", ["johnhaynesmoney"]);
 await check("/admin/settings?view=email", "settings-email");
-await check("/wealth-check", "wealth");
-await check("/quiz", "quiz");
+// The Money Check-Up, start to guide. The lead form takes a throwaway-looking but real-domain address.
+const page2 = await browser.newPage({ viewport: { width: 420, height: 900 } });
+page2.on("pageerror", (e) => problems.push(`page error on ${page2.url()}: ${e.message.slice(0, 160)}`));
+async function fillLead(p) {
+  await p.waitForSelector("[role=dialog]", { timeout: 10000 });
+  await p.fill("[role=dialog] input[type=text]", "Smoke Tester");
+  await p.fill("[role=dialog] input[type=email]", "smoke.tester@gmail.com");
+  await p.fill("[role=dialog] input[type=tel]", "(316) 262-4100");
+  await p.selectOption("[data-found-via]", "tiktok");
+  await p.click("[role=dialog] button[type=submit]");
+}
+{
+  await page2.goto(base + "/wealth-check", { waitUntil: "networkidle" });
+  let text = await page2.innerText("body");
+  report("/wealth-check intro", OLD_WORDS.every((w) => !text.includes(w)) && text.includes("Money Check-Up") && text.includes("Start the check-up"));
+  await page2.click("[data-start]");
+  for (let i = 0; i < 10; i++) {
+    await page2.waitForSelector("[data-option]", { timeout: 10000 });
+    await page2.locator("[data-option]").nth(i % 4).click();
+    await page2.click("[data-next]");
+    await page2.waitForTimeout(250);
+  }
+  await page2.waitForSelector("[data-results]", { timeout: 10000 });
+  text = await page2.innerText("[data-results]");
+  await page2.screenshot({ path: `${shots}/money-results.png`, fullPage: true });
+  report("money results", ["your five areas", "your first move", "get my free guide"].every((w) => text.toLowerCase().includes(w)) && OLD_WORDS.every((w) => !text.includes(w)), (await page2.innerText("[data-tier]")).trim());
+  await page2.click("[data-get-guide]");
+  await fillLead(page2);
+  await page2.waitForSelector("[data-guide-reveal]", { timeout: 20000 });
+  const guideId = await page2.getAttribute("[data-guide-reveal]", "data-guide-reveal");
+  await page2.screenshot({ path: `${shots}/money-guide.png`, fullPage: true });
+  report("money guide after lead", (await page2.innerText("[data-guide-reveal]")).includes("Download the PDF"), guideId);
+  const pdf = await page2.request.get(base + `/guides/${guideId}.pdf`);
+  report("guide PDF is served", pdf.ok() && (pdf.headers()["content-type"] || "").includes("pdf"), String(pdf.status()));
+  await page2.goto(base + `/guides/${guideId}`, { waitUntil: "networkidle" });
+  text = await page2.innerText("body");
+  await page2.screenshot({ path: `${shots}/guide-page.png`, fullPage: true });
+  report("guide page", text.includes("John says") && text.toLowerCase().includes("free guide") && OLD_WORDS.every((w) => !text.includes(w)));
+}
+// The Life Insurance Check, start to guide.
+{
+  await page2.goto(base + "/quiz", { waitUntil: "networkidle" });
+  let text = await page2.innerText("body");
+  report("/quiz intro", OLD_WORDS.every((w) => !text.includes(w)) && text.includes("Life Insurance Check"));
+  await page2.click("[data-start]");
+  await page2.waitForSelector("[data-dependents]");
+  await page2.click('[data-dependent="partner"]');
+  await page2.click('[data-dependent="kids"]');
+  await page2.click('[data-youngest="5_12"]');
+  await page2.click("[data-dependents] [data-next]");
+  const picks = ["25 to 34", "75_100", "200_300", "10_25", "some", "2x", "100_250"];
+  for (const id of picks) {
+    await page2.waitForSelector("[data-option]", { timeout: 10000 });
+    await page2.click(`[data-option="${id}"]`);
+    await page2.click("[data-next]");
+    await page2.waitForTimeout(250);
+  }
+  await page2.waitForSelector("[data-results]", { timeout: 10000 });
+  text = await page2.innerText("[data-results]");
+  await page2.screenshot({ path: `${shots}/life-results.png`, fullPage: true });
+  // Partner and one child (5 to 12), $87,500 income for 10 years, $250,000 mortgage, $17,500 debts, $25,000 education, $15,000 final expenses: need $1,182,500; coverage 2× salary plus $175,000 = $350,000; gap $832,500.
+  report("life results", text.includes("Some coverage") && text.includes("about $1,180,000") && text.includes("about $830,000") && text.includes("DIME") && OLD_WORDS.every((w) => !text.includes(w)), (await page2.innerText("[data-gap]")).trim());
+  await page2.click("[data-get-guide]");
+  await fillLead(page2);
+  await page2.waitForSelector("[data-guide-reveal]", { timeout: 20000 });
+  report("life guide after lead", (await page2.getAttribute("[data-guide-reveal]", "data-guide-reveal")) === "beneficiary-check");
+}
+await page2.close();
+// Both leads landed in the admin.
+await check("/admin/leads", "leads-after", ["Smoke Tester", "Some coverage", "Money Check-Up:"]);
 await check("/nope-404", "notfound");
 
 await browser.close();

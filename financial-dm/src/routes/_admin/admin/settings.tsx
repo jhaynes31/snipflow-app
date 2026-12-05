@@ -1,12 +1,10 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import * as armor from "~/lib/armorConfig";
-import * as lifeMyths from "~/lib/lifeMyths";
-import { MYTH_DECK } from "~/components/life/mythDeck";
-import * as wealthProfile from "~/lib/wealthProfile";
-import * as armorLoot from "~/lib/armorLoot";
-import * as wealthLoot from "~/lib/wealthLoot";
-import * as lootPages from "~/lib/lootPages";
+import * as coverage from "~/lib/coverageConfig";
+import * as lifeCheck from "~/lib/lifeCheck";
+import * as moneyProfile from "~/lib/moneyProfile";
+import * as moneyCheck from "~/lib/moneyCheck";
+import * as guides from "~/lib/guides";
 import * as brand from "~/lib/brand";
 import { REVIEW_ITEMS, flattenConfig, type SettingsViewId } from "~/lib/reviewItems";
 import { getSignoffs, setSignoff, type Signoffs } from "~/server/homeState";
@@ -23,7 +21,7 @@ import { fmtDay } from "~/lib/dates";
  */
 export const Route = createFileRoute("/_admin/admin/settings")({
   validateSearch: (s: Record<string, unknown>): { view?: SettingsViewId } => ({
-    view: s.view === "brand" || s.view === "quizzes" || s.view === "loot" || s.view === "flags" || s.view === "email" ? s.view : undefined,
+    view: s.view === "brand" || s.view === "quizzes" || s.view === "guides" || s.view === "flags" || s.view === "email" ? s.view : undefined,
   }),
   component: SettingsPage,
 });
@@ -61,25 +59,24 @@ const VIEWS: ViewDef[] = [
   {
     id: "quizzes",
     title: "Quiz copy and estimate values",
-    where: "These live in the quiz config files in the site's code (armorConfig, lifeMyths, wealthProfile). Tell Jen or Claude what to change and it ships with the next deploy.",
+    where: "These live in the quiz config files in the site's code (coverageConfig, lifeCheck, moneyCheck, moneyProfile). Tell Jen or Claude what to change and it ships with the next deploy.",
     sections: [
-      ...dataExports(armor as Record<string, unknown>).filter(([, v]) => typeof v === "object").map(([k, v]) => ({ label: `Life Insurance Quiz · ${k}`, data: v })),
-      { label: "Life Insurance Quiz · Myth or Math deck", data: MYTH_DECK },
-      ...dataExports(lifeMyths as Record<string, unknown>).filter(([, v]) => typeof v === "object").map(([k, v]) => ({ label: `Life Insurance Quiz myths · ${k}`, data: v })),
-      ...dataExports(wealthProfile as Record<string, unknown>, ["STAT_META", "TIER_CONFIG", "TIER_META", "CLASS_META"]).map(([k, v]) => ({ label: `Money Check-Up · ${k}`, data: v })),
+      ...dataExports(coverage as Record<string, unknown>).filter(([, v]) => typeof v === "object").map(([k, v]) => ({ label: `Life Insurance Check · ${k}`, data: v })),
+      ...dataExports(lifeCheck as Record<string, unknown>, ["LIFE_QUESTIONS", "TIER_COPY", "RESULTS_DISCLAIMER", "MOSTLY_WORK_LINE", "DEPENDENTS_PROMPT"]).map(([k, v]) => ({ label: `Life Insurance Check · ${k}`, data: v })),
+      ...dataExports(moneyCheck as Record<string, unknown>, ["MONEY_QUESTIONS", "TIPS"]).map(([k, v]) => ({ label: `Money Check-Up · ${k}`, data: v })),
+      ...dataExports(moneyProfile as Record<string, unknown>, ["AREA_META", "TIER_CONFIG", "TIER_META", "FIRST_MOVES"]).map(([k, v]) => ({ label: `Money Check-Up · ${k}`, data: v })),
     ],
     reviewKeys: ["quiz_life_copy", "quiz_wealth_copy"],
   },
   {
-    id: "loot",
+    id: "guides",
     title: "Free guides",
-    where: "The Life Insurance Quiz guide pages and the Money Check-Up guides live in the guide config files (armorLoot, lootPages, wealthLoot). Swap a guide by changing its file address there.",
+    where: "Every guide the quizzes hand out lives in one file, src/lib/guides.ts, as plain content. The web page and the PDF are made from the same words (bun scripts/guide-pdf.ts prints the PDFs).",
     sections: [
-      ...dataExports(armorLoot as Record<string, unknown>).filter(([, v]) => typeof v === "object").map(([k, v]) => ({ label: `Life Insurance Quiz guides · ${k}`, data: v })),
-      ...dataExports(lootPages as Record<string, unknown>, ["LOOT_PAGES"]).map(([k, v]) => ({ label: `Guide pages · ${k}`, data: v })),
-      ...dataExports(wealthLoot as Record<string, unknown>, ["LOOT_TABLE"]).map(([k, v]) => ({ label: `Money Check-Up guides · ${k}`, data: v })),
+      { label: "Which money guide each area earns", data: guides.MONEY_GUIDE_FOR_AREA },
+      ...guides.GUIDE_PAGES.map((g) => ({ label: `${g.quiz === "money" ? "Money Check-Up" : "Life Insurance Check"} · ${g.title}`, data: g })),
     ],
-    reviewKeys: ["loot_armor", "loot_wealth_guides"],
+    reviewKeys: ["guides_life", "guides_money"],
   },
   {
     id: "flags",
@@ -92,8 +89,8 @@ const VIEWS: ViewDef[] = [
 
 const ENTRIES: Array<{ label: string; blurb: string; to?: string; search?: Record<string, string>; view?: SettingsViewId }> = [
   { label: "Brand", blurb: "Your name, tagline, handle, social links, opener and sign off, domain, daily video mix, and colors. One file drives every page.", view: "brand" },
-  { label: "Quiz copy and estimate values", blurb: "The Life Insurance Quiz's estimate numbers, tier copy, and myth cards; the Money Check-Up's result copy.", view: "quizzes" },
-  { label: "Free guides", blurb: "The guide pages and the ten downloadable PDFs the quizzes hand out.", view: "loot" },
+  { label: "Quiz copy and estimate values", blurb: "The Life Insurance Check's estimate numbers and copy; the Money Check-Up's questions, tips, and result copy.", view: "quizzes" },
+  { label: "Free guides", blurb: "The nine guide pages and PDFs the quizzes hand out.", view: "guides" },
   { label: "Flag word list", blurb: "Words the tools flag before you post: guarantees, hype, anything that sounds like a stock tip.", view: "flags" },
   { label: "How To", blurb: "Every guide in one place: making content, recording, the quizzes and leads, and settings.", to: "/admin/how-to" },
   { label: "Password", blurb: "Change the password for these private tools.", to: "/admin/settings/password" },

@@ -3,7 +3,7 @@ import { SHELL_CONFIG } from "./adminShell";
 /**
  * Pure helpers for Home.
  * Everything here is counts and dates: no AI, no urgency copy, and no
- * lead or recruit details beyond a name.
+ * lead details beyond a name.
  */
 
 export interface HomeItem {
@@ -106,9 +106,6 @@ export interface DayLineCounts {
   newLeads: number;
   filmSoon: number;
   coldLeads: number;
-  recruitsWaiting: number;
-  /** Active quests ending within a week: their end dates. */
-  questsEnding: string[];
   needsRetro: number;
   todayYmd: string;
 }
@@ -126,9 +123,6 @@ export function dayLine(c: DayLineCounts): string | null {
   if (c.newLeads) parts.push(plural(c.newLeads, "new lead", "new leads"));
   if (c.filmSoon) parts.push(plural(c.filmSoon, "post to film", "posts to film"));
   if (c.coldLeads) parts.push(plural(c.coldLeads, "lead going cold", "leads going cold"));
-  if (c.recruitsWaiting) parts.push(plural(c.recruitsWaiting, "recruit waiting", "recruits waiting"));
-  if (c.questsEnding.length === 1) parts.push(`one quest wrapping up ${dayWord(c.questsEnding[0], c.todayYmd)}`);
-  else if (c.questsEnding.length > 1) parts.push(`${c.questsEnding.length} quests wrapping up this week`);
   if (c.needsRetro) parts.push(c.needsRetro === 1 ? "a wrap-up to write" : `${c.needsRetro} wrap-ups to write`);
   if (!parts.length) return null;
   const shown = parts.slice(0, 4);

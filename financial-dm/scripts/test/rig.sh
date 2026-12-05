@@ -13,6 +13,8 @@ export ADMIN_PASSWORD="${TEST_ADMIN_PASSWORD:-smoke-pass-123}"
 export AUTH_SECRET="${TEST_AUTH_SECRET:-smoke-secret}"
 export ANTHROPIC_BASE_URL="http://127.0.0.1:4456"
 export ANTHROPIC_API_KEY="${TEST_ANTHROPIC_API_KEY:-mock-key}"
+# The sandbox has no DNS, so the lead form's "does this domain receive mail" check is switched off here only.
+export MAIL_DOMAIN_CHECK="off"
 case "${1:-up}" in
   up)
     pg_lsclusters | grep -q "online" || pg_ctlcluster 16 main start

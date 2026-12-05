@@ -146,7 +146,7 @@ export default function StudioShell({ id }: { id: number }) {
           />
         </div>
         <div className="flex items-center gap-2 text-xs font-display">
-          {video.recruiting && <span className="px-2 py-0.5 rounded bg-[#2e7d4f]/25 border border-[#2e7d4f]/50 text-[#9be3b6]" data-studio-recruiting>🛡️ Guild recruiting</span>}
+          {video.recruiting && <span className="px-2 py-0.5 rounded bg-[#2e7d4f]/25 border border-[#2e7d4f]/50 text-[#9be3b6]" data-studio-recruiting>📦 Older video</span>}
           <span className="px-2 py-0.5 rounded bg-[#204060]/30 text-[#a0a0a0]">{src.icon} {src.label}</span>
           <span className={`px-2 py-0.5 rounded ${saveState === "error" ? "bg-red-900/30 text-red-300" : saveState === "conflict" ? "bg-[#c08020]/20 text-[#e8c884]" : "bg-[#204060]/30 text-[#a0a0a0]"}`} data-studio-save={saveState}>{saveLabel}</span>
         </div>

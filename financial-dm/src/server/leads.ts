@@ -28,12 +28,12 @@ export interface LeadData {
   utm_campaign: string;
   /** Defaults to "insurance" when the quiz does not send one. */
   quiz_type?: string;
-  /** Short outcome shown on the dashboard: dragon tier or character class. */
+  /** Short outcome shown on the leads page: the tier. */
   quiz_result?: string;
   /** Numeric score where the quiz has one (financial health: 0 to 100). */
   quiz_score?: number | null;
-  // Financial health character sheet (all optional, additive; narrative only)
-  /** Fresh Recruit, Seasoned Adventurer, or Legendary Hero. */
+  // Money Check-Up result (all optional, additive)
+  /** The Money Check-Up tier title. */
   character_tier?: string;
   /** Paladin, Rogue, Fighter, Cleric, or Wizard. */
   character_class?: string;
@@ -46,9 +46,9 @@ export interface LeadData {
   save_event?: string;
   /** "success" or "fail". */
   save_outcome?: string;
-  /** The loot item this person was given (financial health quiz). Fixed on first claim. */
+  /** The free guide this person was given. Fixed on first claim. */
   loot_id?: string;
-  // Life insurance quiz, loaded dice version (all optional, additive)
+  // Life Insurance Check (all optional, additive)
   /** Roster summary, e.g. "Partner, 2 kids, parent". */
   party?: string;
   youngest_age?: string;
@@ -62,15 +62,15 @@ export interface LeadData {
   est_damage?: number | null;
   est_shield?: number | null;
   est_gap?: number | null;
-  /** Unarmored, Leather Armor, Chain Mail, Plate Armor, or Traveling Light. */
+  /** The coverage tier name. */
   armor_tier?: string;
   /** "yes" when work coverage is more than half of the shield. */
   armor_cursed?: string;
-  /** Trap or Treasure: JSON list of {id, guess, correct} for the cards dealt. Context for John's call only. */
+  /** Retired (an old quiz round); kept so old rows read. */
   myth_json?: string;
-  /** Trap or Treasure: number right out of 3. */
+  /** Retired; kept so old rows read. */
   myth_score?: number | null;
-  /** "Where did you find John?" (Quest Board spec, Section 8.3). Optional; never affects scoring. */
+  /** "Where did you find John?" Optional; never affects scoring. */
   found_via?: string;
 }
 
@@ -79,9 +79,9 @@ export interface SaveLeadResult {
   error?: string;
   /** Which form field the error belongs to, when it is about one. */
   field?: "name" | "email" | "phone";
-  /** The loot item this person owns: the first one they ever claimed. */
+  /** The guide this person owns: the first one they ever claimed. */
   lootId?: string;
-  /** True when this email or phone already claimed loot; no new lead row was made. */
+  /** True when this email or phone already claimed a guide; no new lead row was made. */
   repeat?: boolean;
   /** True when the site itself failed (database, network), not the visitor's details. The quiz retries once, then sends the visitor on. */
   serverError?: boolean;
@@ -94,7 +94,7 @@ export interface Lead extends LeadData {
   quiz_score: number | null;
   status: string;
   created_at: string;
-  // Campaign attribution (Quest Board spec, Section 8). Additive only.
+  // Campaign attribution (retired). Additive only.
   quest_id: number | null;
   quest_name: string;
   series_id: number | null;
@@ -234,7 +234,7 @@ async function migrateLeadsTable() {
   await sql()`ALTER TABLE leads ADD COLUMN IF NOT EXISTS quiz_score INTEGER`;
   await sql()`ALTER TABLE leads ADD COLUMN IF NOT EXISTS retakes INTEGER DEFAULT 0`;
   await sql()`ALTER TABLE leads ADD COLUMN IF NOT EXISTS note TEXT DEFAULT ''`;
-  // Campaign attribution and outcomes (Quest Board spec, Section 8).
+  // Campaign attribution (retired) and outcomes.
   for (const col of ["quest_id", "series_id", "slot_id"]) {
     await sql().query(`ALTER TABLE leads ADD COLUMN IF NOT EXISTS ${col} INTEGER`);
   }
@@ -276,7 +276,7 @@ export const saveLead = createServerFn({ method: "POST" })
       await ensureLeadsTable();
       // Campaign links were retired with the rebrand; the columns stay so old
       // rows still read. Only the visitor's own "where did you find John" answer is kept.
-      // Financial health quiz: the loot belongs to the person, not the run.
+      // Money Check-Up: the guide belongs to the person, not the run.
       // The same email or phone number gets the item it claimed first and no
       // second lead row; the existing row just counts the retake.
       if (data.quiz_type === "financial-health") {
@@ -296,8 +296,8 @@ export const saveLead = createServerFn({ method: "POST" })
               campaign_slug = COALESCE(NULLIF(campaign_slug, ''), ${null}), campaign_platform = COALESCE(NULLIF(campaign_platform, ''), ${null}),
               found_via = COALESCE(NULLIF(found_via, ''), ${data.found_via || null})
             WHERE id = ${prior[0].id}`;
-          console.log("[leads] repeat financial health claim for lead", prior[0].id);
-          await linkCharacterSheet(data, prior[0].id);
+          console.log("[leads] repeat Money Check-Up claim for lead", prior[0].id);
+          await linkOtherQuiz(data, prior[0].id);
           return { ok: true, lootId: keep || undefined, repeat: true };
         }
       }
@@ -312,7 +312,7 @@ export const saveLead = createServerFn({ method: "POST" })
           ${null}, ${null}, ${null}, ${null}, ${null}, ${data.found_via || null}, ${JSON.stringify([{ status: "New", at: new Date().toISOString() }])})
         RETURNING id
       `) as Array<{ id: number }>;
-      await linkCharacterSheet(data, inserted[0]?.id ?? null);
+      await linkOtherQuiz(data, inserted[0]?.id ?? null);
       // John's heads-up. Never blocks or fails the lead; quietly skipped when email is not set up.
       await notifyJohn({
         template: "new_lead",
@@ -326,12 +326,12 @@ export const saveLead = createServerFn({ method: "POST" })
   });
 
 /**
- * Cross-quiz link, server half (life insurance spec, Section 14.2): when the
- * same email or phone has done the other quiz, copy that quiz's tier name
- * onto this row and this row's tier onto theirs, so the dashboard shows John
- * the full character sheet. Additive only; never blocks the save.
+ * Cross-quiz link: when the same email or phone has done the other check-up,
+ * copy that one's tier name onto this row and this row's tier onto theirs,
+ * so the leads page shows John both results. Additive only; never blocks
+ * the save.
  */
-async function linkCharacterSheet(data: LeadData, newId: number | null): Promise<void> {
+async function linkOtherQuiz(data: LeadData, newId: number | null): Promise<void> {
   try {
     const email = data.email.trim().toLowerCase();
     const phoneDigits = data.phone.replace(/\D/g, "");
@@ -345,7 +345,7 @@ async function linkCharacterSheet(data: LeadData, newId: number | null): Promise
     `) as Array<{ id: number; character_tier: string | null; armor_tier: string | null }>;
     if (!other.length) return;
     if (mine === "financial-health") {
-      // Their armor tier onto my row; my character tier onto theirs.
+      // Their coverage tier onto my row; my Money Check-Up tier onto theirs.
       if (newId && other[0].armor_tier) await sql()`UPDATE leads SET armor_tier = COALESCE(NULLIF(armor_tier, ''), ${other[0].armor_tier}) WHERE id = ${newId}`;
       if (data.character_tier) await sql()`UPDATE leads SET character_tier = ${data.character_tier} WHERE id = ${other[0].id}`;
     } else {
@@ -353,7 +353,7 @@ async function linkCharacterSheet(data: LeadData, newId: number | null): Promise
       if (data.armor_tier) await sql()`UPDATE leads SET armor_tier = ${data.armor_tier} WHERE id = ${other[0].id}`;
     }
   } catch (e) {
-    console.warn("[leads] character sheet link skipped:", e);
+    console.warn("[leads] cross-quiz link skipped:", e);
   }
 }
 

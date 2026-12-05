@@ -10,7 +10,7 @@ import { friendlyError } from "~/server/publicError";
  * video project; takes get their own table in the next checkpoint. Every
  * save bumps a version so a stale tab cannot overwrite a newer save.
  * Videos are private to John: everything here sits behind requireAdmin,
- * and nothing reads a lead or a recruit.
+ * and nothing reads a lead.
  */
 
 const text = (v: unknown, max: number) => String(v ?? "").replace(/\r\n?/g, "\n").trim().slice(0, max);
@@ -138,7 +138,7 @@ export interface StartStudioResult {
 }
 
 /**
- * Open the Studio for a script, a shot list, a Guild piece, or nothing at
+ * Open the Studio for a script, a shot list, an older piece, or nothing at
  * all. If John already started a video from the same source and has not
  * posted it, that video comes back so he can continue where he left off;
  * `fresh` skips that and starts a new one.

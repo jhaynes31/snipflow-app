@@ -5,7 +5,7 @@ money, with John's face and name on every piece. This repo holds the public
 site and John's private back office.
 
 - **Public pages**: the landing page (`/`), the Money Check-Up (`/wealth-check`)
-  and the Life Insurance Quiz (`/quiz`). Both quizzes end with a lead form and
+  and the Life Insurance Check (`/quiz`). Both quizzes end with a lead form and
   a free guide.
 - **Private pages** (password protected, under `/admin`): Home, Content
   (scripts, carousels, social cards, b roll), the Recording Studio, Leads,
@@ -34,7 +34,7 @@ src/
                      prompt rules, topics.ts is the topic pool with pain points
   lib/               client safe helpers (slide model, PNG export, text export,
                      b roll timing estimates)
-public/              images: logo, dragon tiers, carousel themes
+public/              John's photo, the self hosted fonts, and the guide PDFs
 database/            SQL dump of the five tables plus notes
 ```
 
@@ -146,24 +146,26 @@ Script tab) turns a script into beats with what to film, on screen text,
 and cues in seconds; saved shot lists sit under the Script tab's saved
 view.
 
-## Financial health quiz
+## The two check-ups
 
-`/wealth-check` is a dice flavored character sheet. Scoring is pure:
-`src/lib/wealthProfile.ts` turns answers into five stats, a tier, a class,
-the weakest stat, and the original 0 to 100 lead score, and never sees a
-die. `src/lib/wealthRng.ts` is the only random source (crypto, seedable
-for tests). `src/lib/wealthEvents.ts` holds the plot twist, the final
-event table, and the saving throw rules. Copy John says lives in
-`src/components/wealth/wealthCopy.ts` (quest tips are a draft for John's
-review), loot in `src/lib/wealthLoot.ts` (stand ins marked TODO(Jen)), and
-the 1080 by 1080 share card in `src/lib/wealthShare.ts`. Rolls are stored
-the moment they happen and progress is kept in sessionStorage. In dev
-builds `?debugRolls=intro:20,twist:3,event:20,save:1,save2:5` forces
-specific rolls for QA; it is compiled out of production. Tests: `bun test`.
+`/wealth-check` is the Money Check-Up: ten questions in
+`src/lib/moneyCheck.ts` (copy and tips), scored by `src/lib/moneyProfile.ts`
+into five areas (cushion, cash flow, debt load, long game, know-how), a tier,
+the weakest area, and the original 0 to 100 lead score. `/quiz` is the Life
+Insurance Check: who counts on the person, a few money brackets, and two
+coverage questions, estimated by `src/lib/coverageEngine.ts` with the numbers
+in `src/lib/coverageConfig.ts` (the DIME method). Both end with a lead form,
+then a free guide picked from the answers, never by chance. Progress is kept
+in sessionStorage. Tests: `bun test src/lib`.
+
+The guides are plain content in `src/lib/guides.ts`, rendered by one template
+at `/guides/<id>` and printed to `public/guides/<id>.pdf` with
+`bun scripts/guide-pdf.ts` (the site must be running). Change the words in
+the one file and re print.
 
 ## PNG export
 
-`src/lib/exportPng.ts` is the single export path for slides, cards, and
-memes. It renders at a pixel ratio that yields at least 1080 px on the short
-edge. Exports capture the on screen render, so export from a desktop width
-window; slide text is sized in fixed pixels and clips at phone widths.
+`src/lib/exportPng.ts` is the single export path for slides and cards. Every
+slide is rendered a second time at a true 1080 by 1080 on an offscreen stage
+(`src/components/ExportStage.tsx`) and captured one to one, so the PNGs are
+sharp and identical on a phone or a desktop.

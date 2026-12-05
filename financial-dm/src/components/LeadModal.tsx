@@ -7,6 +7,8 @@ export type LeadSubmitOutcome = void | { error: string; field?: "name" | "email"
 
 interface LeadModalProps {
   isOpen: boolean;
+  /** The line under the title; each quiz says what it is sending. */
+  subtitle?: string;
   /**
    * Called with the cleaned values. Return (or resolve to) a rejection to keep
    * the dialog open and show the message; return nothing when the lead is in.
@@ -20,7 +22,7 @@ interface LeadModalProps {
  * dialog: labelled fields, focus moves into it when it opens, Escape closes
  * it, and the page behind it stops scrolling while it is up.
  */
-export default function LeadModal({ isOpen, onSubmit, onClose }: LeadModalProps) {
+export default function LeadModal({ isOpen, onSubmit, onClose, subtitle = "Tell John where to send your free guide. No spam, no sales call." }: LeadModalProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -105,7 +107,7 @@ export default function LeadModal({ isOpen, onSubmit, onClose }: LeadModalProps)
 
   // text-base on the inputs keeps iOS Safari from zooming the page on focus.
   const inputClass =
-    "w-full px-3 py-2.5 rounded-lg bg-[#204060]/20 border border-[#406080]/50 text-[#e0e0e0] placeholder:text-[#406080] focus:outline-none focus:border-[#c08020] focus:ring-1 focus:ring-[#c08020]/30 transition-all text-base sm:text-sm";
+    "w-full px-3 py-2.5 rounded-lg bg-[#0d1520] border border-[#24364f] text-[#e8e4da] placeholder:text-[#6b7686] focus:outline-none focus:border-[#c8a24b] focus:ring-1 focus:ring-[#c8a24b]/30 transition-all text-base sm:text-sm";
 
   return (
     <div
@@ -120,7 +122,7 @@ export default function LeadModal({ isOpen, onSubmit, onClose }: LeadModalProps)
         role="dialog"
         aria-modal="true"
         aria-labelledby={ids.title}
-        className="w-full max-w-sm my-auto max-h-[92dvh] overflow-y-auto rounded-xl border-2 border-[#406080]/50 shadow-2xl"
+        className="w-full max-w-sm my-auto max-h-[92dvh] overflow-y-auto rounded-xl border border-[#24364f] shadow-2xl"
         style={{
           background: "linear-gradient(180deg, #0d1520 0%, #111a28 100%)",
         }}
@@ -131,12 +133,10 @@ export default function LeadModal({ isOpen, onSubmit, onClose }: LeadModalProps)
           className="px-5 py-4 text-center border-b border-[#406080]/40"
           style={{ background: "linear-gradient(180deg, #162030 0%, #0d1520 100%)" }}
         >
-          <h3 id={ids.title} className="text-lg font-display text-[#c08020]">
-            Get your results
+          <h3 id={ids.title} className="text-lg font-display text-[#c8a24b]">
+            Get your free guide
           </h3>
-          <p className="text-xs text-[#a0a0a0] mt-1">
-            Leave your details and John will send your results and a free guide.
-          </p>
+          <p className="text-xs text-[#a0a0a0] mt-1">{subtitle}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="px-5 py-5 space-y-4" noValidate>
@@ -152,7 +152,7 @@ export default function LeadModal({ isOpen, onSubmit, onClose }: LeadModalProps)
               maxLength={120}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Thy name, adventurer"
+              placeholder="Your name"
               aria-invalid={Boolean(errors.name)}
               className={inputClass}
             />
@@ -175,7 +175,7 @@ export default function LeadModal({ isOpen, onSubmit, onClose }: LeadModalProps)
               maxLength={200}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="thy@email.com"
+              placeholder="you@email.com"
               aria-invalid={Boolean(errors.email)}
               className={inputClass}
             />
@@ -188,7 +188,7 @@ export default function LeadModal({ isOpen, onSubmit, onClose }: LeadModalProps)
                     <button
                       type="button"
                       onClick={applySuggestion}
-                      className="underline text-[#c08020] hover:text-[#e0a030]"
+                      className="underline text-[#c8a24b] hover:text-[#e0c060]"
                     >
                       Yes, fix it
                     </button>
@@ -261,9 +261,9 @@ export default function LeadModal({ isOpen, onSubmit, onClose }: LeadModalProps)
               type="submit"
               disabled={submitting}
               aria-busy={submitting}
-              className="flex-1 px-4 py-2.5 rounded-lg bg-[#c08020] hover:bg-[#a06a18] disabled:opacity-60 disabled:cursor-wait text-[#0d1520] font-bold shadow-lg shadow-[#c08020]/20 transition-all font-display text-sm"
+              className="flex-1 px-4 py-2.5 rounded-lg bg-[#2f8f5b] hover:bg-[#1f6b43] disabled:opacity-60 disabled:cursor-wait text-white font-bold shadow-lg shadow-[#2f8f5b]/20 transition-all font-display text-sm"
             >
-              {submitting ? "Checking…" : "Show my results"}
+              {submitting ? "Checking…" : "Send my guide"}
             </button>
           </div>
         </form>

@@ -36,18 +36,18 @@ describe("home helpers", () => {
   });
 
   test("the day line is built from counts, in order, with no urgency words", () => {
-    const base = { newLeads: 0, filmSoon: 0, coldLeads: 0, recruitsWaiting: 0, questsEnding: [] as string[], needsRetro: 0, todayYmd: "2026-09-12" };
+    const base = { newLeads: 0, filmSoon: 0, coldLeads: 0, needsRetro: 0, todayYmd: "2026-09-12" };
     expect(dayLine(base)).toBeNull();
-    expect(dayLine({ ...base, newLeads: 3, filmSoon: 2, questsEnding: ["2026-09-18"] })).toBe("3 new leads, 2 posts to film, and one quest wrapping up Friday.");
+    expect(dayLine({ ...base, newLeads: 3, filmSoon: 2, needsRetro: 1 })).toBe("3 new leads, 2 posts to film, and a wrap-up to write.");
     expect(dayLine({ ...base, newLeads: 1 })).toBe("One new lead.");
-    expect(dayLine({ ...base, coldLeads: 2, recruitsWaiting: 1 })).toBe("2 leads going cold and one recruit waiting.");
-    const full = dayLine({ ...base, newLeads: 1, filmSoon: 1, coldLeads: 1, recruitsWaiting: 1, questsEnding: ["2026-09-13"], needsRetro: 2 })!;
+    expect(dayLine({ ...base, coldLeads: 2 })).toBe("2 leads going cold.");
+    const full = dayLine({ ...base, newLeads: 1, filmSoon: 1, coldLeads: 1, needsRetro: 2, appointmentsToday: 1 })!;
     expect(full.split(",").length).toBeLessThanOrEqual(4);
     expect(full).not.toMatch(/urgent|hurry|asap|now!|don't miss/i);
   });
 
   test("today's calls lead the day line, and clock times read in Eastern time", () => {
-    const base = { newLeads: 1, filmSoon: 0, coldLeads: 0, recruitsWaiting: 0, questsEnding: [] as string[], needsRetro: 0, todayYmd: "2026-09-12" };
+    const base = { newLeads: 1, filmSoon: 0, coldLeads: 0, needsRetro: 0, todayYmd: "2026-09-12" };
     expect(dayLine({ ...base, appointmentsToday: 2 })).toBe("2 calls today and one new lead.");
     expect(dayLine({ ...base, appointmentsToday: 1, newLeads: 0 })).toBe("One call today.");
     // Eastern time: 19:00 UTC is 3:00 PM, and 03:30 UTC is still the previous evening.
