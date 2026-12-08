@@ -74,7 +74,13 @@ async function makeScript(format, expectText, name) {
   await page.waitForSelector("[data-script-result]", { timeout: 30000 });
   await page.waitForTimeout(300);
   const text = await page.innerText("[data-script-result]");
+  const full = await page.innerText("[data-full-script-text]");
+  const hook = await page.locator("[data-hook-option]").first().innerText();
+  // The one block John reads must carry everything in order: hook, opener, body, sign off.
+  const ordered = full.indexOf("I'm John, let's break this down.") > 0 && full.indexOf("I'm John, let's break this down.") < full.indexOf("That's money, broken down. See you tomorrow.") && full.endsWith("That's money, broken down. See you tomorrow.");
   const has = ["I'm John, let's break this down.", "That's money, broken down. See you tomorrow.", "⏱", ...expectText].filter((w) => !text.includes(w));
+  if (!ordered) has.push("full script out of order");
+  if (!full.startsWith(hook.split("\n").pop().trim().slice(0, 20))) has.push("full script does not start with the chosen hook");
   await page.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
   report(`script · ${format}`, has.length === 0, has.length ? `missing ${JSON.stringify(has)}` : "");
 }

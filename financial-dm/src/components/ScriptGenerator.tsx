@@ -71,6 +71,7 @@ export default function ScriptGenerator({
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+  const [scriptCopied, setScriptCopied] = useState(false);
   /** saved_scripts.id once this package is saved, so the b roll plan can point at it. */
   const [savedId, setSavedId] = useState<number | undefined>(undefined);
   useEffect(() => {
@@ -425,6 +426,20 @@ export default function ScriptGenerator({
               <span>Tone: {result.tone}</span>
               {result.hookType ? <span>Hook: {HOOK_TYPE_LABELS[result.hookType] ?? result.hookType}</span> : null}
             </p>
+
+            {/* The whole script as John will say it: hook, opener, body, call to action if on, sign off. */}
+            <div className="p-4 rounded-lg border border-[#2f8f5b]/50 bg-[#0d1520]/70 space-y-2" data-full-script>
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <p className="text-[#7fd08a] font-bold text-sm">Your script, start to finish</p>
+                <button type="button" onClick={() => copyToClipboard(fullScript, setScriptCopied)} className={smallBtn} data-copy-script>
+                  {scriptCopied ? "✅ Copied" : "📋 Copy the script"}
+                </button>
+              </div>
+              <p className="text-[#e8e4da] leading-relaxed text-base whitespace-pre-wrap font-display" data-full-script-text>{fullScript}</p>
+              <p className="text-[#6b7686] text-xs">The hook, the opener, {cta ? "the call to action, " : ""}and the sign off are already in. Pick a different hook or change a piece below and this updates.</p>
+            </div>
+
+            <p className="text-[#9aa3b2] text-xs uppercase tracking-wider pt-2">Change a piece</p>
 
             {/* Hook options */}
             <div className="p-4 rounded-lg border border-[#c8a24b]/30 bg-[#162235]/40 space-y-3">

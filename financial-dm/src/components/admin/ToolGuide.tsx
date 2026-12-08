@@ -94,7 +94,8 @@ export const TOOL_TOPICS: Record<string, () => ReactNode> = {
       intro={`Every script follows the same shape: the hook, then "${SCRIPT_OPENER}", then the body, then "${SCRIPT_SIGNOFF}".`}
       steps={[
         "Pick a topic and tone, then press Make the script.",
-        "Three hooks come back. Pick the one you would actually say. Press Regenerate hooks for three more.",
+        "The finished script sits at the top, start to finish, with the opener and sign off already in. Press Copy the script to take it anywhere.",
+        "Three hooks come back below it. Pick the one you would actually say and the script updates. Press Regenerate hooks for three more.",
         "Check the run time under the script. The target is 1 to 3 minutes.",
         "Press Prompter to read it on screen while you film. Press Record this to open it in the Studio.",
         "Save it so it shows up in Saved Scripts and can be planned for a day.",
