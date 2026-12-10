@@ -1,5 +1,5 @@
 import { GUARDRAILS } from "../coach/prompt.ts";
-import { CONCERN_NOTE } from "../coach/safety.ts";
+import { CONCERN_NOTE, CORRECTION_NOTE } from "../coach/safety.ts";
 import { BANNED_PHRASES, type OpenerType, type Persona, type Vibe } from "./pure.ts";
 
 /**
@@ -27,6 +27,8 @@ export interface PipInput {
   lastUserHeavy: boolean;
   /** Her latest message has words that can mean crisis but often don't; read it whole (coach/safety.ts CONCERN_NOTE). */
   safetyConcern?: boolean;
+  /** Pip's previous message was the automatic safety reply; she may be correcting a misread (CORRECTION_NOTE). */
+  safetyCorrection?: boolean;
   curveball: boolean;
   lull: boolean;
   openerType?: OpenerType;
@@ -106,6 +108,7 @@ export function buildPipPrompt(i: PipInput): string {
     parts.push(`The activity library you share. To invite her to one, write its tag in place of its name, exactly once, as [[activity:ID]]; the app turns it into a card with "I'm in" and "Not now". Offer one only in a lull, when it's light, or when she seems bored; always an invitation; a "not now" is accepted cheerfully and not repeated this conversation.${fav.length ? ` Her favorites: ${fav.join(", ")}.` : ""}${i.pipStartedRecently ? "" : " You haven't started anything in a while; if a natural moment comes, you start one."}\n${i.activities.slice(0, 40).map((a) => `${a.id}: ${a.title} (${a.category}; ${a.energy} energy; ${a.duration} min)`).join("\n")}\nTo propose a brand-new idea for the library, write [[idea:a short title]] once; the app asks her to approve it before it's saved.`);
   }
   if (i.userParts && i.userParts.length) parts.push(`You may also react to one part of what she just said with an emoji, the way a friend taps a heart or a laugh on a message, by writing [[react:EMOJI:N]] anywhere in your reply (the app removes the tag and puts the emoji on that part). Her parts: ${i.userParts.map((t, k) => `${k + 1}: "${t.slice(0, 80)}"`).join(" | ")}. Occasional, not every turn; at most one; never on something heavy unless it's a ❤️ or 🙏. A reaction is not a reply; still write the reply.`);
+  if (i.safetyCorrection) parts.push(CORRECTION_NOTE);
   if (i.safetyConcern) parts.push(CONCERN_NOTE);
   if (i.lastUserHeavy) parts.push("Her last message reads heavy. No jokes, no curveballs, no games. Slow down, be with her, one plain sentence at a time, and ask whether she wants company or ideas.");
   else if (i.curveball) parts.push("Curveball turn: when it fits, take a small tangent ('random, but…'), tell a short story from your inner life or the neighbors' saga, start a mini game, or push back on something. One move, lightly.");

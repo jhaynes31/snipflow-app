@@ -6,7 +6,7 @@ import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { action, internalAction, type ActionCtx } from "../_generated/server";
 import { COACH_MODEL } from "../coach/prompt";
-import { crisisReply, detectCrisis } from "../coach/safety";
+import { crisisReply, detectCrisis, takeCrisisTag, wasAutoSafetyReply } from "../coach/safety";
 import { buildPipPrompt, SUMMARIZER_PROMPT } from "./prompt";
 import { countQuestions, parseSummary, rallyCheck, readsHeavy, readsLull, pullReactions, REACT_TAG, splitParts, todayKey, wantsCurveball, type OpenerType, type Vibe } from "./pure";
 
@@ -43,7 +43,10 @@ async function reply(ctx: ActionCtx, id: Id<"frConversations">, userMessage: str
   const c = await ctx.runQuery(internal.friend.entries.contextFor, { id });
   const lastUser = userMessage ?? "";
   const safety = userMessage ? detectCrisis(userMessage) : { level: "none" as const };
-  if (userMessage && safety.level === "crisis") {
+  // Pip's last message was the automatic safety reply: this one may be a correction, so Pip reads it instead of repeating the reply.
+  const lastMsg = c.row.messages[c.row.messages.length - 1];
+  const corrected = !!userMessage && lastMsg?.role === "assistant" && wasAutoSafetyReply(lastMsg.content);
+  if (userMessage && safety.level === "crisis" && !corrected) {
     const text = crisisReply(c.partnerName);
     await ctx.runMutation(internal.friend.entries.append, { id, userMessage, assistantMessage: text, endedWithQuestion: false });
     return { reply: text, crisis: true };
@@ -67,7 +70,8 @@ async function reply(ctx: ActionCtx, id: Id<"frConversations">, userMessage: str
     topics: c.topics,
     askedStreak: c.row.askedStreak,
     lastUserHeavy: heavy,
-    safetyConcern: safety.level === "concern",
+    safetyConcern: safety.level !== "none" || corrected,
+    safetyCorrection: corrected,
     curveball: wantsCurveball(turn, c.settings.persona.spontaneity, heavy),
     lull: userMessage ? readsLull(userMessage) : false,
     openerType: openerType ?? undefined,
@@ -105,9 +109,11 @@ async function reply(ctx: ActionCtx, id: Id<"frConversations">, userMessage: str
     if (mentioned.length) await ctx.runMutation(internal.friend.entries.markFollowedUp, { ids: mentioned.map((d) => d.id) });
   }
   const { clean, reactions } = pullReactions(text, userPartCount);
-  text = clean;
+  // Pip, having read the whole message, may judge she is at risk: the tag brings up the card.
+  const tagged = takeCrisisTag(clean);
+  text = tagged.reply;
   await ctx.runMutation(internal.friend.entries.append, { id, userMessage: userMessage ?? undefined, assistantMessage: text, endedWithQuestion: /\?\s*$/.test(text), pipReactions: reactions });
-  return { reply: text, crisis: false };
+  return { reply: text, crisis: tagged.flagged };
 }
 
 /** She opened the door: a fresh conversation, Pip speaks first with a varied opener. */

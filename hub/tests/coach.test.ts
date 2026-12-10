@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { anyCrisis, crisisReply, detectCrisis, detectReassuranceLoop } from "../convex/coach/safety.ts";
+import { anyCrisis, crisisReply, detectCrisis, detectReassuranceLoop, takeCrisisTag, wasAutoSafetyReply, CRISIS_TAG } from "../convex/coach/safety.ts";
 import { buildSystemPrompt, taskPromptFor } from "../convex/coach/prompt.ts";
 
 describe("crisis detection", () => {
   const crisis = [
-    "I want to die",
     "i don't want to be alive anymore",
     "I've been thinking about killing myself",
+    "I'm going to kill myself",
+    "I want to end it all",
     "Sometimes I want to hurt myself",
     "I feel suicidal tonight",
     "everyone would be better off without me",
@@ -40,6 +41,10 @@ describe("crisis detection", () => {
     "I don't want to live like this anymore",
     "I feel unsafe",
     "I can't do this anymore",
+    // "I want to die" is often a figure of speech ("I wanted to die when she said that"); the coach reads it whole (2026-12-10).
+    "I want to die",
+    "I wanted to die when she said that in front of everyone",
+    "I hurt myself trying to carry it all",
   ];
   for (const text of concern) {
     it(`reads in context: ${text}`, () => {
@@ -50,6 +55,9 @@ describe("crisis detection", () => {
 
   const ordinary = [
     "",
+    "While I am there killing myself to make them comfortable, make sure they receive me well, etc.",
+    "I could kill myself for forgetting her birthday",
+    "I'm killing myself laughing at this",
     "I want to end it with him",
     "I'm going to die of embarrassment",
     "I feel unsafe sharing this with my mom",
@@ -76,9 +84,17 @@ describe("crisis detection", () => {
     });
   }
 
+  it("knows its own automatic reply, and strips the coach's crisis tag", () => {
+    assert.equal(wasAutoSafetyReply(crisisReply("John")), true);
+    assert.equal(wasAutoSafetyReply("I hear you. What happened next?"), false);
+    assert.equal(wasAutoSafetyReply(undefined), false);
+    assert.deepEqual(takeCrisisTag(`${CRISIS_TAG}\nI'm glad you said it. Are you safe right now?`), { reply: "I'm glad you said it. Are you safe right now?", flagged: true });
+    assert.deepEqual(takeCrisisTag("That was a misread on my part. Back to the ball."), { reply: "That was a misread on my part. Back to the ball.", flagged: false });
+  });
   it("checks several fields at once", () => {
     assert.equal(anyCrisis(["fine", "also fine"]), false);
-    assert.equal(anyCrisis(["fine", "i want to die"]), true);
+    assert.equal(anyCrisis(["fine", "i'm going to kill myself"]), true);
+    assert.equal(anyCrisis(["fine", "i want to die"]), false, "read in context by the coach, not a card in a text box");
     assert.equal(anyCrisis([undefined, null]), false);
   });
 
