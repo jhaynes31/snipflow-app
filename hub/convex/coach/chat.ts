@@ -7,7 +7,7 @@ import { action } from "../_generated/server";
 import { buildSystemPrompt, COACH_MODEL, hearthVoiceFor, MENTOR_VOICE, taskPromptFor } from "./prompt";
 import { availablePaths, coachPathList } from "../paths";
 import { availableTools, coachToolList } from "../toolIndex";
-import { crisisReply, detectCrisis, detectReassuranceLoop } from "./safety";
+import { crisisReply, detectCrisis, detectReassuranceLoop, takeCrisisTag, wasAutoSafetyReply } from "./safety";
 
 /**
  * The one shared coach service. Every module talks to the model through
@@ -33,7 +33,10 @@ export const send = action({
     // Explicit crisis wording stops the normal flow before any model call. Wording that only might mean that
     // ("I don't want to live in a body that...", "I do not want to die") goes to the coach with a note to read it in context.
     const safety = detectCrisis(message);
-    if (safety.level === "crisis") {
+    // If the coach's last message was the automatic safety reply, this one may be a correction: it always goes to the coach to read, never to the fixed reply again (Jen, 2026-12-10: "it doesn't matter what I say, I cannot get through").
+    const last = context.messages[context.messages.length - 1];
+    const corrected = last?.role === "assistant" && wasAutoSafetyReply(last.content);
+    if (safety.level === "crisis" && !corrected) {
       const reply = crisisReply(context.partnerName);
       await ctx.runMutation(internal.coach.conversations.append, { id: args.id, userMessage: message, assistantMessage: reply });
       return { reply, crisis: true, loop: false };
@@ -58,7 +61,8 @@ export const send = action({
       lines: context.lines,
       orchardSignals: context.orchardSignals,
       loopSuspected: loop,
-      safetyConcern: safety.level === "concern",
+      safetyConcern: safety.level !== "none" || corrected,
+      safetyCorrection: corrected,
       wellPath: args.task?.startsWith("well.") ? context.wellPath : null,
       mentor: args.task?.startsWith("metamorphosis.") ? { voice: MENTOR_VOICE, sheet: context.mentorSheet, shelf: context.mentorShelf } : null,
       hearth: args.task?.startsWith("hearth.") ? { voice: hearthVoiceFor(args.task), known: context.known, style: context.hearthStyle, little: args.task === "hearth.girl" ? context.littleNotes.girl : args.task === "hearth.teen" ? context.littleNotes.teen : null } : null,
@@ -90,6 +94,13 @@ export const send = action({
           .join("\n")
           .trim();
         if (!reply) reply = "I didn't manage a reply that time. Say it again, or say it a different way, and I'll try again.";
+      }
+      // The coach, having read the whole message, may judge the person is at risk: the tag brings up the card.
+      const tagged = takeCrisisTag(reply);
+      reply = tagged.reply;
+      if (tagged.flagged) {
+        await ctx.runMutation(internal.coach.conversations.append, { id: args.id, userMessage: message, assistantMessage: reply });
+        return { reply, crisis: true, loop };
       }
     } catch (err) {
       console.error("coach.chat.send: model call failed", err instanceof Error ? `${err.name}: ${err.message}` : String(err));

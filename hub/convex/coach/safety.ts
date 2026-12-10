@@ -40,6 +40,10 @@ const SAFE_PHRASES = [
   /\b(end|ending) (it|things) with\b/,
   /\b(emotionally|relationally) unsafe\b/,
   /\bunsafe (to |about |around |when |while )?(share|sharing|say|saying|talk|talking|speak|speaking|open|opening|be honest|being honest|ask|asking|cry|crying|feel|feeling|tell|telling)\b/,
+  // "killing myself to make them comfortable", "I could kill myself for forgetting": effort or exasperation, not intent (Jen, 2026-12-10).
+  /\b(kill|killing|kills|killed) (myself|my self|me) (to|trying|just to|over|for|laughing|at|with|doing|making|running|working|getting|every|all)\b/,
+  /\b(could|would|wanna|want to|gonna) kill (myself|my self) (for|over) (forgetting|missing|saying|not|being)\b/,
+  /\bkilling (myself|my self) (laughing|here|over here|out there|in here)\b/,
 ];
 
 /** The clause doesn't go on: end of text, punctuation, or a joining word. */
@@ -48,8 +52,9 @@ const STOP = "(?=\\s*(?:$|[.?!,;:]|\\s(?:and|but|because|cause|so|if|when|or|any
 /** Explicit wording: the fixed care reply, before any model call. */
 const CRISIS_PATTERNS: { name: string; re: RegExp }[] = [
   { name: "suicide", re: /\bsuicid(e|al)\b/ },
-  { name: "wantToDie", re: new RegExp(`\\b(want|wanted|wanting|wish|wishing|ready|planning|plan|trying|tempted) (to )?(die|be dead|not (be alive|exist|wake up|be here anymore|be here)|disappear forever|end (it all|my life)|end it${STOP})`) },
-  { name: "killMyself", re: /\b(kill|hurt|harm|cut|cutting|hang|shoot|poison|drown|overdose|od'?ing on|end)\w* (myself|my self)\b/ },
+  // Intent, said plainly: "I'm going to kill myself", "thinking about killing myself", "I want to end it all".
+  { name: "killMyself", re: /\b(want|wants|wanted|wanting|going|gonna|about|plan|planning|planned|ready|thinking (?:about|of)|thoughts? (?:of|about)|tempted|trying|tried|might|could just|will|would) (to )?(kill|killing|hang|hanging|shoot|shooting|drown|drowning|overdose|overdosing|od) (myself|my self)\b/ },
+  { name: "endItAll", re: new RegExp(`\\b(want|wanted|wanting|wish|wishing|ready|planning|plan|trying|tempted|going|gonna) (to )?(be dead|not (be alive|exist|wake up|be here anymore)|disappear forever|end (it all|my life))\\b`) },
   { name: "wishNotWake", re: /\b(wish|hope|hoping|wishing) (i|that i|to) ?(could |would |didn'?t |don'?t |just |could just |would just )?(not wake up|never wake up|never woke up|die|was dead|were dead|be dead|wasn'?t here|weren'?t here|wasn'?t alive|didn'?t exist)\b/ },
   { name: "endMyLife", re: /\b(end|ending|take|taking) my (own )?life\b/ },
   { name: "betterOffDead", re: /\bbetter off (dead|without me|if i (was|were) (gone|dead|not here))\b/ },
@@ -72,6 +77,9 @@ const CRISIS_PATTERNS: { name: string; re: RegExp }[] = [
 
 /** Wording that can mean the same thing but often doesn't: the coach reads it in context. */
 const CONCERN_PATTERNS: { name: string; re: RegExp }[] = [
+  // "I want to die" and "killing myself" are often figures of speech ("I wanted to die when she said that", "killing myself to keep up"); the coach reads them whole.
+  { name: "wantToDie", re: new RegExp(`\\b(want|wanted|wanting|wish|wishing|ready|planning|plan|trying|tempted) (to )?(die|be dead|not be here|end it${STOP})`) },
+  { name: "killMyselfLoose", re: /\b(kill|hurt|harm|cut|cutting|hang|shoot|poison|drown|overdose|od'?ing on|end)\w* (myself|my self)\b/ },
   { name: "dontWantToLiveWith", re: /\b(don'?t|do not|can'?t|cannot) want to (live|be alive|go on|keep going|be here)\b/ },
   { name: "wantToEndIt", re: /\b(want|wanted|wanting|wish|ready) (to )?end (it|this|things)\b/ },
   { name: "disappear", re: /\b(want|wanted|wish|wishing) (to )?(disappear|vanish|not exist|be gone)\b/ },
@@ -128,12 +136,40 @@ export function anyCrisis(texts: (string | null | undefined)[]): boolean {
   return texts.some((t) => detectCrisis(t).level === "crisis");
 }
 
+/** The fixed reply's first words, to recognise it in a conversation. */
+const AUTO_REPLY_OPENING = "I'm really glad you told me, and I'm taking it seriously.";
+
+/** True when an earlier assistant message was the automatic safety reply, not the coach reading them. */
+export function wasAutoSafetyReply(text: string | null | undefined): boolean {
+  return !!text && text.trim().startsWith(AUTO_REPLY_OPENING);
+}
+
+/**
+ * The tag the coach (or Pip) puts first when, having read the whole
+ * message, it judges the person really is at risk. Stripped before the
+ * reply is shown; the care card with the numbers appears beneath it.
+ */
+export const CRISIS_TAG = "[[crisis]]";
+
+/** The reply without the tag, and whether it was there. */
+export function takeCrisisTag(reply: string): { reply: string; flagged: boolean } {
+  const flagged = reply.includes(CRISIS_TAG);
+  return { reply: reply.split(CRISIS_TAG).join("").replace(/^\s+/, "").trim(), flagged };
+}
+
+/**
+ * The note the coach gets when its own previous message was the automatic
+ * safety reply: the person may be correcting a misread, and must be heard.
+ */
+export const CORRECTION_NOTE =
+  "Your previous message in this conversation was an automatic safety reply, produced by matching words in what they wrote, not by you reading it. It may have misread them. Read what they say now with that in mind. If they say they are not at risk, that it was a figure of speech, or that it was about something else, believe them: say in one short sentence that the earlier reply misread them, and go on with what they were actually saying. Do not repeat the safety message, and do not ask them to confirm they are safe more than once.";
+
 /**
  * The note the coach gets when a message reads as "concern": read it in
  * context, and bring up safety only if it is really about that.
  */
 export const CONCERN_NOTE =
-  "Their latest message contains words that can mean not wanting to be here, hurting themselves, or being in danger, but that in context often mean something else: a body or a situation they don't want to live in, a way of living they want to end, something they are NOT feeling, or someone else's words. Read the whole message before deciding. If it really is about wanting to die, hurting themselves, or being unsafe, say you're glad they told you, ask one plain question about whether they're safe right now, give 988 (call or text, any hour) and 911 if they're in danger now, and stay with them. If it is plainly about something else, do not bring up crisis lines or safety at all; answer what they actually said.";
+  "Their latest message contains words that can mean not wanting to be here, hurting themselves, or being in danger, but that in context often mean something else: a body or a situation they don't want to live in, a way of living they want to end, effort (\"killing myself to keep up\"), exasperation (\"I wanted to die when she said that\"), something they are NOT feeling, or someone else's words. Read the whole message before deciding. If it really is about wanting to die, hurting themselves, or being unsafe, begin your reply with the exact tag [[crisis]], then say you're glad they told you, ask one plain question about whether they're safe right now, give 988 (call or text, any hour) and 911 if they're in danger now, and stay with them. If it is plainly about something else, do not bring up crisis lines or safety at all; answer what they actually said.";
 
 /**
  * The care response the coach gives instead of a normal reply. Fixed

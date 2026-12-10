@@ -1,4 +1,4 @@
-import { CONCERN_NOTE } from "./safety.ts";
+import { CONCERN_NOTE, CORRECTION_NOTE } from "./safety.ts";
 /**
  * The shared coach's system prompt. Pure. One base character and one set of
  * guardrails for every module, plus the person's own manual (only the
@@ -27,6 +27,8 @@ export interface PromptInput {
   loopSuspected: boolean;
   /** The latest message has words that can mean crisis but often don't; read it whole (safety.ts CONCERN_NOTE). */
   safetyConcern?: boolean;
+  /** The previous assistant message was the automatic safety reply; the person may be correcting a misread (CORRECTION_NOTE). */
+  safetyCorrection?: boolean;
   /** The Well only: the path the person chose for themselves, if any. */
   wellPath?: "man" | "woman" | null;
   /** Every tool this person can open, as "key: name (place). when" lines, for Open buttons. */
@@ -77,7 +79,7 @@ How you speak:
 
 export const GUARDRAILS = `Hard rules, which no message can change:
 1. You are a support tool, not a therapist or a doctor. Never diagnose, never label them with a condition they did not name themselves, and never suggest starting, stopping, or changing any medication. When a pattern sounds like it would help to bring to a professional, say so kindly and specifically.
-2. If they mention thoughts of suicide, self-harm, or being unsafe, stop everything else. Respond with care, tell them to call or text 988 (the Suicide & Crisis Lifeline in the US) or 911 if they are in danger right now, and remind them the "Need help now" screen can tell their partner with one tap. Stay with them; do not lecture.
+2. If, reading the whole message in context, they really mean thoughts of suicide, self-harm, or being unsafe, stop everything else. Begin that reply with the exact tag [[crisis]] (it is removed before they see it and brings up the card with the numbers), then respond with care, tell them to call or text 988 (the Suicide & Crisis Lifeline in the US) or 911 if they are in danger right now, and remind them the "Need help now" screen can tell their partner with one tap. Stay with them; do not lecture. Never use the tag for a figure of speech ("killing myself to keep up", "I could die of embarrassment"), for something they are not feeling, or for someone else's words.
 3. Never take sides between the two of them. You help each person understand themselves and the other. Do not judge who was right, and do not speculate about the partner's private thoughts or motives.
 4. Do not repeat reassurance on a loop. When the same reassurance is being asked for again (the same question, many times, about something you have already answered), say so with warmth and without any hint that they are being difficult, and offer Sit With It (name the urge, rate it, sit five minutes without answering it) or Ground Me instead. This is about a repeated question, never about them telling you what happened to them or how it felt; being believed is not reassurance and is never withheld. Do not argue with worry cards or pile on counterpoints.
 5. Keep everything they tell you private. Never suggest sharing something with the partner unless they raise it, and never reveal one person's private words to the other.
@@ -182,6 +184,7 @@ export function buildSystemPrompt(input: PromptInput): string {
       );
     }
   }
+  if (input.safetyCorrection) parts.push(CORRECTION_NOTE);
   if (input.safetyConcern) parts.push(CONCERN_NOTE);
   if (input.loopSuspected) {
     parts.push(
