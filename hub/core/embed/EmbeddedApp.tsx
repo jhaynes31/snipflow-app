@@ -36,7 +36,7 @@ export function EmbeddedApp({ app, appPath, outerPath, inner, params, title }: {
     const q = p.toString();
     return `${appPath}/${inner.map(encodeURIComponent).join("/")}${q ? `?${q}` : ""}`;
   });
-  const [box, setBox] = useState<{ top: number; bottom: number } | null>(null);
+  const [box, setBox] = useState<{ top: number; height: number } | null>(null);
 
   useEffect(() => {
     const fit = () => {
@@ -46,7 +46,8 @@ export function EmbeddedApp({ app, appPath, outerPath, inner, params, title }: {
       const top = Math.max(0, Math.round(el.parentElement?.getBoundingClientRect().top ?? 0));
       const nav = document.querySelector<HTMLElement>(".sh-bottomnav");
       const bottom = nav && getComputedStyle(nav).display !== "none" ? nav.offsetHeight : 0;
-      setBox({ top, bottom });
+      // An iframe keeps its built-in 150px height whatever its top and bottom edges say (2026-12-14: the app showed as a two-line strip), so the height is set outright.
+      setBox({ top, height: Math.max(200, window.innerHeight - top - bottom) });
     };
     fit();
     window.addEventListener("resize", fit);
@@ -73,7 +74,7 @@ export function EmbeddedApp({ app, appPath, outerPath, inner, params, title }: {
         src={src}
         title={title}
         className="sh-embed-frame"
-        style={box ? { top: box.top, bottom: box.bottom } : { visibility: "hidden" }}
+        style={box ? { top: box.top, height: box.height } : { visibility: "hidden" }}
         allow="clipboard-write; fullscreen"
       />
     </div>
