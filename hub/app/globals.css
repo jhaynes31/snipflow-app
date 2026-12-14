@@ -1124,6 +1124,7 @@ a.sh-chip {
   left: 0;
   right: 0;
   width: 100%;
+  /* The height is set by the component: an iframe keeps its built-in 150px whatever its top and bottom edges say (2026-12-14). */
   border: 0;
   background: var(--background);
   z-index: 10;
