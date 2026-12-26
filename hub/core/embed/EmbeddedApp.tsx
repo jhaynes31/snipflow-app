@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { embedSrc } from "./src";
 
 /**
  * The frame for the two apps that were built on their own and live inside
@@ -30,12 +31,7 @@ export function EmbeddedApp({ app, appPath, outerPath, inner, params, title }: {
   title: string;
 }) {
   const ref = useRef<HTMLIFrameElement>(null);
-  const [src] = useState(() => {
-    const p = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
-    for (const [k, v] of Object.entries(params)) p.set(k, v);
-    const q = p.toString();
-    return `${appPath}/${inner.map(encodeURIComponent).join("/")}${q ? `?${q}` : ""}`;
-  });
+  const [src] = useState(() => embedSrc(appPath, inner, params, typeof window === "undefined" ? "" : window.location.search));
   const [box, setBox] = useState<{ top: number; height: number } | null>(null);
 
   useEffect(() => {
