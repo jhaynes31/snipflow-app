@@ -20,7 +20,7 @@ export const line = action({
     const voice = args.voice === "mom" ? MOTHER_VOICE : args.voice === "dad" ? FATHER_VOICE : args.voice === "mentor" ? `${BASE_CHARACTER}\n\n${MENTOR_VOICE}` : BASE_CHARACTER;
     const system = `${voice}\n\nYou are speaking to ${info.displayName}, who just went around a loop they are working to break, called "${info.name}"${args.caughtAt ? `, and caught it at the stage called "${args.caughtAt}"` : ""}. Write two or three sentences, in your voice, that name responsibility and grace together: not fluffy, not a lecture, never shame. Plain text, no emoji, no questions. The point is: falling back in is part of how loops break; start from here, not over.`;
     const client = new Anthropic({ apiKey, maxRetries: 2, timeout: 60_000 });
-    const res = await client.messages.create({ model: COACH_MODEL, max_tokens: 200, thinking: { type: "adaptive" }, output_config: { effort: "low" }, system, messages: [{ role: "user", content: "(Say it.)" }] });
+    const res = await client.messages.create({ model: COACH_MODEL, max_tokens: 1000, thinking: { type: "adaptive" }, output_config: { effort: "low" }, system, messages: [{ role: "user", content: "(Say it.)" }] });
     const text = res.content.filter((b): b is Anthropic.TextBlock => b.type === "text").map((b) => b.text).join(" ").trim();
     return text || "You noticed. That's the work working. Start from here.";
   },

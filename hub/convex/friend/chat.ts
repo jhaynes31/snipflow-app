@@ -5,6 +5,7 @@ import { ConvexError, v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import { action, internalAction, type ActionCtx } from "../_generated/server";
+import { completeText } from "../coach/complete";
 import { COACH_MODEL } from "../coach/prompt";
 import { crisisReply, detectCrisis, takeCrisisTag, wasAutoSafetyReply } from "../coach/safety";
 import { buildPipPrompt, SUMMARIZER_PROMPT } from "./prompt";
@@ -21,10 +22,10 @@ function client(): Anthropic {
   return new Anthropic({ apiKey, maxRetries: 2, timeout: 90_000 });
 }
 
-async function ask(c: Anthropic, system: string, messages: Anthropic.MessageParam[], maxTokens = 600): Promise<string> {
-  const response = await c.messages.create({ model: COACH_MODEL, max_tokens: maxTokens, thinking: { type: "adaptive" }, output_config: { effort: "low" }, system, messages });
-  if (response.stop_reason === "refusal") return "";
-  return response.content.filter((b): b is Anthropic.TextBlock => b.type === "text").map((b) => b.text).join("\n").trim();
+async function ask(c: Anthropic, system: string, messages: Anthropic.MessageParam[], maxTokens = 4000): Promise<string> {
+  // Thinking and words share the cap; completeText asks for the rest if a reply still runs out.
+  const out = await completeText(c, { model: COACH_MODEL, max_tokens: maxTokens, thinking: { type: "adaptive" }, output_config: { effort: "low" }, system, messages });
+  return out.kind === "refusal" ? "" : out.text;
 }
 
 /** "(She reacted 😂 to: 'the pie line…')", or nothing. Not a message to answer; a friend just notices. */
@@ -145,7 +146,7 @@ export const summarize = internalAction({
     if (!row || row.updatedAt !== args.updatedAt || row.messages.length < 2) return;
     if (row.summarizedAt && row.summarizedAt >= row.updatedAt) return;
     const transcript = row.messages.map((m) => `${m.role === "user" ? "Her" : "Pip"}: ${m.content}${m.role === "assistant" && m.reactions?.length ? `\nHer: ${reactionNote(m.content, m.reactions)}` : ""}`).join("\n").slice(-12000);
-    const text = await ask(client(), SUMMARIZER_PROMPT + `\nToday is ${todayKey()}.`, [{ role: "user", content: transcript }], 1200);
+    const text = await ask(client(), SUMMARIZER_PROMPT + `\nToday is ${todayKey()}.`, [{ role: "user", content: transcript }]);
     const out = parseSummary(text);
     await ctx.runMutation(internal.friend.entries.absorb, { id: args.id, out });
   },
@@ -158,7 +159,7 @@ export const nudge = internalAction({
     const c = await ctx.runQuery(internal.friend.entries.nudgeContext, { ownerId: args.ownerId });
     if (!c) return;
     const system = `You are ${c.settings.persona.name}, a small owl friend in The Shire, sending ${c.displayName} one short, warm line out of the blue, the way a friend texts first. One or two sentences, plain text, no emoji, at most one question. Pick one: follow up on something due (${c.due.join("; ") || "nothing due"}), something you remember (${c.memories.slice(0, 8).join("; ") || "nothing yet"}), a neighbor story (${c.runningBits.slice(-3).join("; ") || "Juniper is back from a trip with opinions"}), or a hot take from your interests (${c.settings.persona.interests.slice(0, 3).join("; ")}). Don't repeat these recent ones: ${c.recent.join(" | ") || "none"}. Never guilt her for being away.`;
-    const text = (await ask(client(), system, [{ role: "user", content: "(Write the line.)" }], 200)).replace(/\s+/g, " ").trim();
+    const text = (await ask(client(), system, [{ role: "user", content: "(Write the line.)" }], 1000)).replace(/\s+/g, " ").trim();
     if (!text) return;
     await ctx.runMutation(internal.friend.entries.sendNudge, { ownerId: args.ownerId, text: text.slice(0, 240) });
   },

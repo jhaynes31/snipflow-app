@@ -25,13 +25,14 @@ export const sort = action({
     try {
       const response = await client.messages.create({
         model: COACH_MODEL,
-        max_tokens: 1500,
+        max_tokens: 4000,
         thinking: { type: "adaptive" },
         output_config: { effort: "medium" },
         system,
         messages: [{ role: "user", content: circleText({ name: entry.name, text: entry.text, green: entry.green, red: entry.red, tripwires: entry.tripwires }) }],
       });
       if (response.stop_reason === "refusal") throw new ConvexError("The coach couldn't sort this one. If anything in it is about being unsafe, open Need help now.");
+      if (response.stop_reason === "max_tokens") throw new ConvexError("The coach's sorting ran long and got cut off. Try once more.");
       text = response.content
         .filter((b): b is Anthropic.TextBlock => b.type === "text")
         .map((b) => b.text)
