@@ -4,7 +4,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { ConvexError, v } from "convex/values";
 import { internal } from "../_generated/api";
 import { action } from "../_generated/server";
-import { buildSystemPrompt, COACH_MODEL, hearthVoiceFor, MENTOR_VOICE, taskPromptFor } from "./prompt";
+import { buildSystemPrompt, COACH_MAX_TOKENS, COACH_MODEL, hearthVoiceFor, MENTOR_VOICE, taskPromptFor } from "./prompt";
+import { completeText } from "./complete";
 import { availablePaths, coachPathList } from "../paths";
 import { availableTools, coachToolList } from "../toolIndex";
 import { crisisReply, detectCrisis, detectReassuranceLoop, takeCrisisTag, wasAutoSafetyReply } from "./safety";
@@ -77,22 +78,19 @@ export const send = action({
     const client = new Anthropic({ apiKey, maxRetries: 2, timeout: 90_000 });
     let reply: string;
     try {
-      const response = await client.messages.create({
+      // Thinking and the visible words share max_tokens, so the cap is roomy; completeText finishes a reply that still runs out.
+      const out = await completeText(client, {
         model: COACH_MODEL,
-        max_tokens: 1024,
+        max_tokens: COACH_MAX_TOKENS,
         thinking: { type: "adaptive" },
         output_config: { effort: "medium" },
         system,
         messages: [...context.messages, { role: "user", content: message }],
       });
-      if (response.stop_reason === "refusal") {
+      if (out.kind === "refusal") {
         reply = "I can't go further with that one, and I don't want to leave you alone with it. If you're not safe, call or text 988. Otherwise, tell me what's underneath it and we'll take that instead.";
       } else {
-        reply = response.content
-          .filter((b): b is Anthropic.TextBlock => b.type === "text")
-          .map((b) => b.text)
-          .join("\n")
-          .trim();
+        reply = out.text;
         if (!reply) reply = "I didn't manage a reply that time. Say it again, or say it a different way, and I'll try again.";
       }
       // The coach, having read the whole message, may judge the person is at risk: the tag brings up the card.

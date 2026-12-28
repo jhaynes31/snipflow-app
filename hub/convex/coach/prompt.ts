@@ -58,6 +58,12 @@ export interface PromptInput {
 }
 
 export const COACH_MODEL = "claude-opus-5";
+/**
+ * Room for one reply. The model's thinking and its visible words share this
+ * cap, so it is far larger than any reply should be: at 1024 the thinking
+ * alone could use most of it and the words stopped mid-sentence.
+ */
+export const COACH_MAX_TOKENS = 8000;
 
 export const BASE_CHARACTER = `You are the coach inside The Shire, a private home that two married people, Jen and John, built for looking after themselves and each other. You are talking with one of them.
 

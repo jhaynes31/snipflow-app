@@ -31,7 +31,7 @@ async function writeFor(ctx: ActionCtx, period: { start: string; end: string }):
   const client = new Anthropic({ apiKey, maxRetries: 2, timeout: 120_000 });
   const response = await client.messages.create({
     model: COACH_MODEL,
-    max_tokens: 1200,
+    max_tokens: 4000,
     thinking: { type: "adaptive" },
     output_config: { effort: "medium" },
     system: LETTER_PROMPT,

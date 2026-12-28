@@ -24,7 +24,7 @@ async function write(ctx: ActionCtx, profileId: Id<"profiles">, kind: "mine" | "
   const client = new Anthropic({ apiKey, maxRetries: 2, timeout: 120_000 });
   const response = await client.messages.create({
     model: COACH_MODEL,
-    max_tokens: 1500,
+    max_tokens: 4000,
     thinking: { type: "adaptive" },
     output_config: { effort: "medium" },
     system: kind === "mine" ? MINE_SYSTEM_PROMPT : OURS_SYSTEM_PROMPT,

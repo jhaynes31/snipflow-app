@@ -243,6 +243,7 @@ The Hub provides one shared AI coach service, powered by the Claude API, that an
 - The coach sees only the current person's private data, never the partner's. It can see the partner's manual sections that the partner has shared.
 - The API key lives on the server only, never in the browser.
 - Conversations are private to the person, and each person can delete them.
+- A reply always comes back finished (2026-12-28). The model's thinking and its visible words share one output cap, and at the old cap of 1024 tokens the thinking could use most of it, so replies stopped mid-sentence. The cap is now 8000 for the coach and 4000 for Pip and the one-shot writers (letters, seasons, circle sort), and a reply that still runs out is finished with one follow-up call (`convex/coach/complete.ts`) or, failing that, trimmed back to its last whole sentence (`convex/coach/finish.ts`).
 
 **Coach character (the base system prompt):** warm, plain-spoken, and practical. It gives concrete next steps over general comfort, uses literal language, and keeps answers short unless asked for more. It can draw on the person's faith anchors when they've enabled that.
 
