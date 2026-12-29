@@ -1,3 +1,4 @@
+import { paginationOptsValidator } from "convex/server";
 import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, mutation, query, type MutationCtx } from "../_generated/server";
@@ -5,7 +6,7 @@ import { cleanText, optionalText, requireMe, type Ctx, type Me } from "../lib";
 import { roomOwnerOf } from "../rooms";
 import { INTAKE } from "./intake";
 import { BEFORE_APPLYING } from "./adminPure";
-import { chooseSearch, missingExperience, remoteBoardFact, rescanFacts, seniorInText, SCAN_VERSION, dedupeKey, DEFAULT_REQUIREMENTS, DEFAULT_WEIGHTS, FACT_KEYS, FOLLOW_UP_DAYS, fingerprint, MANUAL_MOVES, mergeFacts, normalizeUrl, rank, scanListing, STATUSES, type FactKey, type Facts, type Status, type Verdict, employerLocationFacts } from "./pure";
+import { chooseSearch, missingExperience, remoteBoardFact, rescanFacts, seniorInText, SCAN_VERSION, jobSize, READ_BUDGET, dedupeKey, DEFAULT_REQUIREMENTS, DEFAULT_WEIGHTS, FACT_KEYS, FOLLOW_UP_DAYS, fingerprint, MANUAL_MOVES, mergeFacts, normalizeUrl, rank, scanListing, STATUSES, type FactKey, type Facts, type Status, type Verdict, employerLocationFacts } from "./pure";
 import { boardFromUrl, MANAGES_PEOPLE, REMOTE_ONLY, RETIRED_KINDS, titleFits, usFriendly, defaultSources, mergeNewDefaults, SOURCE_KIND_LABEL, SOURCES_VERSION, type Source, type SourceKind, postingFromUrl, EMPLOYER_KINDS } from "./sources";
 import { cleanConfig, cleanScreening, defaultInsurance, fitOf, INSURANCE_PRESET, insuranceSources, isBlocked, mergeWatchlist, payAsListed, type InsuranceConfig, type ScreeningAnswer } from "./insurance";
 import { blocking, fillFromSaved, findDashes, isOpenAnswer, jobSpecific, joinAnswerPairs, parseAnswerPairs, profileText, questionKey, reviewDocument, scrubDashes } from "./writing";
@@ -145,9 +146,30 @@ async function profileSource(ctx: Ctx, ownerId: Id<"profiles">): Promise<string>
   });
 }
 
-/** Companies he said "not for me" to on an insurance job: their later jobs are marked and sorted lower. */
-function passedEmployers(rows: Doc<"loJobs">[]): Set<string> {
-  return new Set(rows.filter((j) => j.preset === INSURANCE_PRESET && j.status === "passed").map((j) => j.employer.toLowerCase()));
+/** Companies he said "not for me" to: their later jobs are marked and sorted lower. Read from the small "forgotten" rows, not from the jobs and their listings. */
+async function passedEmployers(ctx: Ctx, ownerId: Id<"profiles">): Promise<Set<string>> {
+  const rows = await ctx.db.query("loForgotten").withIndex("by_owner_dedupe", (q) => q.eq("ownerId", ownerId)).collect();
+  return new Set(rows.filter((r) => r.reason === "passed").map((r) => r.employer.toLowerCase()));
+}
+
+/**
+ * Jobs in these statuses, newest first in each, stopping before the read
+ * gets too big. Every job carries its whole listing, nothing is ever
+ * deleted, and Convex refuses a query that reads over 16 MiB, so nothing
+ * here may read every job at once (2026-12-29: that closed John's home page).
+ */
+export async function newestJobs(ctx: Ctx, ownerId: Id<"profiles">, statuses: readonly string[], opts: { since?: number; max?: number } = {}): Promise<Doc<"loJobs">[]> {
+  const out: Doc<"loJobs">[] = [];
+  let size = 0;
+  for (const status of statuses) {
+    for await (const j of ctx.db.query("loJobs").withIndex("by_owner_status", (q) => q.eq("ownerId", ownerId).eq("status", status)).order("desc")) {
+      if (opts.since !== undefined && j.discoveredAt < opts.since) break;
+      out.push(j);
+      size += jobSize(j);
+      if (size >= READ_BUDGET || out.length >= (opts.max ?? Infinity)) return out;
+    }
+  }
+  return out;
 }
 
 function rankJob(job: Doc<"loJobs">, s: ReturnType<typeof settingsView>, profile: string, passed: Set<string> = new Set()) {
@@ -573,24 +595,61 @@ export const removeRole = mutation({
 
 // ---------- Jobs ----------
 
-export const jobs = query({
-  args: {},
-  handler: async (ctx) => {
+/** One job as the lists show it: judged, without its listing text. */
+function jobRow(j: Doc<"loJobs">, s: ReturnType<typeof settingsView>, profile: string, passed: Set<string>) {
+  const r = rankJob(j, s, profile, passed);
+  const askApplied = BEFORE_APPLYING.includes(j.status) && !!j.applyOpenedAt && Date.now() - j.applyOpenedAt < 14 * 86400000 && (!j.applyAskDismissedAt || j.applyAskDismissedAt < j.applyOpenedAt);
+  const fit = presetView(j, s, passed);
+  return { _id: j._id, shelved: !!j.shelvedAt, askApplied, applyOpenedAt: j.applyOpenedAt, applyUrl: j.applyUrl, title: j.title, employer: j.employer, url: j.url, status: j.status as Status, statusAt: j.statusAt, sourceName: j.sourceName, sourceKind: j.sourceKind, preset: j.preset, fit, discoveredAt: j.discoveredAt, postedAt: j.postedAt, lastVerifiedAt: j.lastVerifiedAt, lastCheckedAt: j.lastCheckedAt, changedAt: j.changedAt, seen: !!j.seenAt, deadline: j.deadline, warnings: j.warnings, facts: j.facts as Facts, verdict: r.verdict, score: r.score, uncertain: r.uncertain.length, fails: r.checks.filter((c) => c.result === "fail").map((c) => c.why) };
+}
+
+/** What pages opened before 2026-12-29 ask for. It read every job at once and outgrew Convex's limit; it answers empty so an old tab stays up until it's reloaded. */
+export const jobs = query({ args: {}, handler: async () => ({ jobs: [], events: [] }) });
+
+/** Every job, a page at a time; modules/lookout/useJobs.ts puts the pages back together. */
+export const jobsPage = query({
+  args: { paginationOpts: paginationOptsValidator },
+  handler: async (ctx, args) => {
     const a = await requireLookout(ctx);
     const s = settingsView(await settingsOf(ctx, a.ownerId));
     const profile = await profileSource(ctx, a.ownerId);
-    const rows = await ctx.db.query("loJobs").withIndex("by_owner_status", (q) => q.eq("ownerId", a.ownerId)).collect();
-    const events = await ctx.db.query("loEvents").withIndex("by_owner_at", (q) => q.eq("ownerId", a.ownerId)).collect();
-    const passed = passedEmployers(rows);
-    return {
-      jobs: rows.map((j) => {
-        const r = rankJob(j, s, profile, passed);
-        const askApplied = BEFORE_APPLYING.includes(j.status) && !!j.applyOpenedAt && Date.now() - j.applyOpenedAt < 14 * 86400000 && (!j.applyAskDismissedAt || j.applyAskDismissedAt < j.applyOpenedAt);
-        const fit = presetView(j, s, passed);
-        return { _id: j._id, shelved: !!j.shelvedAt, askApplied, applyOpenedAt: j.applyOpenedAt, applyUrl: j.applyUrl, title: j.title, employer: j.employer, url: j.url, status: j.status as Status, statusAt: j.statusAt, sourceName: j.sourceName, sourceKind: j.sourceKind, preset: j.preset, fit, discoveredAt: j.discoveredAt, postedAt: j.postedAt, lastVerifiedAt: j.lastVerifiedAt, lastCheckedAt: j.lastCheckedAt, changedAt: j.changedAt, seen: !!j.seenAt, deadline: j.deadline, warnings: j.warnings, facts: j.facts as Facts, verdict: r.verdict, score: r.score, uncertain: r.uncertain.length, fails: r.checks.filter((c) => c.result === "fail").map((c) => c.why) };
-      }),
-      events: events.filter((e) => !e.done).map((e) => ({ ...e, jobTitle: rows.find((j) => j._id === e.jobId)?.title ?? "", employer: rows.find((j) => j._id === e.jobId)?.employer ?? "" })),
-    };
+    const passed = await passedEmployers(ctx, a.ownerId);
+    const page = await ctx.db.query("loJobs").withIndex("by_owner_status", (q) => q.eq("ownerId", a.ownerId)).paginate({ ...args.paginationOpts, maximumBytesRead: READ_BUDGET });
+    return { ...page, page: page.page.map((j) => jobRow(j, s, profile, passed)) };
+  },
+});
+
+/** Interviews, follow ups, and notes still open, with the job each belongs to. */
+export const openEvents = query({
+  args: {},
+  handler: async (ctx) => {
+    const a = await requireLookout(ctx);
+    const events = (await ctx.db.query("loEvents").withIndex("by_owner_at", (q) => q.eq("ownerId", a.ownerId)).collect()).filter((e) => !e.done);
+    const names = new Map<string, { jobTitle: string; employer: string }>();
+    for (const id of new Set(events.map((e) => e.jobId))) {
+      const j = await ctx.db.get(id);
+      names.set(id, { jobTitle: j?.title ?? "", employer: j?.employer ?? "" });
+    }
+    return events.map((e) => ({ ...e, ...names.get(e.jobId)! }));
+  },
+});
+
+/** The home page's one line: the next interview, or how many recent finds look strong. Null when the Lookout isn't open to this person. */
+export const today = query({
+  args: {},
+  handler: async (ctx) => {
+    const a = await lookoutAccess(ctx);
+    if (!a) return null;
+    const now = Date.now();
+    const soon = await ctx.db.query("loEvents").withIndex("by_owner_at", (q) => q.eq("ownerId", a.ownerId).gt("at", now - 3600000).lt("at", now + 36 * 3600000)).collect();
+    const next = soon.find((e) => e.kind === "interview" && !e.done);
+    if (next) return { interview: { jobId: next.jobId, at: next.at!, employer: (await ctx.db.get(next.jobId))?.employer ?? "" }, strong: 0 };
+    const s = settingsView(await settingsOf(ctx, a.ownerId));
+    const profile = await profileSource(ctx, a.ownerId);
+    const passed = await passedEmployers(ctx, a.ownerId);
+    const fresh = await newestJobs(ctx, a.ownerId, ["new"], { max: 120 });
+    const strong = fresh.filter((j) => !j.shelvedAt && !j.seenAt).map((j) => rankJob(j, s, profile, passed)).filter((r) => r.verdict !== "rejected" && (r.score ?? 0) >= 60).length;
+    return { interview: null, strong };
   },
 });
 
@@ -605,7 +664,7 @@ export const job = query({
     const docs = await ctx.db.query("loDocs").withIndex("by_job", (q) => q.eq("jobId", j._id)).collect();
     const application = await ctx.db.query("loApplications").withIndex("by_job", (q) => q.eq("jobId", j._id)).first();
     const events = await ctx.db.query("loEvents").withIndex("by_job", (q) => q.eq("jobId", j._id)).collect();
-    const passed = j.preset === INSURANCE_PRESET ? passedEmployers(await ctx.db.query("loJobs").withIndex("by_owner_status", (q) => q.eq("ownerId", a.ownerId).eq("status", "passed")).collect()) : new Set<string>();
+    const passed = j.preset === INSURANCE_PRESET ? await passedEmployers(ctx, a.ownerId) : new Set<string>();
     return { job: j, rank: rankJob(j, s, profile, passed), fit: presetView(j, s, passed), docs, application, events: events.sort((x, y) => (x.at ?? x.createdAt) - (y.at ?? y.createdAt)), role: a.role };
   },
 });
@@ -979,6 +1038,8 @@ export async function recordApplication(ctx: MutationCtx, a: Access, job: Doc<"l
 
 /** Finds that haven't been saved or worked on: the ones "Refresh the list" moves to Earlier finds. */
 const UNSAVED = ["new", "review"];
+/** Every status, the unsaved ones first. */
+const UNSAVED_FIRST: string[] = [...UNSAVED, ...STATUSES.filter((x) => !UNSAVED.includes(x))];
 
 /** Whether a job states its pay: a guaranteed figure was read or verified. */
 export function statesPay(facts: Facts): boolean {
@@ -989,13 +1050,11 @@ export function statesPay(facts: Facts): boolean {
 /** Found jobs above his level (management, or senior when that's off) move to Earlier finds. */
 async function shelveTooSenior(ctx: MutationCtx, ownerId: Id<"profiles">, allowSenior: boolean, keywords: string[]): Promise<number> {
   let moved = 0;
-  for (const status of UNSAVED) {
-    for (const j of await ctx.db.query("loJobs").withIndex("by_owner_status", (q) => q.eq("ownerId", ownerId).eq("status", status)).collect()) {
-      if (j.shelvedAt || j.sourceKind === "manual") continue;
-      if (titleFits(j.title, keywords, allowSenior) && !MANAGES_PEOPLE.test(j.description)) continue;
-      await ctx.db.patch(j._id, { shelvedAt: Date.now() });
-      moved++;
-    }
+  for (const j of await newestJobs(ctx, ownerId, UNSAVED)) {
+    if (j.shelvedAt || j.sourceKind === "manual") continue;
+    if (titleFits(j.title, keywords, allowSenior) && !MANAGES_PEOPLE.test(j.description)) continue;
+    await ctx.db.patch(j._id, { shelvedAt: Date.now() });
+    moved++;
   }
   return moved;
 }
@@ -1003,12 +1062,10 @@ async function shelveTooSenior(ctx: MutationCtx, ownerId: Id<"profiles">, allowS
 /** Found jobs that don't state their pay move to Earlier finds. Jobs added by hand, saved, or being worked on stay. */
 async function shelveUnpaid(ctx: MutationCtx, ownerId: Id<"profiles">): Promise<number> {
   let moved = 0;
-  for (const status of UNSAVED) {
-    for (const j of await ctx.db.query("loJobs").withIndex("by_owner_status", (q) => q.eq("ownerId", ownerId).eq("status", status)).collect()) {
-      if (j.shelvedAt || j.sourceKind === "manual" || statesPay(j.facts as Facts)) continue;
-      await ctx.db.patch(j._id, { shelvedAt: Date.now() });
-      moved++;
-    }
+  for (const j of await newestJobs(ctx, ownerId, UNSAVED)) {
+    if (j.shelvedAt || j.sourceKind === "manual" || statesPay(j.facts as Facts)) continue;
+    await ctx.db.patch(j._id, { shelvedAt: Date.now() });
+    moved++;
   }
   return moved;
 }
@@ -1024,12 +1081,10 @@ export const shelveFinds = mutation({
     const a = await requireLookout(ctx);
     const now = Date.now();
     let moved = 0;
-    for (const status of UNSAVED) {
-      for (const j of await ctx.db.query("loJobs").withIndex("by_owner_status", (q) => q.eq("ownerId", a.ownerId).eq("status", status)).collect()) {
-        if (j.shelvedAt) continue;
-        await ctx.db.patch(j._id, { shelvedAt: now });
-        moved++;
-      }
+    for (const j of await newestJobs(ctx, a.ownerId, UNSAVED)) {
+      if (j.shelvedAt) continue;
+      await ctx.db.patch(j._id, { shelvedAt: now });
+      moved++;
     }
     return moved;
   },
@@ -1278,9 +1333,9 @@ export const storeFound = internalMutation({
 export const toRecheck = internalQuery({
   args: { ownerId: v.id("profiles") },
   handler: async (ctx, args) => {
-    const rows = await ctx.db.query("loJobs").withIndex("by_owner_status", (q) => q.eq("ownerId", args.ownerId)).collect();
-    const live = ["new", "review", "saved", "preparing", "ready", "approved"];
-    return rows.filter((j) => live.includes(j.status) && !j.shelvedAt && (!j.lastCheckedAt || Date.now() - j.lastCheckedAt > 20 * 3600000)).slice(0, 40).map((j) => ({ id: j._id, url: j.url, sourceKind: j.sourceKind }));
+    // The ones he's working on first, so new finds can't crowd them out.
+    const rows = await newestJobs(ctx, args.ownerId, ["approved", "ready", "preparing", "saved", "review", "new"]);
+    return rows.filter((j) => !j.shelvedAt && (!j.lastCheckedAt || Date.now() - j.lastCheckedAt > 20 * 3600000)).slice(0, 40).map((j) => ({ id: j._id, url: j.url, sourceKind: j.sourceKind }));
   },
 });
 
@@ -1326,8 +1381,8 @@ export const strongNew = internalQuery({
   handler: async (ctx, args) => {
     const s = settingsView(await settingsOf(ctx, args.ownerId));
     const profile = await profileSource(ctx, args.ownerId);
-    const rows = await ctx.db.query("loJobs").withIndex("by_owner_status", (q) => q.eq("ownerId", args.ownerId).eq("status", "new")).collect();
-    return rows.filter((j) => Date.now() - j.discoveredAt < 86400000).map((j) => rankJob(j, s, profile)).filter((r) => r.verdict !== "rejected" && (r.score ?? 0) >= 60).length;
+    const rows = await newestJobs(ctx, args.ownerId, ["new"], { since: Date.now() - 86400000 });
+    return rows.map((j) => rankJob(j, s, profile)).filter((r) => r.verdict !== "rejected" && (r.score ?? 0) >= 60).length;
   },
 });
 
@@ -1435,7 +1490,7 @@ export const setInsurance = mutation({
     await ctx.db.patch(row._id, { insurance: next, updatedAt: Date.now() });
     if (args.blocklist !== undefined) {
       // Newly blocked companies' unsaved finds move out of the way; unblocked ones come back.
-      for (const j of await ctx.db.query("loJobs").withIndex("by_owner_status", (q) => q.eq("ownerId", a.ownerId)).collect()) {
+      for (const j of await newestJobs(ctx, a.ownerId, UNSAVED_FIRST)) {
         if (j.preset !== INSURANCE_PRESET) continue;
         const was = !!isBlocked(j.employer, current.blocklist);
         const now = !!isBlocked(j.employer, next.blocklist);
@@ -1522,7 +1577,7 @@ export const blockEmployer = mutation({
     if (isBlocked(j.employer, current.blocklist)) return current.blocklist;
     const next = cleanConfig({ blocklist: [...current.blocklist, j.employer] }, current);
     await ctx.db.patch(row._id, { insurance: next, updatedAt: Date.now() });
-    for (const x of await ctx.db.query("loJobs").withIndex("by_owner_status", (q) => q.eq("ownerId", a.ownerId)).collect()) {
+    for (const x of await newestJobs(ctx, a.ownerId, UNSAVED_FIRST)) {
       if (x.preset !== INSURANCE_PRESET || !isBlocked(x.employer, next.blocklist) || x.warnings.some((w) => w.startsWith("On your blocklist:"))) continue;
       await ctx.db.patch(x._id, { warnings: [...x.warnings, `On your blocklist: ${isBlocked(x.employer, next.blocklist)}. Hidden unless "show hidden" is on.`], ...(UNSAVED.includes(x.status) ? { shelvedAt: Date.now() } : {}) });
     }
@@ -1542,11 +1597,10 @@ export function presetSourcesOf(cfg: InsuranceConfig): Source[] {
 export const toReadFromEmployer = internalQuery({
   args: { ownerId: v.id("profiles"), limit: v.optional(v.number()) },
   handler: async (ctx, args) => {
-    const rows = await ctx.db.query("loJobs").withIndex("by_owner_status", (q) => q.eq("ownerId", args.ownerId)).collect();
-    const live = ["new", "review", "saved", "preparing"];
+    const rows = await newestJobs(ctx, args.ownerId, ["preparing", "saved", "review", "new"]);
     const out: { id: Id<"loJobs">; link: string }[] = [];
     for (const j of rows.sort((a, b) => b.discoveredAt - a.discoveredAt)) {
-      if (!live.includes(j.status) || j.shelvedAt || j.employerRead) continue;
+      if (j.shelvedAt || j.employerRead) continue;
       // A job read straight from the employer's board already is the employer's posting.
       if (EMPLOYER_KINDS.includes(j.sourceKind as SourceKind)) continue;
       const link = [j.applyUrl, j.url, ...j.alsoAt].find((u) => u && postingFromUrl(u));

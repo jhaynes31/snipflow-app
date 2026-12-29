@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { LOOKOUT } from "../Shell";
 import { VIEWS } from "../views";
 import { QuickApplied } from "../QuickApplied";
+import { useJobs } from "../useJobs";
 import { Research } from "../Research";
 import { FitLine, Watchlist, type FitView } from "../Insurance";
 import { INSURANCE_NAME } from "@/convex/lookout/insurance";
@@ -18,7 +19,7 @@ const GRID = VIEWS.filter((v) => v.key !== "best" && v.key !== "check");
 
 /** The dashboard: setup, the best matches, what's waiting, and what's coming up. */
 export function Overview() {
-  const data = useQuery(api.lookout.data.jobs);
+  const data = useJobs();
   const answers = useQuery(api.lookout.data.answers);
   const roles = useQuery(api.lookout.data.roles);
   const settings = useQuery(api.lookout.data.settings);

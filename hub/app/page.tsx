@@ -6,6 +6,7 @@ import { api } from "@/convex/_generated/api";
 import { COPY } from "@/core/copy/strings";
 import { HeadsUpCard } from "@/core/shell/HeadsUpCard";
 import { useHub } from "@/core/shell/HubContext";
+import { SafePiece } from "@/core/shell/SafePiece";
 import type { ModuleManifest } from "@/core/modules/types";
 import { BackgroundPicker } from "@/core/theme/BackgroundPicker";
 import { PushNudge } from "@/core/push/PushNudge";
@@ -41,7 +42,9 @@ export default function HomePage() {
       {headsUpsForMe.length > 0 && (
         <section className="sh-stack" aria-label="Heads-ups for you">
           {headsUpsForMe.map((card) => (
-            <HeadsUpCard key={card._id} card={card} senderName={partnerName} />
+            <SafePiece key={card._id} name="A heads-up">
+              <HeadsUpCard card={card} senderName={partnerName} />
+            </SafePiece>
           ))}
         </section>
       )}
@@ -62,11 +65,17 @@ export default function HomePage() {
       )}
 
       {/* The front desk: what's going on, and the doors. */}
-      <FrontDesk />
+      <SafePiece name="The front desk">
+        <FrontDesk />
+      </SafePiece>
 
-      <MantelToday />
+      <SafePiece name="The Mantel">
+        <MantelToday />
+      </SafePiece>
 
-      <PushNudge />
+      <SafePiece name="The notifications line">
+        <PushNudge />
+      </SafePiece>
 
       {openSent.length > 0 && (
         <Card tone="alt" className="sh-sent">
@@ -120,7 +129,9 @@ export default function HomePage() {
                   </Link>
                 </header>
                 {Widget ? (
-                  <Widget />
+                  <SafePiece name={m.name}>
+                    <Widget />
+                  </SafePiece>
                 ) : (
                   <p className="sh-muted">
                     {m.tagline} <Link href={m.route} className="sh-link">Open {m.name}</Link>
@@ -137,7 +148,11 @@ export default function HomePage() {
         <section aria-label="Today" className="sh-today">
           {widgets.map((m) => {
             const Widget = m.todayWidget!;
-            return <Widget key={m.id} />;
+            return (
+              <SafePiece key={m.id} name={m.name}>
+                <Widget />
+              </SafePiece>
+            );
           })}
         </section>
       )}

@@ -3,7 +3,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { internalMutation, internalQuery, mutation, query, type MutationCtx } from "../_generated/server";
 import { cleanText } from "../lib";
 import { vetChange, type AdminContext, type Change } from "./adminPure";
-import { recordApplication, requireLookout, type Access } from "./data";
+import { newestJobs, recordApplication, requireLookout, type Access } from "./data";
 import { INTAKE } from "./intake";
 import { MANUAL_MOVES, type Status } from "./pure";
 
@@ -20,7 +20,7 @@ async function context(ctx: Parameters<typeof requireLookout>[0], a: Access) {
   const roles = await ctx.db.query("loRoles").withIndex("by_owner", (q) => q.eq("ownerId", a.ownerId)).collect();
   const answers = await ctx.db.query("loAnswers").withIndex("by_owner_key", (q) => q.eq("ownerId", a.ownerId)).collect();
   const notes = await ctx.db.query("loNotes").withIndex("by_owner", (q) => q.eq("ownerId", a.ownerId)).collect();
-  const jobs = (await ctx.db.query("loJobs").withIndex("by_owner_status", (q) => q.eq("ownerId", a.ownerId)).collect()).sort((x, y) => y.statusAt - x.statusAt).slice(0, 60);
+  const jobs = (await newestJobs(ctx, a.ownerId, ["interview", "offer", "submitted", "approved", "ready", "preparing", "saved", "review", "new", "passed", "closed", "rejected"])).sort((x, y) => y.statusAt - x.statusAt).slice(0, 60);
   return { roles, answers, notes, jobs };
 }
 

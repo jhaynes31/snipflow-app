@@ -10,6 +10,7 @@ import { readBackground } from "@/core/theme/backgrounds";
 import { Spinner } from "@/core/ui";
 import { BadgeSync } from "./BadgeSync";
 import { HubContext, type HubContextValue } from "./HubContext";
+import { SafePiece } from "./SafePiece";
 import { BottomNav, FloatingCheckIn, TopBar } from "./Nav";
 import { Setup } from "./Setup";
 
@@ -88,9 +89,13 @@ export function HubShell({ children }: { children: ReactNode }) {
 
   return (
     <HubContext.Provider value={value}>
-      <BadgeSync />
+      <SafePiece name="The icon badge" quiet>
+        <BadgeSync />
+      </SafePiece>
       <TopBar />
-      <PathBar />
+      <SafePiece name="Your path">
+        <PathBar />
+      </SafePiece>
       <main className="sh-main">{children}</main>
       <BottomNav />
       <FloatingCheckIn />
