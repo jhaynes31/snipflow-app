@@ -39,6 +39,17 @@ Things that bite:
 
 ## Recently shipped (December 2026)
 
+- John's home page closed with "This page couldn't load" (2026-12-29). Likely
+  cause, from the code (production logs aren't reachable from here): the
+  Lookout's home line read every job ever found and outgrew Convex's 16 MiB per
+  query. Now `today` is bounded, the Lookout's lists load in pages
+  (`modules/lookout/useJobs.ts`), and searches use `newestJobs`. Each home page
+  piece sits in `core/shell/SafePiece.tsx`; `app/error.tsx` and
+  `app/global-error.tsx` cover the rest and show the technical message. If John
+  still sees a failure, that message names the failing query.
+  Not yet bounded: `refreshReadings`, `deleteMySearch`, `giveToPartner`. The
+  empty `lookout.data.jobs` is only for old tabs and can go in January.
+
 - Coach replies come back finished (PR #44): output caps raised, a cut-off reply
   is finished with one follow-up call (`convex/coach/complete.ts`).
 - Crisis detection has two levels plus a model-judged `[[crisis]]` tag and a
@@ -52,6 +63,7 @@ Things that bite:
 
 ## Waiting on Jen
 
+- Whether John's home page stays open now (2026-12-29).
 - Storehouse: the ODT budget figures.
 - The Well: her review of the passages flow.
 - The Well: ESV and NIV API keys (the Berean Standard Bible is used meanwhile).

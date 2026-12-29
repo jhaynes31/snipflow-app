@@ -9,13 +9,14 @@ import { Btn, Card, ErrorNote, PageTitle, Spinner, Toggle, useAction } from "@/c
 import { INSURANCE_VIEW, VIEWS } from "../views";
 import { JobLine } from "./Overview";
 import { QuickApplied } from "../QuickApplied";
+import { useJobs } from "../useJobs";
 import { RETIRED_KINDS, type SourceKind } from "@/convex/lookout/sources";
 
 /** Every job, one view at a time, best first. */
 export function Jobs() {
   const params = useSearchParams();
   const [view, setView] = useState(() => ([...VIEWS, INSURANCE_VIEW].some((v) => v.key === params.get("show")) ? params.get("show")! : "best"));
-  const data = useQuery(api.lookout.data.jobs);
+  const data = useJobs();
   const settings = useQuery(api.lookout.data.settings);
   const setInsurance = useMutation(api.lookout.data.setInsurance);
   const [find, setFind] = useState("");

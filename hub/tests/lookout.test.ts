@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { INTAKE, MUST_HAVE_FOR_DOCUMENTS, nextQuestion } from "../convex/lookout/intake.ts";
 import { vetChange } from "../convex/lookout/adminPure.ts";
 import { AGENCIES, daysUntil, recruiterNote, searchLink } from "../convex/lookout/agencies.ts";
-import { chooseSearch, missingExperience, seniorInText, requiresDegree, rescanFacts, verificationNote, verificationQuestions, dedupeKey, FACT_KEYS, hardChecks, hourlyOf, MANUAL_MOVES, mergeFacts, normalizeUrl, parseHours, parsePay, rank, scanListing, STATUSES, type Facts } from "../convex/lookout/pure.ts";
+import { chooseSearch, missingExperience, seniorInText, requiresDegree, rescanFacts, verificationNote, verificationQuestions, dedupeKey, FACT_KEYS, hardChecks, hourlyOf, MANUAL_MOVES, mergeFacts, normalizeUrl, jobSize, READ_BUDGET, parseHours, parsePay, rank, scanListing, STATUSES, type Facts } from "../convex/lookout/pure.ts";
 import { IMPORT_SYSTEM, importSchema, LETTER_SYSTEM, READABLE, readerSchema, RESUME_ANSWER_KEYS, RESUME_SYSTEM } from "../convex/lookout/prompts.ts";
 import { MANAGES_PEOPLE, workdayPosted, boardFromUrl, DEFAULT_SOURCES, defaultSources, feedItems, mergeNewDefaults, openFromPage, parseSource, sourceUrl, takeInTurns, titleFits, usFriendly, type SourceKind, RETIRED_KINDS, researchLinks, findAtEmployer, keywordSources } from "../convex/lookout/sources.ts";
 import { blocking, fillFromSaved, findDashes, isOpenAnswer, jobSpecific, joinAnswerPairs, parseAnswerPairs, questionKey, renderResume, reviewDocument, scrubDashes } from "../convex/lookout/writing.ts";
@@ -672,5 +672,30 @@ describe("level and experience (2026-11-13)", () => {
     assert.equal(jb[0].payLine, "Pay: $25 - $28 per hour");
     assert.equal(parseSource({ kind: "himalayas", token: "x", name: "H", enabled: true }, { jobs: [{ title: "Support Specialist", companyName: "C", applicationLink: "https://c.example/a", seniority: ["Senior"] }] })[0].seniority, "Senior");
     assert.equal(parseSource({ kind: "jobicy", token: "x", name: "J", enabled: true }, { jobs: [{ id: 1, url: "https://jobicy.com/jobs/1", jobTitle: "Billing Specialist", companyName: "D", jobLevel: "Midweight" }] })[0].seniority, "Midweight");
+  });
+});
+
+describe("reads stay under Convex's limit (2026-12-29: too many jobs closed John's home page)", () => {
+  it("counts a listing by its real size, erring high", () => {
+    for (const description of ["Plain words. ".repeat(500), "Café, $22–$28 • “W-2” 🌿 ".repeat(500)]) {
+      assert.ok(jobSize({ description }) >= new TextEncoder().encode(description).length);
+    }
+  });
+  it("leaves room for the job that crosses the budget", () => {
+    const biggest = jobSize({ description: "€".repeat(75000) });
+    assert.ok(READ_BUDGET + biggest < 16 * 1024 * 1024);
+  });
+  it("never reads every job at once in what the screens and searches call", () => {
+    const src = readFileSync(new URL("../convex/lookout/data.ts", import.meta.url), "utf8");
+    for (const name of ["jobsPage", "openEvents", "today", "job", "toRecheck", "strongNew", "toReadFromEmployer", "shelveFinds", "blockEmployer", "setInsurance"]) {
+      const start = src.indexOf(`export const ${name} = `);
+      assert.ok(start > 0, name);
+      const body = src.slice(start, src.indexOf("\n});", start));
+      assert.doesNotMatch(body, /query\("loJobs"\)[^\n]*\.collect\(\)/, name);
+    }
+  });
+  it("gives every home page widget its own safety net", () => {
+    const home = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
+    assert.equal(home.match(/<Widget \/>/g)?.length, home.match(/<SafePiece[^>]*>\s*<Widget \/>/g)?.length);
   });
 });

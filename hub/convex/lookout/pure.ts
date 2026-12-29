@@ -982,3 +982,16 @@ export function employerLocationFacts(p: { locations: string[]; remoteType?: str
 }
 
 const STATE_ABBR = new Set(["AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY", "DC"]);
+
+// ---------- Keeping reads small ----------
+
+/** The most job text one query reads: half of Convex's 16 MiB ceiling, leaving room for everything else it reads. */
+export const READ_BUDGET = 8 * 1024 * 1024;
+
+/** About how many bytes one stored job takes to read, erring high: up to three bytes a letter for the listing, and a flat share for the rest. */
+export function jobSize(j: { description: string; applicationQuestions?: string; notes?: string }): number {
+  let plain = 0;
+  const text = j.description + (j.applicationQuestions ?? "") + (j.notes ?? "");
+  for (let i = 0; i < text.length; i++) plain += text.charCodeAt(i) < 128 ? 1 : 3;
+  return plain + 6000;
+}
