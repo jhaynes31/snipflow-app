@@ -1,6 +1,6 @@
 # Handoff: where The Shire stands
 
-Last updated 2026-12-28. Read this first in a new session, after `AGENTS.md`.
+Last updated 2026-12-29. Read this first in a new session, after `AGENTS.md`.
 Update it at the end of any session that changes what is open, held, or waiting.
 
 ## Who and what
@@ -56,8 +56,14 @@ Things that bite:
 - The Well: her review of the passages flow.
 - The Well: ESV and NIV API keys (the Berean Standard Bible is used meanwhile).
 - The blessing text she wanted to write herself.
-- Operational: the Anthropic API key was due to be replaced on 2026-12-29. It
-  lives only on the Convex Production deployment as `ANTHROPIC_API_KEY`.
+
+## Settled (don't raise again)
+
+- The coach's Anthropic key needs no replacing. The key that expired around
+  2026-12-29 is named "hearthstead" and had never been used. The Shire uses the
+  key named "the-shire", which has no expiry date; Jen confirmed on 2026-12-28
+  that the coach was still answering. It lives only on the Convex Production
+  deployment as `ANTHROPIC_API_KEY`.
 
 ## Held for later, at her request
 
